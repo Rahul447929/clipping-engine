@@ -37,6 +37,7 @@ Pace: 20+ hours/week, full system in about 5–6 weeks.
 - **Backend:** Python 3.12, uv, ruff, pytest
 - **Frontend:** TypeScript, Next.js, Tailwind CSS, shadcn/ui, Recharts
 - **Data:** Supabase Postgres (free tier); a `jobs` table is the job queue (no extra services)
+- **Database connection:** always through the Supabase session pooler (`aws-1-ap-south-1.pooler.supabase.com`, port 5432, user `postgres.<project-ref>`), never the direct address, which doesn't work on this network
 - **Storage:** Supabase Storage only for finished clips awaiting posting (delete after posting); long source videos stay on the Mac's local disk and are deleted once clipped
 - **Auth:** Supabase Auth
 - **Hosting:** GitHub (private repo), Vercel free tier
