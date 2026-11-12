@@ -40,6 +40,7 @@ All tools are free. Each is the most widely used option in its area.
 - File storage: Supabase Storage, used only for finished clips waiting to be posted; delete after posting
 - Long source videos: kept on the Mac's local disk and deleted once clipped
 - Job queue: a jobs table in Postgres that tracks the status of each stage (no extra services)
+- Database connection: all code connects to Postgres through the Supabase session pooler (aws-1-ap-south-1.pooler.supabase.com, port 5432, user postgres.<project-ref>), because the direct database address doesn't work on my network
 
 ### Agents (scraping and clipping run as automated agents)
 - Engine: Claude Code in headless mode (`claude -p`), running on the existing Claude plan with no API cost
