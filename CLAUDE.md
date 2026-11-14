@@ -8,6 +8,7 @@
 4. **Official APIs only for posting.** YouTube Data API v3 and Instagram Graph API. No browser automation for posting.
 5. **₹0 budget.** Free tools and free tiers only, beyond the existing Claude plan. Do not add paid services or paid APIs.
 6. **All accounts are created by hand, never by automation.**
+7. **Database deletes only on my explicit request in chat.** Agents never delete database rows. The only automated deletions allowed are local source video files after they're clipped and clip files in Supabase Storage after they're posted. When I approve a delete, run it through the session pooler as a single transaction, then verify the row counts.
 
 ## Source of truth
 
@@ -74,7 +75,7 @@ Hybrid: local Llama for volume, Claude for quality. All AI calls in Python go th
 - **Triggering:** launchd schedules, e.g. scrape each morning, clip right after.
 - **Handoff:** only via the Supabase `jobs` table (scraper marks sources ready, clipper picks them up).
 - **Logging:** every agent run writes a summary row to Supabase.
-- **Guardrails:** scraper downloads only `rights_status = 'approved'`; clipper produces only `approval_status = 'pending'` clips and never posts.
+- **Guardrails:** scraper downloads only `rights_status = 'approved'`; clipper produces only `approval_status = 'pending'` clips and never posts; no agent deletes database rows.
 
 ## Accounts
 
