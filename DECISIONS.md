@@ -41,6 +41,7 @@ All tools are free. Each is the most widely used option in its area.
 - Long source videos: kept on the Mac's local disk and deleted once clipped
 - Job queue: a jobs table in Postgres that tracks the status of each stage (no extra services)
 - Database connection: all code connects to Postgres through the Supabase session pooler (aws-1-ap-south-1.pooler.supabase.com, port 5432, user postgres.<project-ref>), because the direct database address doesn't work on my network
+- Deleting data: database rows are deleted only when I explicitly ask for it in chat. Agents never delete database rows. The only automatic deletions allowed are local source video files once they've been clipped, and clip files in Supabase Storage once they've been posted. When I approve a delete, it runs through the session pooler as a single transaction, and the row counts are checked afterwards
 
 ### Agents (scraping and clipping run as automated agents)
 - Engine: Claude Code in headless mode (`claude -p`), running on the existing Claude plan with no API cost
