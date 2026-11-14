@@ -1,0 +1,65 @@
+# Viral Shorts study, 19 November 2026.
+#
+# Method: YouTube Shorts with the most views per niche (Shorts search filter,
+# sorted by views) and channels' Popular lists, watched in the built-in browser
+# (nothing downloaded). For each: likes from the page, length, and six moments
+# (0.4 s, 1.6 s, 3.2 s, 35 %, 65 %, end) studied for layout, captions, colour,
+# hook, labels, cutaways and ending. Observations are ours, in our words.
+# Market priority given by the user: US, UK, Australia, Europe first; India less.
+#
+# `style` is the edit style in edit_styles/ that each Short informed.
+
+shorts:
+  - {id: iU-fugZrstU, channel: ShawnRyanShow, market: US, niche: podcast stories, likes: 469000, seconds: 57, style: podcast_punch,
+     notes: "Tight face crop of the guest. Condensed upper-case captions, 1-3 words, white, the name or key noun in yellow. Opens on a two-line title: small white kicker 'REMEMBERING' over a big yellow name. Cuts to b-roll that shows what is being described (satellite map, convoy)."}
+  - {id: OWserfpkMao, channel: TheIcedCoffeeHour, market: US, niche: podcast stories, likes: 550000, seconds: 56, style: podcast_punch,
+     notes: "Bold italic upper-case captions, 3-5 words, payoff phrase in yellow ('MY SHOULDER'). Full-screen photos of the guest's past cut in exactly when he mentions it. Small logo watermark."}
+  - {id: A3ZMkqZ-5L4, channel: ViralClub (Joe Rogan clip), market: US, niche: podcast science, likes: 339000, seconds: 16,
+     style: podcast_punch, notes: "Question from the host, then the answer is shown with b-roll of the thing (salt farming). 1-2 word white upper-case captions mid-frame, no colour. 16 seconds: one question, one answer."}
+  - {id: NbqYhhFoSW8, channel: ChrisWillx (Modern Wisdom), market: UK, niche: fitness podcast, likes: 279000, seconds: 57, style: podcast_punch,
+     notes: "Plain white condensed upper-case captions in the middle of the frame, no colour at all. Frequent cutaways to footage of the guest training."}
+  - {id: eMnyT7e1F_8, channel: TheDiaryOfACEO, market: UK, niche: business podcast, likes: 263000, seconds: 135, style: interview_clean,
+     notes: "Host sets up the story to camera with a big black-on-white hook card in the middle ('HOW IT FEELS TO LOSE MILLIONS OVERNIGHT'). Guest gets a name label with a pointer line ('WeWork Co-Founder'). Key figure appears as a yellow callout ('for $450 Million'). Small sentence-case captions low in the frame. 2 min 15 s."}
+  - {id: 0GxSnWSp3VM, channel: KARLNIILO (Jay Shetty clip), market: US, niche: finance podcast, likes: 971000, seconds: 32, style: interview_clean,
+     notes: "Question, then answer, cutting between the two speakers. White bold italic captions of 2-3 words in the centre, no colour."}
+  - {id: 32WlVPP8Q_o, channel: The BarberShop, market: IN, niche: business podcast, likes: 281000, seconds: 30, style: interview_clean,
+     notes: "Sentence-case white captions of 3-5 words; colour only on numbers and the key phrase ('first year', '7 crores', '2022'). Native vertical podcast camera."}
+  - {id: gm3ITLOJkFc, channel: Finance with Sharan, market: IN, niche: finance podcast, likes: 766000, seconds: 35, style: interview_clean,
+     notes: "The key number pops up as a big green graphic in the centre. Two-person stacked layout for the exchange. Chart b-roll. Small upper-case captions."}
+  - {id: wxxJlOoPSnw, channel: karlniilo (Jack Ma clip), market: global, niche: business talk, likes: 391000, seconds: 56, style: interview_clean,
+     notes: "Minimal edit of a conference panel. Small white italic captions of 2-3 words, no colour."}
+  - {id: VMXMP_FTAGA, channel: MattRife, market: US, niche: stand-up crowd work, likes: 2100000, seconds: 170, style: standup_crowdwork,
+     notes: "Hook card in white heavy upper case on a red rounded box in the middle of the frame for the first 2 seconds ('WITNESS A MIRACLE'). Captions small, yellow, upper-case condensed, a whole phrase at a time, no per-word colour. Cuts to the audience reaction. Ends on the comedian doubled over laughing. Nearly 3 minutes."}
+  - {id: PIQ0msnUrRY, channel: comedycurrency (Kill Tony clip), market: US, niche: stand-up, likes: 493000, seconds: 15, style: standup_crowdwork,
+     notes: "One joke in 15 seconds. One word on screen at a time; comedian in white, the panel in green: colour shows who is speaking. Cuts between speakers."}
+  - {id: MsxW0o7aONs, channel: Indian stand-up, market: IN, niche: stand-up crowd work, likes: 1000000, seconds: 178, style: standup_crowdwork,
+     notes: "Big white upper-case captions of 1-2 words; the audience member's words in yellow (colour by speaker). An arrow graphic points at the person being roasted. Ends on an end card (we never add end cards)."}
+  - {id: 1ntwS9EbaQ8, channel: FirstWeFeast (Hot Ones), market: US, niche: talk show, likes: 3200000, seconds: 59, style: talkshow_moments,
+     notes: "Progression structure. A lowercase title in the platform's own text style stays at the top ('jennifer lawrence's reaction to every wing on hot ones'); a running label counts the steps ('wing 6: she's WAAARM'). Her quotes stack up on screen. Tight face crop throughout."}
+  - {id: 5MsqSDgww7w, channel: OfficialGrahamNorton, market: UK, niche: talk show, likes: 170000, seconds: 88, style: talkshow_moments,
+     notes: "Below the bar but the leading UK format: small yellow typewriter-style captions, crop follows whoever speaks, wide sofa shot for the room's reaction."}
+  - {id: O8T4fw18GkA, channel: VarunMayya, market: IN/global, niche: tech and AI, likes: 480000, seconds: 55, style: explainer_editorial,
+     notes: "Stacked split: b-roll of the product on top, the presenter below. Small white sentence captions on dark boxes. Alternates b-roll and full-frame presenter every few seconds."}
+  - {id: eAmMbYSf-Y8, channel: VarunMayya, market: IN/global, niche: tech and AI, likes: 375000, seconds: 66, style: explainer_editorial,
+     notes: "Editorial look: big mixed-font headline words (italic serif plus bold sans) on black above a rounded b-roll card; a name card for the person mentioned; tiny boxed captions; the picture changes every 2-3 seconds."}
+  - {id: za_HO2E3JEU, channel: veritasium, market: US/AU, niche: science, likes: 526000, seconds: 98, style: explainer_editorial,
+     notes: "Extreme close-up of the presenter. Small serif captions of 1-2 words. Fast cuts to b-roll and street interviews that show the idea."}
+  - {id: vbks3PaCJuM, channel: Thunder Motivation (Sushmita Sen speech), market: IN, niche: motivation, likes: 760000, seconds: 56, style: speech_cinematic,
+     notes: "The 16:9 speech sits as a rounded card on black. Captions are stacked words placed in the card's corners, one key word in yellow upper case."}
+  - {id: MruyxDvK_YA, channel: ozzymanreviews, market: AU, niche: Aussie humour, likes: 919000, seconds: 20, style: raw_moment,
+     notes: "Raw phone footage left as it is. Small upper-case captions low in the frame with the spoken word boxed. No hook card; the moment and the accent carry it. 20 seconds."}
+  - {id: QHQWQrAmaCo, channel: SpeedyBloom (IShowSpeed fan edit), market: US, niche: streamer, likes: 534000, seconds: 20, style: raw_moment,
+     notes: "Meme edit: huge red glowing upper-case words ('CRASHED'), a red circle drawn around the damage, fast cuts. 20 seconds."}
+  - {id: 8ZF2urgjPZw, channel: Premanand Ji clip, market: IN, niche: spiritual, likes: 129000, seconds: 11, style: raw_moment,
+     notes: "Below the bar. Tight face crop, plain white Devanagari captions low in the frame. 11 seconds, one instruction."}
+
+findings:
+  - "Colour is rare and deliberate. The best clips colour one word or phrase per caption at most (the name, the number, the payoff), or colour by speaker in multi-person comedy, or use no colour. None colour every spoken word in turn; that reads as random and lands on filler words."
+  - "Captions sit in the middle of the frame (roughly 45-65 % of the height), close to the face, not at the very bottom."
+  - "Two caption families dominate: bold condensed upper case of 1-3 words for podcasts and comedy, and small sentence case for interviews, explainers and talk shows."
+  - "A hook card is either a solid box in the middle of the frame for the first 2-3 seconds, or a two-line title (small kicker over a big accent name). Talk-show compilations keep a lowercase title at the top for the whole clip."
+  - "Labels add the context: a name tag with a pointer for the guest, a big callout for the key number, step labels for progressions. These are where clips add value beyond the source."
+  - "US and UK podcast clips cut away constantly to footage that shows what is being said. When the source has such footage (documentaries, explainers), use it."
+  - "Framing is tighter than a plain 9:16 crop: faces fill about half the width."
+  - "Length follows the moment: 15-20 s for one joke or one answer, 30-60 s for an insight, 90-180 s for a story or crowd work that keeps escalating."
+  - "Tight edits: no 'um', no false starts, no dead air; most clips end on the payoff with no outro."

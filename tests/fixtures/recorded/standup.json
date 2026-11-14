@@ -1,0 +1,598 @@
+{
+ "note": "Recorded from a real run on 2026-11-17: candidates from local llama3.2:3b, answer from Claude headless. Fictional transcript. 'first_answer' is Claude's first answer, which the check rejected (one clip under the minimum length); 'answer' is what Claude returned after the repair message. Updated 2026-11-19 for the edit-style schema: every clip given speaker_lines [] and the edit style's caption preset (speaker_colour).",
+ "format": "stage_talk",
+ "genre": "comedy",
+ "source": {
+  "title": "Voice Notes | Stand-up comedy | Live at the Habitat",
+  "creator": "Laugh Lane",
+  "duration_seconds": 191,
+  "language": "en",
+  "published": "2026-08-14",
+  "description": "A short set about parents, voice notes and the family WhatsApp group.",
+  "rights_status": "approved",
+  "license_type": "cc-by",
+  "url": "https://example.org/voice-notes"
+ },
+ "candidates": [
+  {
+   "start_line": 10,
+   "end_line": 10,
+   "type": "other",
+   "score": 8,
+   "rank": 1,
+   "quote": "Then the actual message is, buy milk.",
+   "about": "audience or audio peak",
+   "quote_line": 10,
+   "votes": 1,
+   "id": "c01",
+   "ctx_start": 1,
+   "ctx_end": 23,
+   "approx_s": 8.0
+  },
+  {
+   "start_line": 15,
+   "end_line": 25,
+   "type": "roast_or_comeback",
+   "score": 9,
+   "rank": 2,
+   "quote": "Sir, you are sitting in the front row of a comedy show, you are terrible at your job.",
+   "about": "Comedian roasts a risk analyst",
+   "quote_line": 23,
+   "votes": 4,
+   "id": "c02",
+   "ctx_start": 5,
+   "ctx_end": 39,
+   "approx_s": 41.8
+  },
+  {
+   "start_line": 28,
+   "end_line": 33,
+   "type": "story_bit",
+   "score": 9,
+   "rank": 2,
+   "quote": "It had a blue emoji of a tick",
+   "about": "A short funny story with a twist at the end",
+   "quote_line": 32,
+   "votes": 1,
+   "id": "c03",
+   "ctx_start": 15,
+   "ctx_end": 44,
+   "approx_s": 28.3
+  },
+  {
+   "start_line": 36,
+   "end_line": 39,
+   "type": "relatable_observation",
+   "score": 8,
+   "rank": 1,
+   "quote": "I want to look like I have a goal",
+   "about": "Everyday situation described in an absurd way",
+   "quote_line": 38,
+   "votes": 2,
+   "id": "c04",
+   "ctx_start": 25,
+   "ctx_end": 44,
+   "approx_s": 13.0
+  }
+ ],
+ "answer": {
+  "classification_check": {
+   "format_ok": true,
+   "genre_ok": true,
+   "better_format": null,
+   "better_genre": null,
+   "note": ""
+  },
+  "clips": [
+   {
+    "candidate_id": "c01",
+    "start_line": 5,
+    "end_line": 10,
+    "first_words": "My father has discovered voice notes.",
+    "last_words": "message is, buy milk.",
+    "drop_lines": [],
+    "cold_open": null,
+    "moment_type": "relatable_observation",
+    "hook_card": "Every family has this dad",
+    "keep_hook_card": false,
+    "annotations": [
+     {
+      "line": 6,
+      "text": "Stand-up, Live at the Habitat",
+      "kind": "context"
+     }
+    ],
+    "layout": "face_track",
+    "caption_style": "speaker_colour",
+    "emphasis_words": [
+     "podcasts",
+     "buy milk"
+    ],
+    "punch_in_lines": [
+     10
+    ],
+    "ending": "reaction_hold",
+    "series": null,
+    "title": "when your dad discovers voice notes 💀",
+    "caption": "send this to the family group and see who feels attacked 😭",
+    "hashtags": [
+     "#standupcomedy",
+     "#voicenotes",
+     "#indianparents",
+     "#whatsapp",
+     "#comedyclips"
+    ],
+    "scores": {
+     "hook": 8,
+     "standalone": 9,
+     "payoff": 9,
+     "emotion": 8,
+     "shareability": 9
+    },
+    "why": "The first line names a situation everyone with a parent on WhatsApp knows, and three escalating laughs lead to the biggest one in under 30 seconds. People will forward it to siblings and the family group.",
+    "value_added": "A hook card that frames it as a universal family type, a scene-setting annotation, and a tight cut that skips the walk-on and the money lead-in to end on the biggest laugh.",
+    "risks": [
+     "The applause after line 10 runs about 8 s; hold 3-4 s and end before it fades."
+    ],
+    "speaker_lines": []
+   },
+   {
+    "candidate_id": "c03",
+    "start_line": 28,
+    "end_line": 33,
+    "first_words": "My mother does not trust",
+    "last_words": "blue emoji of a tick.",
+    "drop_lines": [],
+    "cold_open": null,
+    "moment_type": "story_bit",
+    "hook_card": "How mum verifies WhatsApp forwards",
+    "keep_hook_card": false,
+    "annotations": [],
+    "layout": "face_track",
+    "caption_style": "speaker_colour",
+    "emphasis_words": [
+     "cures Mondays",
+     "blue emoji of a tick"
+    ],
+    "punch_in_lines": [
+     33
+    ],
+    "ending": "reaction_hold",
+    "series": null,
+    "title": "My mother's fact-check on WhatsApp forwards",
+    "caption": "be honest, who in your family is forwarding these? 👀",
+    "hashtags": [
+     "#standupcomedy",
+     "#whatsappforwards",
+     "#indianmoms",
+     "#comedy",
+     "#funny"
+    ],
+    "scores": {
+     "hook": 8,
+     "standalone": 9,
+     "payoff": 8,
+     "emotion": 7,
+     "shareability": 9
+    },
+    "why": "The opening contradiction gets a laugh by itself, and the blue-tick exchange builds to a clean visual punchline. It is a natural forward to anyone with a parent who believes forwards.",
+    "value_added": "A hook card that sets up the verification question in our words, a start that skips the 'Anyway' transition, and a caption that asks viewers to name their own family forwarder.",
+    "risks": [
+     "The tag in lines 34-35 ('One emoji.') lands about 9 s later; the reviewer may extend the end to line 35 if the laugh holds.",
+     "The laugh after line 28 runs a few seconds mid-clip."
+    ],
+    "speaker_lines": []
+   },
+   {
+    "candidate_id": "c02",
+    "start_line": 15,
+    "end_line": 24,
+    "first_words": "who is here on a date",
+    "last_words": "terrible at your job.",
+    "drop_lines": [],
+    "cold_open": null,
+    "moment_type": "crowd_work",
+    "hook_card": "Front-row date, three weeks in",
+    "keep_hook_card": false,
+    "annotations": [
+     {
+      "line": 16,
+      "text": "Unscripted crowd work",
+      "kind": "context"
+     }
+    ],
+    "layout": "face_track",
+    "caption_style": "speaker_colour",
+    "emphasis_words": [
+     "terrible at your job"
+    ],
+    "punch_in_lines": [
+     24
+    ],
+    "ending": "reaction_hold",
+    "series": null,
+    "title": "He asked the front row what they do for a living",
+    "caption": "tag the friend who would 100% book front-row seats for a date 😭",
+    "hashtags": [
+     "#crowdwork",
+     "#standupcomedy",
+     "#comedy",
+     "#datenight",
+     "#comedyclips"
+    ],
+    "scores": {
+     "hook": 7,
+     "standalone": 7,
+     "payoff": 9,
+     "emotion": 8,
+     "shareability": 8
+    },
+    "why": "A direct question to the room pulls viewers in, and the job reveal sets up the biggest applause break of the set. Crowd-work roasts are heavily shared by DM.",
+    "value_added": "A hook card that sets the stakes without touching the job reveal, an annotation marking it as unscripted, and a cut that skips the 'Okay' and ends on the applause line.",
+    "risks": [
+     "An audience member's first name and job are spoken; he is a private person, so the reviewer should confirm they are comfortable posting it.",
+     "The audience replies in lines 18 and 20 may be faint or off-mic; check they are audible.",
+     "The 'complain about milk' line calls back to an earlier bit and may land more softly without it.",
+     "face_track is chosen because we cannot confirm the source shows the audience member; switch to split_stack if it does."
+    ],
+    "speaker_lines": []
+   },
+   {
+    "candidate_id": "c04",
+    "start_line": 41,
+    "end_line": 43,
+    "first_words": "I've been thinking a lot",
+    "last_words": "sandwich and say thank you.",
+    "drop_lines": [],
+    "cold_open": null,
+    "moment_type": "one_liner",
+    "hook_card": "Airport logic makes no sense",
+    "keep_hook_card": false,
+    "annotations": [],
+    "layout": "face_track",
+    "caption_style": "speaker_colour",
+    "emphasis_words": [
+     "say thank you"
+    ],
+    "punch_in_lines": [
+     43
+    ],
+    "ending": "reaction_hold",
+    "series": null,
+    "title": "Airports, explained in one sentence",
+    "caption": "the sandwich was not even good and we all know it ✈️",
+    "hashtags": [
+     "#standupcomedy",
+     "#airport",
+     "#travelhumor",
+     "#relatable",
+     "#comedy"
+    ],
+    "scores": {
+     "hook": 6,
+     "standalone": 9,
+     "payoff": 8,
+     "emotion": 6,
+     "shareability": 8
+    },
+    "why": "It is a complete, universal observation that names its subject in the first line and pays off in about 15 seconds, so it is easy to rewatch. People will send it to whoever they travel with.",
+    "value_added": "A hook card that frames it as an observation about airport behaviour and a caption with our own tag on the joke, cut to end on the laugh before the sign-off.",
+    "risks": [
+     "About 15 s; the topic lead-in in line 41 is kept to clear the 12 s floor, so the opening is softer than starting on 'Airports are the only place'.",
+     "Line 41 ends with 'as well', which leans slightly on the previous bit.",
+     "Hold the laugh 3-4 s but cut before the 'good night' in line 44.",
+     "This is a second clip from the c04 block; it shares no lines with the gym clip."
+    ],
+    "speaker_lines": []
+   },
+   {
+    "candidate_id": "c04",
+    "start_line": 36,
+    "end_line": 40,
+    "first_words": "I also tried the gym",
+    "last_words": "built to fold laundry.",
+    "drop_lines": [],
+    "cold_open": null,
+    "moment_type": "relatable_observation",
+    "hook_card": "Day one with a trainer",
+    "keep_hook_card": false,
+    "annotations": [],
+    "layout": "face_track",
+    "caption_style": "speaker_colour",
+    "emphasis_words": [
+     "look like I have a goal",
+     "fold laundry"
+    ],
+    "punch_in_lines": [
+     39
+    ],
+    "ending": "reaction_hold",
+    "series": null,
+    "title": "when the gym trainer asks about your goal 💀",
+    "caption": "tag your gym buddy who lasted exactly one month 🏋️",
+    "hashtags": [
+     "#standupcomedy",
+     "#gymhumor",
+     "#relatable",
+     "#comedyclips",
+     "#funny"
+    ],
+    "scores": {
+     "hook": 6,
+     "standalone": 9,
+     "payoff": 7,
+     "emotion": 6,
+     "shareability": 7
+    },
+    "why": "It is a short gym confession with two quick punchlines in about 20 seconds. It is easy to send to a gym partner or anyone with a lapsed membership.",
+    "value_added": "A hook card that sets the scene in our words, a caption inviting a tag, and a tight cut of the bit that ends on the tag-line laugh.",
+    "risks": [
+     "The opening 'I also' leans slightly on the previous bit; the hook card covers it.",
+     "There is about 3 s of laughter between lines 39 and 40."
+    ],
+    "speaker_lines": []
+   }
+  ],
+  "rejected": [],
+  "notes": "These five clips cover most of a 3-minute set, so the reviewer may want to post only the top two or three, or space them out, to avoid looking like a full re-upload."
+ },
+ "first_answer": {
+  "classification_check": {
+   "format_ok": true,
+   "genre_ok": true,
+   "better_format": null,
+   "better_genre": null,
+   "note": ""
+  },
+  "clips": [
+   {
+    "candidate_id": "c01",
+    "start_line": 5,
+    "end_line": 10,
+    "first_words": "My father has discovered voice notes.",
+    "last_words": "message is, buy milk.",
+    "drop_lines": [],
+    "cold_open": null,
+    "moment_type": "relatable_observation",
+    "hook_card": "Every family has this dad",
+    "keep_hook_card": false,
+    "annotations": [
+     {
+      "line": 6,
+      "text": "Stand-up, Live at the Habitat",
+      "kind": "context"
+     }
+    ],
+    "layout": "face_track",
+    "caption_style": "speaker_colour",
+    "emphasis_words": [
+     "podcasts",
+     "buy milk"
+    ],
+    "punch_in_lines": [
+     10
+    ],
+    "ending": "reaction_hold",
+    "series": null,
+    "title": "when your dad discovers voice notes 💀",
+    "caption": "send this to the family group and see who feels attacked 😭",
+    "hashtags": [
+     "#standupcomedy",
+     "#voicenotes",
+     "#indianparents",
+     "#whatsapp",
+     "#comedyclips"
+    ],
+    "scores": {
+     "hook": 8,
+     "standalone": 9,
+     "payoff": 9,
+     "emotion": 8,
+     "shareability": 9
+    },
+    "why": "The first line names a situation everyone with a parent on WhatsApp knows, and three escalating laughs lead to the biggest one in under 30 seconds. People will forward it to siblings and the family group.",
+    "value_added": "A hook card that frames it as a universal family type, a scene-setting annotation, and a tight cut that skips the walk-on and the money lead-in to end on the biggest laugh.",
+    "risks": [
+     "The applause after line 10 runs about 8 s; hold 3-4 s and end before it fades."
+    ],
+    "speaker_lines": []
+   },
+   {
+    "candidate_id": "c03",
+    "start_line": 28,
+    "end_line": 33,
+    "first_words": "My mother does not trust",
+    "last_words": "blue emoji of a tick.",
+    "drop_lines": [],
+    "cold_open": null,
+    "moment_type": "story_bit",
+    "hook_card": "How mum verifies WhatsApp forwards",
+    "keep_hook_card": false,
+    "annotations": [],
+    "layout": "face_track",
+    "caption_style": "speaker_colour",
+    "emphasis_words": [
+     "cures Mondays",
+     "blue emoji of a tick"
+    ],
+    "punch_in_lines": [
+     33
+    ],
+    "ending": "reaction_hold",
+    "series": null,
+    "title": "My mother's fact-check on WhatsApp forwards",
+    "caption": "be honest, who in your family is forwarding these? 👀",
+    "hashtags": [
+     "#standupcomedy",
+     "#whatsappforwards",
+     "#indianmoms",
+     "#comedy",
+     "#funny"
+    ],
+    "scores": {
+     "hook": 8,
+     "standalone": 9,
+     "payoff": 8,
+     "emotion": 7,
+     "shareability": 9
+    },
+    "why": "The opening contradiction gets a laugh by itself, and the blue-tick exchange builds to a clean visual punchline. It is a natural forward to anyone with a parent who believes forwards.",
+    "value_added": "A hook card that sets up the verification question in our words, a start that skips the 'Anyway' transition, and a caption that asks viewers to name their own family forwarder.",
+    "risks": [
+     "The tag in lines 34-35 ('One emoji.') lands about 9 s later; the reviewer may extend the end to line 35 if the laugh holds.",
+     "The laugh after line 28 runs a few seconds mid-clip."
+    ],
+    "speaker_lines": []
+   },
+   {
+    "candidate_id": "c02",
+    "start_line": 15,
+    "end_line": 24,
+    "first_words": "who is here on a date",
+    "last_words": "terrible at your job.",
+    "drop_lines": [],
+    "cold_open": null,
+    "moment_type": "crowd_work",
+    "hook_card": "Front-row date, three weeks in",
+    "keep_hook_card": false,
+    "annotations": [
+     {
+      "line": 16,
+      "text": "Unscripted crowd work",
+      "kind": "context"
+     }
+    ],
+    "layout": "face_track",
+    "caption_style": "speaker_colour",
+    "emphasis_words": [
+     "terrible at your job"
+    ],
+    "punch_in_lines": [
+     24
+    ],
+    "ending": "reaction_hold",
+    "series": null,
+    "title": "He asked the front row what they do for a living",
+    "caption": "tag the friend who would 100% book front-row seats for a date 😭",
+    "hashtags": [
+     "#crowdwork",
+     "#standupcomedy",
+     "#comedy",
+     "#datenight",
+     "#comedyclips"
+    ],
+    "scores": {
+     "hook": 7,
+     "standalone": 7,
+     "payoff": 9,
+     "emotion": 8,
+     "shareability": 8
+    },
+    "why": "A direct question to the room pulls viewers in, and the job reveal sets up the biggest applause break of the set. Crowd-work roasts are heavily shared by DM.",
+    "value_added": "A hook card that sets the stakes without touching the job reveal, an annotation marking it as unscripted, and a cut that skips the 'Okay' and ends on the applause line.",
+    "risks": [
+     "An audience member's first name and job are spoken; he is a private person, so the reviewer should confirm they are comfortable posting it.",
+     "The audience replies in lines 18 and 20 may be faint or off-mic; check they are audible.",
+     "The 'complain about milk' line calls back to an earlier bit and may land more softly without it.",
+     "face_track is chosen because we cannot confirm the source shows the audience member; switch to split_stack if it does."
+    ],
+    "speaker_lines": []
+   },
+   {
+    "candidate_id": "c04",
+    "start_line": 42,
+    "end_line": 43,
+    "first_words": "Airports are the only place",
+    "last_words": "sandwich and say thank you.",
+    "drop_lines": [],
+    "cold_open": null,
+    "moment_type": "one_liner",
+    "hook_card": "Airport logic makes no sense",
+    "keep_hook_card": false,
+    "annotations": [],
+    "layout": "face_track",
+    "caption_style": "speaker_colour",
+    "emphasis_words": [
+     "say thank you"
+    ],
+    "punch_in_lines": [
+     43
+    ],
+    "ending": "reaction_hold",
+    "series": null,
+    "title": "Airports, explained in one sentence",
+    "caption": "the sandwich was not even good and we all know it ✈️",
+    "hashtags": [
+     "#standupcomedy",
+     "#airport",
+     "#travelhumor",
+     "#relatable",
+     "#comedy"
+    ],
+    "scores": {
+     "hook": 8,
+     "standalone": 10,
+     "payoff": 8,
+     "emotion": 6,
+     "shareability": 8
+    },
+    "why": "It is a complete, universal one-liner that starts on its subject and pays off in about 10 seconds, so it is easy to rewatch. People will send it to whoever they travel with.",
+    "value_added": "A hook card that frames it as an observation about airport behaviour, a start that skips the 'I've been thinking' lead-in, and a caption with our own tag on the joke.",
+    "risks": [
+     "The length is right at the 12 s floor; hold the laugh 3-4 s but cut before the 'good night' in line 44.",
+     "This is a second clip from the c04 block; it shares no lines with the gym clip."
+    ],
+    "speaker_lines": []
+   },
+   {
+    "candidate_id": "c04",
+    "start_line": 36,
+    "end_line": 40,
+    "first_words": "I also tried the gym",
+    "last_words": "built to fold laundry.",
+    "drop_lines": [],
+    "cold_open": null,
+    "moment_type": "relatable_observation",
+    "hook_card": "Day one with a trainer",
+    "keep_hook_card": false,
+    "annotations": [],
+    "layout": "face_track",
+    "caption_style": "speaker_colour",
+    "emphasis_words": [
+     "look like I have a goal",
+     "fold laundry"
+    ],
+    "punch_in_lines": [
+     39
+    ],
+    "ending": "reaction_hold",
+    "series": null,
+    "title": "when the gym trainer asks about your goal 💀",
+    "caption": "tag your gym buddy who lasted exactly one month 🏋️",
+    "hashtags": [
+     "#standupcomedy",
+     "#gymhumor",
+     "#relatable",
+     "#comedyclips",
+     "#funny"
+    ],
+    "scores": {
+     "hook": 6,
+     "standalone": 9,
+     "payoff": 7,
+     "emotion": 6,
+     "shareability": 7
+    },
+    "why": "It is a short gym confession with two quick punchlines in about 20 seconds. It is easy to send to a gym partner or anyone with a lapsed membership.",
+    "value_added": "A hook card that sets the scene in our words, a caption inviting a tag, and a tight cut of the bit that ends on the tag-line laugh.",
+    "risks": [
+     "The opening 'I also' leans slightly on the previous bit; the hook card covers it.",
+     "There is about 3 s of laughter between lines 39 and 40."
+    ],
+    "speaker_lines": []
+   }
+  ],
+  "rejected": [],
+  "notes": "These five clips cover most of a 3-minute set, so the reviewer may want to post only the top two or three, or space them out, to avoid looking like a full re-upload."
+ }
+}

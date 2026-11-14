@@ -1,0 +1,35 @@
+id: documentary_broll
+kind: format
+name: Documentary, narration over footage, archival film
+summary: A narrator over b-roll, archive footage, photos and short interview bites. Documentaries, video essays without a host on screen, public-domain archival films, space and nature films.
+
+classify_cues:
+  metadata: ["documentary", "the story of", "history of", "archival", "footage", "NASA", "mission", "newsreel", "Prelinger", "wildlife", "nature", "narrated", "archival documentary", "narration"]
+  transcript: ["one narrator in the third person, past tense", "dates, places and names", "short interview bites", "long stretches of [music] or no speech"]
+  looks_like: The picture changes scene often and the number of faces varies from none to several. May be black-and-white or an old 4:3 frame.
+  speech_keywords: ["it was the year", "years later", "historians", "scientists believe", "the mission", "was born in"]
+  probe_rules:
+    - {when: "pct_no_face >= 0.4 and cuts_per_min >= 8 and motion < 0.55", points: 2}
+    - {when: "aspect_ratio > 1.0 and aspect_ratio <= 1.4", points: 1}
+
+visual_first: true
+default_layout: action_crop
+allowed_layouts: [action_crop, center_crop, blur_pad, zoom_pan, face_track]
+layout_rules:
+  - "action_crop or center_crop for most b-roll."
+  - "face_track on interview bites."
+  - "blur_pad for wide establishing shots and 4:3 archival film that a crop would ruin."
+  - "zoom_pan on photos and very static shots."
+caption_style: story_serif
+silence_trim_allowed: false
+punch_in_allowed: false
+
+cut_rules:
+  - "Pick one story beat with a question and an answer, or a cliffhanger."
+  - "Narration usually runs over music: cut at the end of a sentence where the music also allows a clean cut."
+  - "Where there is no speech (silent film, space footage), the hook card and annotations must carry the clip."
+
+pitfalls:
+  - "Public-domain films can contain later, copyrighted music or restorations: check the item's own licence."
+  - "NASA logos and insignia are not public domain: never use them as branding or to suggest endorsement."
+  - "A silent clip still has to pass the standalone test through its text."

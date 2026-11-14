@@ -1,0 +1,30 @@
+id: speech_cinematic
+kind: edit_style
+name: Cinematic speech (motivation, wisdom)
+summary: Speeches and talks presented as a cinematic card. The picture keeps its original framing on a dark background, with a few big words placed around it and one accent word that carries the message.
+learned_from: [vbks3PaCJuM]
+caption_style: speech_stacked
+colour_policy: keyword
+max_accents: 4
+hook:
+  type: box_center
+  box_color: "111111"
+  text_color: "FFFFFF"
+  seconds: 3
+  rule: Speak to the viewer's situation in 3-6 words (IF YOU FEEL BEHIND, WATCH THIS).
+  examples: ["IF YOU FEEL BEHIND, WATCH THIS", "THEY SAID SHE COULDN'T", "NOBODY TELLS YOU THIS AT 25"]
+framing: {tightness: 1.0}
+remove_fillers: true
+annotations:
+  rule: The speaker's name and the occasion once ("Commencement, 2019"). The lesson restated in 3-5 words near the end.
+  prefer: [who, context]
+cutaways: None. Stay on the speaker; the words do the work.
+structure:
+  - "0-3 s: the line that challenges or comforts the viewer"
+  - "The story or reasoning, cut tight"
+  - "The quotable line, alone on screen"
+ending: End on the quotable line and let it breathe for a second.
+title: The lesson as a short statement, or "Watch this if ..." in plain English.
+avoid:
+  - "Many accent words; one per sentence at most"
+  - "Fast cuts; this style is steady"

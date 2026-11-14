@@ -1,0 +1,33 @@
+id: hands_on_demo
+kind: format
+name: Hands-on demo (cooking, DIY, crafts, repair, experiments)
+summary: The camera watches hands doing something, often from overhead or a bench angle. The result is the star.
+
+classify_cues:
+  metadata: ["recipe", "how to make", "DIY", "build", "restoration", "repair", "craft", "experiment", "cooking", "woodworking", "ASMR"]
+  transcript: ["quantities and steps ('add two cups', 'next')", "names of tools and ingredients", "little speech and long stretches of working sounds"]
+  looks_like: Hands and objects in the middle of the frame, usually no face, a steady overhead or bench camera.
+  speech_keywords: ["tablespoon", "tablespoons", "teaspoon", "grams", "cup of", "stir", "medium heat", "sand it", "glue", "screw", "let it dry"]
+  probe_rules:
+    - {when: "pct_no_face >= 0.6 and motion > 0.15 and motion < 0.55", points: 2}
+
+visual_first: true
+default_layout: action_crop
+allowed_layouts: [action_crop, center_crop, blur_pad, face_track]
+layout_rules:
+  - "action_crop or center_crop on the work area."
+  - "blur_pad when the work spans the full width of the frame."
+  - "face_track only for the taste test or the reaction at the end."
+caption_style: minimal_lower
+silence_trim_allowed: true
+punch_in_allowed: true
+
+cut_rules:
+  - "Result first: open on the finished result for 1 to 3 seconds, then the process."
+  - "Compress the process: the most visual 1 to 4 seconds of each step, no repetition."
+  - "Label steps and quantities with annotations; they are why people save the clip."
+  - "End on the result again, or on the first taste or test."
+
+pitfalls:
+  - "A full multi-step project rarely fits: choose the most satisfying step or a fast whole-process cut."
+  - "Never cover the work area with text."

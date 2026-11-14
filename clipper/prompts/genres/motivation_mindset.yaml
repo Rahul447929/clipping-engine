@@ -1,0 +1,81 @@
+id: motivation_mindset
+kind: genre
+name: Motivation, mindset, self-improvement
+summary: Talks and conversations about discipline, purpose, failure and life lessons. People save these to rewatch and send them to someone who needs to hear it.
+
+classify_cues:
+  metadata: ["motivation", "motivational", "discipline", "mindset", "success", "commencement", "life advice", "self improvement", "habits", "stoic", "purpose"]
+  transcript: ["direct orders to the listener ('you have to', 'stop waiting')", "stories of personal struggle ('I was broke', 'I failed')", "short quotable sentences and repeated phrases", "an emotional build to a conclusion"]
+
+audience_intent: Feel something now (fired up, comforted, called out), save it, and send it to someone who needs it.
+moment_signals: [applause, pause]
+
+shortlist:
+  look_for:
+    - "One strong sentence people would quote or screenshot"
+    - "A personal story of failure or hardship that turns into a lesson"
+    - "The speaker challenges the listener directly"
+    - "A build-up of intensity that ends on a strong line"
+    - "A common belief turned upside down"
+  skip:
+    - "Generic advice with no story and no striking line"
+    - "Long lists of tips"
+    - "Promises of money or success"
+
+length_s: {min: 15, ideal: [25, 50], max: 90}
+pacing: {silence_trim: light, punch_in: normal}
+caption_style: bold_pop
+
+moment_types:
+  - {name: quotable_line, description: "One sentence people would screenshot. Clip the 15 to 30 seconds that lead to it and end on it."}
+  - {name: struggle_to_lesson, description: "Hitting bottom, then the turn. Ends on the lesson."}
+  - {name: call_out, description: "The speaker challenges the viewer directly. It feels personal."}
+  - {name: reframe, description: "'You think X. Actually Y.' A belief turned around."}
+
+hook_formulas:
+  - {pattern: "Open on the call-out or the hardest line.", example: "'Nobody is coming to save you.'"}
+  - {pattern: "Open on the low point of the story.", example: "'At 26 I was sleeping in my car.'"}
+  - {pattern: "Hook card speaks to the viewer's situation.", example: "Card: 'If you feel behind, watch this'"}
+
+structure:
+  - "0-3 s: the call-out, the low point, or the question"
+  - "Middle: the story or the reasoning, tangents dropped"
+  - "Peak: the quotable line, with a punch-in"
+  - "End right after the line; let the last word breathe for half a second"
+
+ending: End on the quotable line or the lesson. A loop works when the last line answers the opening question.
+
+hook_card:
+  rule: Name a feeling or situation the viewer is in, in the second person. It may stay on screen for the whole clip when it frames the message.
+  examples: ["If you feel behind, watch this", "The day I stopped waiting", "Nobody tells you this at 25"]
+
+annotations:
+  rule: Who the speaker is and why they are worth hearing; the date or place of the story; near the end, the lesson restated in 3 to 5 of our own words.
+  examples: ["<Speaker>, lost everything at 30", "Stanford, 2005", "Start before you feel ready"]
+
+emphasis_words: The verb of the call to action and the key noun of the lesson.
+
+title:
+  max_chars: 60
+  patterns: ["Watch this if <situation>", "<The lesson as a short statement>", "<Speaker> on <struggle>"]
+  examples: ["Watch this if you feel behind in life", "Discipline is a form of self-respect"]
+
+caption:
+  pattern: The lesson in one line in our own words, then a prompt to save or send it.
+  example: "You don't need more motivation. You need one small promise you actually keep.\nSend this to someone who needs it today."
+
+hashtags:
+  seeds: ["#motivation", "#mindset", "#discipline", "#selfimprovement", "#lifeadvice"]
+
+value_add:
+  - "A hook card that names the viewer's situation, which the speaker never says"
+  - "An annotation with the speaker's story in five words"
+  - "The lesson restated in our words on screen and in the caption"
+
+score_weights: {hook: 0.25, standalone: 0.15, payoff: 0.25, emotion: 0.2, shareability: 0.15}
+
+avoid:
+  - "Quotes attributed to the wrong person"
+  - "Get-rich or guaranteed-success promises in titles or cards"
+  - "Cutting a story so it claims something the speaker did not say"
+  - "Trimming the dramatic pause before the key line"

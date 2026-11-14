@@ -1,0 +1,80 @@
+id: spirituality_wisdom
+kind: genre
+name: Spirituality, devotion, wisdom teachings
+summary: Teachers, monks and gurus answering life questions with stories and scripture. Calm, sincere and respectful. People forward these to family.
+
+classify_cues:
+  metadata: ["satsang", "pravachan", "katha", "guru", "swami", "bhagavad gita", "meditation", "spiritual", "bhakti", "monk", "dharma", "karma", "sermon", "discourse"]
+  transcript: ["questions from devotees and calm answers", "stories and parables with a moral", "scripture references, Sanskrit or Hindi terms", "slow, gentle delivery"]
+
+audience_intent: Find peace or an answer to a life question, and forward it to family and friends.
+moment_signals: [pause, laughter]
+
+shortlist:
+  look_for:
+    - "A short story or parable with a clear moral"
+    - "A direct answer to a life question about anger, loss, fear, family or purpose"
+    - "A simple practice someone can try today"
+    - "A gentle, surprising new way to see a problem"
+    - "A warm or funny exchange with a devotee"
+  skip:
+    - "Long chanting or ritual with no explanation"
+    - "Criticism of other religions or communities"
+    - "Claims of miracles or cures"
+
+length_s: {min: 20, ideal: [30, 60], max: 90}
+pacing: {silence_trim: light, punch_in: none}
+caption_style: story_serif
+
+moment_types:
+  - {name: parable, description: "A short story with a moral, complete in the clip."}
+  - {name: question_answered, description: "A devotee's question and the heart of the answer."}
+  - {name: practice, description: "One simple thing to do today."}
+  - {name: reframe, description: "A problem seen in a new, calming way."}
+
+hook_formulas:
+  - {pattern: "Open on the life question.", example: "'Why do good people suffer?'"}
+  - {pattern: "Open on the line that reframes the problem.", example: "'Anger is a punishment you give yourself for someone else's mistake.'"}
+  - {pattern: "Open on the first line of the story.", example: "'A king once asked a monk for one sentence that is always true.'"}
+
+structure:
+  - "0-3 s: the question or the first line of the story"
+  - "The story or reasoning, unhurried"
+  - "The moral or the answer in one clear line"
+
+ending: End on the moral, with a moment of quiet after it. No abrupt cut.
+
+hook_card:
+  rule: The life question in plain words. Calm, sentence case, no hype.
+  examples: ["Why do good people suffer?", "How to let go of anger", "When you feel alone, remember this"]
+
+annotations:
+  rule: Translate or explain a Sanskrit or Hindi term in 3 to 5 words; name the teacher and the tradition.
+  examples: ["Vairagya: letting go", "<Teacher>, <tradition or ashram>"]
+
+emphasis_words: The key term of the teaching and the word that carries the moral. Sparingly.
+
+title:
+  max_chars: 60
+  patterns: ["<Life question>?", "<Teacher> on <topic>", "A story about <virtue>"]
+  examples: ["Why do good people suffer?", "A monk's answer to overthinking"]
+
+caption:
+  pattern: The essence in one calm line of our own, then an invitation to share it with someone.
+  example: "Peace begins the moment you stop arguing with what has already happened.\nShare this with someone who needs calm today. 🙏"
+
+hashtags:
+  seeds: ["#spirituality", "#wisdom", "#innerpeace", "#meditation", "#bhakti"]
+
+value_add:
+  - "Annotations that translate the key terms for a new listener"
+  - "A hook card that states the life question the teaching answers"
+  - "A caption that gives the essence in our own words"
+
+score_weights: {hook: 0.2, standalone: 0.2, payoff: 0.25, emotion: 0.2, shareability: 0.15}
+
+avoid:
+  - "Sensational or clickbait framing of a religious teacher"
+  - "Cutting a teaching so it sounds like a medical or financial promise"
+  - "A mocking tone, memes or fast zooms"
+  - "Sectarian or political statements"

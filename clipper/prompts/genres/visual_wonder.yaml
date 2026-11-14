@@ -1,0 +1,78 @@
+id: visual_wonder
+kind: genre
+name: Visual wonder (nature, animals, space footage, satisfying processes)
+summary: Clips where the picture does the work and there is little or no speech. Wildlife, landscapes, rocket launches, timelapses, machines, restorations.
+
+classify_cues:
+  metadata: ["nature", "wildlife", "animals", "timelapse", "4K", "satisfying", "launch", "footage", "drone", "ocean", "restoration", "factory", "how it's made", "slow motion"]
+  transcript: ["very little speech, or calm narration", "long stretches of [music] or natural sound", "facts about size, speed, age or distance"]
+
+audience_intent: Be amazed or soothed for a few seconds, watch it twice, and share it with 'look at this'.
+moment_signals: [music, loud]
+
+shortlist:
+  look_for:
+    - "The narrator describes something rare, huge, fast or surprising"
+    - "A burst of action after calm (a launch, a pounce, a collapse)"
+    - "A before-and-after or a transformation"
+    - "A fact that makes the picture more amazing"
+  skip:
+    - "Long static shots where nothing changes"
+    - "Credits, logos and title cards"
+
+length_s: {min: 8, ideal: [12, 30], max: 60}
+pacing: {silence_trim: "off", punch_in: none}
+caption_style: minimal_lower
+
+moment_types:
+  - {name: reveal, description: "Something comes into view or is uncovered."}
+  - {name: action_burst, description: "A sudden event after calm."}
+  - {name: transformation, description: "Before and after."}
+  - {name: scale, description: "A picture that shows how big, fast or old something is."}
+
+hook_formulas:
+  - {pattern: "Hook card tells the viewer what to watch for.", example: "Card: 'Watch the left side of the screen'"}
+  - {pattern: "Hook card gives the one fact that makes the image amazing.", example: "Card: 'This ice is 3 million years old'"}
+  - {pattern: "Open on the most striking frame, then go back to the build-up.", example: "Half a second of the wave breaking, then the calm sea"}
+
+structure:
+  - "0-1 s: the striking image and the card"
+  - "Anticipation"
+  - "The moment"
+  - "Back to a frame like the first"
+
+ending: Loop. End on a frame close to the first so that a replay feels seamless.
+
+hook_card:
+  rule: Tell the viewer what to watch for, or give the one fact that makes the image amazing. It may stay on screen for the whole clip.
+  examples: ["Wait for the second wave", "This is 3 million years old", "Watch the left side"]
+
+annotations:
+  rule: Facts with numbers and units (speed, size, age, distance); what this is and where; the date. Only facts stated in the source or its description.
+  examples: ["Saturn V, 16 July 1969", "Top speed: 112 km/h", "Height: 110 m, a 36-storey building"]
+
+emphasis_words: None. Captions here are minimal.
+
+title:
+  max_chars: 60
+  patterns: ["<Amazing fact as a statement>", "What <thing> looks like <condition>", "<Thing> in slow motion"]
+  examples: ["What a rocket launch looks like up close", "A cheetah at full speed in slow motion"]
+
+caption:
+  pattern: One or two facts in our words that the footage itself does not say, taken from the source description.
+  example: "At liftoff the five engines burned about 13 tonnes of propellant every second."
+
+hashtags:
+  seeds: ["#nature", "#wildlife", "#space", "#satisfying", "#timelapse"]
+
+value_add:
+  - "Facts on screen that turn footage into a story"
+  - "A hook card that directs the viewer's attention"
+  - "A loop edit that the source does not have"
+
+score_weights: {hook: 0.35, standalone: 0.2, payoff: 0.2, emotion: 0.1, shareability: 0.15}
+
+avoid:
+  - "Text covering the subject"
+  - "Facts that are not in the source or its description"
+  - "Speeding footage up until it looks fake"

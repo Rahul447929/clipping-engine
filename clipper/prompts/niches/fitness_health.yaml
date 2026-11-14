@@ -1,0 +1,35 @@
+id: fitness_health
+kind: niche
+name: Fitness and health
+summary: Practical training, nutrition and sleep insights from coaches, doctors and researchers, always attributed and never prescriptive.
+accounts: {youtube: "", instagram: ""}
+markets: [US, UK, AU, EU]
+default_genre: health_fitness
+allowed_genres: [health_fitness, motivation_mindset, education_science]
+usual_formats: [multi_speaker_seated, single_speaker_to_camera, hands_on_demo]
+language: {speech: [en, hi], write: English}
+audience: Gym-goers and health-curious adults aged 18 to 45 who save tips to try later.
+voice: Evidence-first coach, clear and encouraging. Example "A sleep scientist on why your 3pm coffee hurts tonight."
+brand:
+  caption_highlight_color: "34D399"
+  emphasis_color: "FB923C"
+  hook_card: {text_color: "052E16", box_color: "D1FAE5"}
+hashtags:
+  always: ["#fitness"]
+  pool: ["#health", "#nutrition", "#gymtips", "#sleep", "#protein", "#weightloss", "#workout", "#healthyhabits"]
+youtube_tags: [fitness tips, nutrition, health explained, gym tips]
+post_footer: "Educational only, not medical advice."
+supply:
+  open_content: low
+  campaigns: possible
+  notes: Some university and public-health talks are CC BY or public domain (US government health agencies). Fitness apps run campaigns; avoid supplement promotions.
+extra_look_for:
+  - "An expert correcting a common gym or diet myth"
+  - "A clear number: grams, hours, minutes or reps"
+extra_avoid:
+  - "Supplement pitches and miracle cures"
+  - "Body-shaming or extreme diet framing"
+title_rules:
+  - "Name the expert type, such as doctor or sleep scientist"
+caption_rules:
+  - "Attribute every health claim to the speaker"

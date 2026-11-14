@@ -1,0 +1,31 @@
+# Fictional filler with no good moments, used to test that the model can answer with an empty list.
+Okay, can you hear me now?
+Yes, I can hear you, can you hear me?
+I think so, there is a small echo, let me change the microphone.
+Is that better?
+Much better, thanks.
+Sorry about that, we changed studios this week.
+No problem at all.
+So before we begin, a little housekeeping.
+The episode will be about an hour long.
+We will take one break in the middle.
+If you need water, there is some on the table behind you.
+Thank you, I'm fine for now.
+Did you find the place okay?
+Yes, the taxi dropped me at the wrong gate, but the guard pointed me here.
+That happens to everyone, the signs are confusing.
+I should really put up a new sign.
+You should.
+Anyway, how was your flight?
+It was fine, a little delayed, about twenty minutes.
+That is not bad for a Monday.
+No, not bad at all.
+Have you been to this city before?
+Once, a long time ago, for a wedding.
+Nice.
+All right, let me just check the levels again.
+One, two, three.
+Okay, I think we are ready to start.
+Great, whenever you like.
+Let's give it five more seconds and then I will do the introduction.
+Sure.

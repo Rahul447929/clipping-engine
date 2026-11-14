@@ -1,0 +1,29 @@
+id: generic
+kind: format
+name: Generic (fallback)
+summary: Use when no other format clearly fits, the video mixes several formats, or the classifier is unsure.
+
+classify_cues:
+  metadata: []
+  transcript: []
+  looks_like: None of the other descriptions fits, or the video switches between several of them.
+  speech_keywords: []
+  probe_rules: []
+
+visual_first: false
+default_layout: face_track
+allowed_layouts: [face_track, speaker_follow, action_crop, center_crop, blur_pad]
+layout_rules:
+  - "Decide shot by shot: face_track when one face is the subject, speaker_follow for several people, action_crop when there is no face."
+  - "blur_pad only when a crop would lose the point."
+caption_style: clean_karaoke
+silence_trim_allowed: true
+punch_in_allowed: true
+
+cut_rules:
+  - "Start on the strongest line, end on the payoff."
+  - "One idea per clip."
+  - "Cut intros, outros, sponsor reads and channel plugs."
+
+pitfalls:
+  - "With an unknown format, check each chosen moment for on-screen content a crop would lose, and note it in `risks`."

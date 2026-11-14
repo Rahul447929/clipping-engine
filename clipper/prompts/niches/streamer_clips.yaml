@@ -1,0 +1,36 @@
+id: streamer_clips
+kind: niche
+name: Streamer and creator moments
+summary: Funny, chaotic and wholesome moments from live streams, calls and IRL streams, for fans who missed the stream.
+accounts: {youtube: "", instagram: ""}
+markets: [US, UK, AU, EU]
+default_genre: streamer_irl
+allowed_genres: [streamer_irl, comedy, gaming]
+usual_formats: [stream_reaction, vlog_irl, gameplay_facecam]
+language: {speech: [en, hi], write: "English, or Hinglish in Roman script for Hindi streams"}
+audience: Fans aged 14 to 28 who follow streamers and want the highlight without the 6-hour VOD.
+voice: Casual fan account, lowercase, in on the jokes. Example "chat really set him up 💀"
+brand:
+  caption_highlight_color: "22D3EE"
+  emphasis_color: "F472B6"
+  hook_card: {text_color: "000000", box_color: "22D3EE"}
+hashtags:
+  always: ["#streamclips"]
+  pool: ["#streamer", "#twitch", "#kick", "#justchatting", "#irl", "#livestream", "#funny", "#streamhighlights"]
+youtube_category: 24
+youtube_tags: [streamer clips, stream highlights, just chatting]
+post_footer: ""
+supply:
+  open_content: low
+  campaigns: likely
+  notes: Streamer clipping campaigns are among the most common. Clip only the streamers whose campaign you joined, and follow their tag and length rules.
+extra_look_for:
+  - "A chat message or donation that triggers a big reaction"
+  - "An argument or comeback during a call"
+extra_avoid:
+  - "Drama that spreads unverified accusations about a person"
+  - "Content where another creator's video is the main thing on screen"
+title_rules:
+  - "Name the streamer, because fans search by name"
+caption_rules:
+  - "Use the campaign's required tags exactly"

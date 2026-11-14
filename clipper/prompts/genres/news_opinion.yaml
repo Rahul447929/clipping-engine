@@ -1,0 +1,78 @@
+id: news_opinion
+kind: genre
+name: News, current affairs, debate, opinion
+summary: Commentary on events, debates and analysis. High engagement and high risk (misinformation, out-of-context cuts, platform sensitivity). Every clip from this genre deserves a careful human look.
+
+classify_cues:
+  metadata: ["news", "debate", "politics", "election", "breaking", "analysis", "opinion", "policy", "economy", "budget", "parliament", "geopolitics"]
+  transcript: ["names of politicians, parties and institutions", "dates of recent events", "people arguing opposite sides", "'the truth is', 'what nobody is telling you'"]
+
+audience_intent: Understand a current event quickly or see a sharp argument, then comment an opinion.
+moment_signals: [applause]
+
+shortlist:
+  look_for:
+    - "A clear explanation of a current event in under a minute"
+    - "A sharp, well-argued point in a debate"
+    - "A surprising fact about a policy or an event"
+    - "A strong exchange where both sides speak"
+  skip:
+    - "Claims with no evidence, and conspiracy theories"
+    - "Insults and personal attacks"
+    - "One side of an exchange without the reply"
+
+length_s: {min: 25, ideal: [35, 75], max: 120}
+pacing: {silence_trim: normal, punch_in: sparse}
+caption_style: clean_karaoke
+
+moment_types:
+  - {name: event_explained, description: "What happened and why it matters."}
+  - {name: sharp_argument, description: "A strong point together with its reasoning."}
+  - {name: exchange, description: "Both sides in one clip."}
+  - {name: surprising_fact, description: "A fact about a policy or event that most people do not know."}
+
+hook_formulas:
+  - {pattern: "Open on the question.", example: "'Why did petrol prices jump this week?'"}
+  - {pattern: "Open on the key fact.", example: "'This one rule changes what 4 crore taxpayers pay.'"}
+
+structure:
+  - "0-3 s: the question or the key fact"
+  - "The explanation, with one concrete detail"
+  - "Why it matters to the viewer"
+
+ending: End on the point. Never end on a cut-off reply.
+
+hook_card:
+  rule: A neutral, factual question or statement. No outrage framing.
+  examples: ["Why did prices jump this week?", "What the new rule actually says"]
+
+annotations:
+  rule: The recording date; who the speaker is and their role; a neutral one-line description of the event.
+  examples: ["Recorded 3 Nov 2026", "<Name>, economist", "The 2026 budget, in one line"]
+
+emphasis_words: Numbers and dates.
+
+title:
+  max_chars: 60
+  patterns: ["<Event> explained in 60 seconds", "<Speaker type> on <issue>", "What <rule or event> actually means"]
+  examples: ["The new tax rule explained in 60 seconds", "What the fuel price change actually means"]
+
+caption:
+  pattern: A neutral one-line summary with the recording date. No opinion of our own on contested politics.
+  example: "The change applies from April and affects salaried income above ₹12 lakh.\nRecorded 3 Nov 2026."
+
+hashtags:
+  seeds: ["#news", "#explained", "#currentaffairs", "#economy"]
+
+value_add:
+  - "An annotation with the date and a neutral description of the event"
+  - "Both sides shown in a debate clip"
+  - "A caption that summarises the fact neutrally"
+
+score_weights: {hook: 0.2, standalone: 0.3, payoff: 0.2, emotion: 0.1, shareability: 0.2}
+
+avoid:
+  - "Cutting a quote so its meaning changes"
+  - "Outrage-bait titles or cards"
+  - "Election, communal or hate-adjacent content: list it in `risks` so the human reviewer sees it"
+  - "Stale news presented as new"

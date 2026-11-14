@@ -1,0 +1,80 @@
+id: business_money
+kind: genre
+name: Business, money, entrepreneurship, careers
+summary: Founders, investors and operators explaining how money, companies and careers really work. Specific numbers and contrarian takes win.
+
+classify_cues:
+  metadata: ["business", "entrepreneur", "startup", "founder", "money", "investing", "wealth", "sales", "marketing", "salary", "career", "CEO", "side hustle", "personal finance"]
+  transcript: ["money figures (rupees, dollars, lakh, crore, million)", "percentages, margins and multiples", "company names and customers", "'the mistake most people make'", "frameworks ('there are three things')"]
+
+audience_intent: Learn something specific that feels like inside knowledge, save it, and send it to a co-founder or friend.
+moment_signals: []
+
+shortlist:
+  look_for:
+    - "A specific number with a story behind it (revenue, salary, price, a loss)"
+    - "A claim that goes against common advice, with a reason"
+    - "One concrete tactic someone could use today"
+    - "A mistake that cost money, and the lesson"
+    - "An insider explaining how an industry really makes money"
+  skip:
+    - "Vague advice like 'work hard' or 'be consistent'"
+    - "Sponsor reads and product plugs"
+    - "Advice to buy a specific stock or coin"
+
+length_s: {min: 20, ideal: [30, 60], max: 90}
+pacing: {silence_trim: tight, punch_in: normal}
+caption_style: bold_pop
+
+moment_types:
+  - {name: number_story, description: "A specific figure makes the claim concrete."}
+  - {name: contrarian_take, description: "The speaker disagrees with common wisdom and explains why."}
+  - {name: tactic, description: "One tactic, explained with an example, usable today."}
+  - {name: expensive_mistake, description: "A mistake that cost money and what it taught."}
+  - {name: how_it_really_works, description: "The hidden economics of a business or industry."}
+
+hook_formulas:
+  - {pattern: "Open on the number.", example: "'We lost 40 lakh in one month.'"}
+  - {pattern: "Open on the contrarian claim.", example: "'Your salary is not your biggest asset.'"}
+  - {pattern: "Open on the question the tactic answers.", example: "'How do you get your first 10 customers?'"}
+
+structure:
+  - "0-3 s: the number, the claim or the question"
+  - "Why or how, with one example"
+  - "The takeaway in one sentence"
+
+ending: End on the takeaway sentence. If the speaker returns to the opening number, loop.
+
+hook_card:
+  rule: Lead with a number or a tension. Numbers as digits.
+  examples: ["He lost ₹40 lakh in a month", "Why your salary isn't wealth", "The first 10 customers trick"]
+
+annotations:
+  rule: Put the key number on screen in digits; put it in scale using other numbers from the clip ('₹18 of ₹180 = 10%', '= 8 salaries'); the speaker's name and role ('Founder, <Company>'). Do not convert currencies.
+  examples: ["₹18 of ₹180 = 10%", "Founder, <Company>", "Margin: 8%"]
+
+emphasis_words: Numbers, money amounts, and the key verb of the tactic.
+
+title:
+  max_chars: 60
+  patterns: ["<Number> + <surprising outcome>", "Why <common belief> is wrong", "How <business> actually makes money"]
+  examples: ["How a ₹50 chai stall makes ₹3 lakh a month", "Why most startups die at 10 employees"]
+
+caption:
+  pattern: The takeaway in one line of our own, then a question that invites experience.
+  example: "First customers come from people who already trust you, not from ads.\nWhat got you your first sale?"
+
+hashtags:
+  seeds: ["#business", "#entrepreneur", "#startup", "#money", "#personalfinance"]
+
+value_add:
+  - "The number on screen, put in scale with other numbers from the clip"
+  - "An annotation saying who the speaker is and why they know"
+  - "A hook card that turns the claim into a question the viewer wants answered"
+
+score_weights: {hook: 0.25, standalone: 0.2, payoff: 0.25, emotion: 0.1, shareability: 0.2}
+
+avoid:
+  - "Titles that promise income or returns"
+  - "Clips that recommend buying a specific security or crypto"
+  - "Changing a number: always use it exactly as spoken"

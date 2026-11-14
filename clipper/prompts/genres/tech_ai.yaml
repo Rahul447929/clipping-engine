@@ -1,0 +1,79 @@
+id: tech_ai
+kind: genre
+name: Technology, AI, gadgets, software
+summary: New tools, AI, gadgets, coding and the future of work. Practical demos and bold, reasoned predictions perform best.
+
+classify_cues:
+  metadata: ["AI", "artificial intelligence", "ChatGPT", "tech", "gadget", "iPhone", "coding", "programming", "software", "robot", "app", "developer", "future of work"]
+  transcript: ["product, company and model names", "'this tool', 'you can now'", "predictions ('in five years')", "technical terms"]
+
+audience_intent: Stay ahead. Learn a tool or a trick, or hear a bold take about the future. Save the practical ones, share the bold ones.
+moment_signals: []
+
+shortlist:
+  look_for:
+    - "A demo of a tool doing something surprising"
+    - "A bold prediction about AI, jobs or the future, with a reason"
+    - "A practical tip that saves time"
+    - "An insider explaining how a famous product really works"
+    - "A strong opinion comparing two products or approaches"
+  skip:
+    - "Setup and installation steps"
+    - "Lists of specs with no point"
+    - "Sponsor reads"
+
+length_s: {min: 20, ideal: [30, 60], max: 90}
+pacing: {silence_trim: tight, punch_in: normal}
+caption_style: bold_pop
+
+moment_types:
+  - {name: tool_demo, description: "Shows a result someone could reproduce. Result first."}
+  - {name: bold_prediction, description: "A clear claim about the future, with the reason."}
+  - {name: practical_tip, description: "One trick, one benefit."}
+  - {name: behind_the_scenes, description: "How a well-known product or company works inside."}
+  - {name: product_verdict, description: "A strong, reasoned opinion on one product versus another."}
+
+hook_formulas:
+  - {pattern: "Open on the result.", example: "'This took me 3 hours. The tool did it in 10 seconds.'"}
+  - {pattern: "Open on the prediction.", example: "'In five years, nobody will write this kind of code by hand.'"}
+  - {pattern: "Open on the problem.", example: "'If you still do this manually, stop.'"}
+
+structure:
+  - "0-3 s: the result, the prediction or the problem"
+  - "How or why, with one example"
+  - "What it means for the viewer"
+
+ending: End on the implication or on the result shown again.
+
+hook_card:
+  rule: State the outcome or the claim, using product names viewers know.
+  examples: ["The 10-second spreadsheet fix", "Why your phone feels slow", "He thinks coding has 5 years left"]
+
+annotations:
+  rule: The recording date (tech claims age fast); what a tool or acronym is in 3 to 5 words; the number that proves the claim.
+  examples: ["Recorded March 2026", "RAG: AI that looks things up", "3 hours → 10 seconds"]
+
+emphasis_words: Product names, the time or money saved, and the claim word.
+
+title:
+  max_chars: 60
+  patterns: ["<Tool> can now <surprising thing>", "<Expert> on <future claim>", "Stop doing <task> manually"]
+  examples: ["Stop cleaning spreadsheets by hand", "Why AI won't replace programmers (yet)"]
+
+caption:
+  pattern: The takeaway in our words plus the date context, then an agree-or-disagree question.
+  example: "The bottleneck was never typing speed. It was knowing what to build.\nAgree or disagree? 👇"
+
+hashtags:
+  seeds: ["#ai", "#tech", "#artificialintelligence", "#productivity", "#coding"]
+
+value_add:
+  - "An annotation with the date and a plain-words definition of the jargon"
+  - "A hook card that turns the claim into a debate"
+  - "A caption with our own one-line take"
+
+score_weights: {hook: 0.25, standalone: 0.2, payoff: 0.2, emotion: 0.1, shareability: 0.25}
+
+avoid:
+  - "Fear-mongering titles the speaker did not support"
+  - "Clips about tools, prices or versions that are clearly out of date"

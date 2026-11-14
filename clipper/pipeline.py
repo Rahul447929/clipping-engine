@@ -1,0 +1,296 @@
+"""Clip a video from its link, end to end, without storing the source.
+
+    uv run python -m clipper.pipeline --url VIDEO_LINK --captions CAPTIONS_LINK \\
+        --title "..." --creator "..." --licence public-domain --rights approved \\
+        --rights-proof "..." --niche science_space
+
+Steps: probe the link, read the captions into memory, classify the format
+(rules, then the local model if unclear) and the genre (local model), find
+moments with the local model, screen them with Claude if there are many, let
+Claude pick and specify the clips, check (and repair once), then render each
+clip by reading only the needed seconds from the link.
+
+Only the finished clip packages are written. The source video is never saved.
+Every clip is ``pending``: nothing is posted.
+
+Model calls go straight to Ollama (local) and Claude Code headless (``claude -p``).
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.request
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+from clipper import prompt_library as pl
+from clipper import reframe, render, transcript
+
+OLLAMA_URL = "http://localhost:11434/api/chat"
+LLAMA_MODEL = "llama3.2:3b"
+
+
+class PipelineError(RuntimeError):
+    pass
+
+
+def ask_llama(lib: pl.Library, prompt: pl.Prompt, log: list[dict[str, Any]], max_tokens: int | None = None) -> Any:
+    """One structured call to the local model. Returns parsed JSON."""
+    cfg = lib.taxonomy["shortlist"]["llama"]
+    body = {
+        "model": LLAMA_MODEL,
+        "stream": False,
+        "format": prompt.schema,
+        "messages": [{"role": "system", "content": prompt.system}, {"role": "user", "content": prompt.user}],
+        "options": {"temperature": cfg["temperature"], "num_ctx": cfg["num_ctx"], "num_predict": max_tokens or cfg["max_output_tokens"]},
+    }
+    request = urllib.request.Request(OLLAMA_URL, data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})
+    started = time.time()
+    try:
+        with urllib.request.urlopen(request, timeout=600) as response:
+            out = json.loads(response.read())
+    except urllib.error.URLError as exc:
+        raise PipelineError(f"the local model is not reachable at {OLLAMA_URL}: start Ollama ({exc.reason})") from exc
+    if out.get("prompt_eval_count", 0) + out.get("eval_count", 0) >= cfg["num_ctx"]:
+        raise PipelineError(f"{prompt.stage}: the prompt filled the model's context window; it may have been cut")
+    log.append(
+        {
+            "stage": prompt.stage,
+            "model": LLAMA_MODEL,
+            "seconds": round(time.time() - started, 1),
+            "prompt_tokens": out.get("prompt_eval_count"),
+        }
+    )
+    return pl.parse_json(out["message"]["content"])
+
+
+def ask_claude(prompt: pl.Prompt, user: str | None, log: list[dict[str, Any]]) -> str:
+    """One call to Claude Code headless, no tools. Returns the answer text."""
+    cmd = ["claude", "-p", "--system-prompt", prompt.system, "--tools", "", "--no-session-persistence", "--output-format", "json"]
+    started = time.time()
+    run = subprocess.run(cmd, input=user or prompt.user, capture_output=True, text=True, timeout=900, check=False)
+    if run.returncode != 0:
+        raise PipelineError(f"claude failed: {run.stderr.strip()[:400]}")
+    envelope = json.loads(run.stdout)
+    usage = envelope.get("usage", {})
+    log.append(
+        {"stage": prompt.stage, "model": "claude", "seconds": round(time.time() - started, 1), "output_tokens": usage.get("output_tokens")}
+    )
+    return envelope.get("result", "")
+
+
+def classify(
+    lib: pl.Library, source: dict[str, Any], lines: list[dict[str, Any]], probe: dict[str, Any], niche_id: str | None, log: list
+) -> dict[str, Any]:
+    sample = " ".join(line["text"] for line in lines[:12])
+    rules = pl.classify_format_by_rules(lib, source, probe, sample, niche_id)
+    if rules["decided"]:
+        format_answer = {"format": rules["format"], "confidence": "high", "reason": rules["reason"]}
+    else:
+        format_answer = ask_llama(lib, pl.build_classify_format(lib, source, probe, sample, among=rules["ask_among"]), log, 200)
+    cfg = lib.taxonomy["classification"]["genre_samples"]
+    samples = pl.sample_transcript(lines, cfg["count"], cfg["words_each"], cfg["positions"])
+    format_id = format_answer["format"] if format_answer["format"] in lib.formats else lib.taxonomy["fallbacks"]["format"]
+    genre_answer = ask_llama(lib, pl.build_classify_genre(lib, source, samples, format_id, niche_id), log, 200)
+    settled = pl.settle_classification(lib, format_answer, genre_answer)
+    settled["format_reason"] = format_answer.get("reason", "")
+    settled["genre_reason"] = genre_answer.get("reason", "")
+    return settled
+
+
+def shortlist(lib: pl.Library, source: dict[str, Any], lines: list[dict[str, Any]], c: dict[str, Any], niche_id: str | None, log: list):
+    windows = pl.make_windows(lib, lines)
+    moments: list[dict[str, Any]] = []
+    notes: list[str] = []
+    for i, window in enumerate(windows, 1):
+        prompt = pl.build_shortlist(
+            lib, c["genre"], window, title=source.get("title", ""), window_index=i, window_count=len(windows),
+            second_genre_id=c.get("second_genre"), niche_id=niche_id,
+        )  # fmt: skip
+        kept, window_notes = pl.check_shortlist(lib, ask_llama(lib, prompt, log), window)
+        moments += kept
+        notes += window_notes
+    moments += pl.marker_moments(lib, lines, c["genre"])
+    return pl.merge_candidates(lib, moments, lines, c["genre"]) if moments else [], notes
+
+
+def clip_from_link(
+    url: str,
+    source: dict[str, Any],
+    captions: str,
+    out_dir: Path,
+    niche_id: str | None = None,
+    force_layout: str | None = None,
+) -> dict[str, Any]:
+    """Run the whole pipeline on one link. Returns the run summary (also written to run.json)."""
+    lib = pl.load_library()
+    if source.get("rights_status") != "approved" or not str(source.get("rights_proof") or "").strip():
+        raise PermissionError("only sources with rights_status = approved and recorded rights proof may be clipped")
+    if niche_id:
+        pl._need(lib.niches, niche_id, "niche")
+    started = time.time()
+    log: list[dict[str, Any]] = []
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    info = reframe.probe_video(url)
+    source = {**source, "url": source.get("url") or url, "duration_seconds": info["duration"]}
+    lines = pl.lines_from_segments(lib, transcript.parse_captions(transcript.read_text(captions)))
+    if not lines:
+        raise PipelineError("the captions are empty")
+    probe = reframe.visual_probe(url, info)
+    c = classify(lib, source, lines, probe, niche_id, log)
+    candidates, shortlist_notes = shortlist(lib, source, lines, c, niche_id, log)
+    if not candidates:
+        raise PipelineError("the local model found no candidate moments")
+    screen_notes: list[str] = []
+    if pl.needs_screening(lib, candidates):
+        screen = pl.build_screen(lib, c["genre"], source, lines, candidates)
+        candidates, screen_notes = pl.apply_screen(lib, pl.parse_json(ask_claude(screen, None, log)), candidates)
+
+    vertical = pl.is_vertical(lib, probe)
+    max_clips = pl.max_clips_for(lib, source)
+    prompt = pl.build_final_pick(
+        lib, c["format"], c["genre"], source, lines, candidates, classification=c, niche_id=niche_id, vertical=vertical, max_clips=max_clips
+    )
+    answer_text = ask_claude(prompt, None, log)
+    check_args = {"second_genre_id": prompt.meta["second_genre"], "niche_id": niche_id, "vertical": vertical, "max_clips": max_clips}
+    try:
+        answer = pl.parse_json(answer_text)
+        result = pl.check_final_pick(lib, answer, lines, candidates, c["format"], c["genre"], **check_args)
+    except ValueError as exc:
+        answer, result = None, {"errors": [f"the answer is not valid JSON: {exc}"], "clips": [], "warnings": []}
+    repaired = False
+    if result["errors"]:
+        answer_text = ask_claude(prompt, prompt.user + "\n\n" + pl.build_repair(lib, result["errors"], answer_text), log)
+        answer = pl.parse_json(answer_text)
+        result = pl.check_final_pick(lib, answer, lines, candidates, c["format"], c["genre"], **check_args)
+        repaired = True
+    if result["errors"]:
+        raise PipelineError("Claude's answer still fails the check:\n" + "\n".join(result["errors"]))
+
+    reports = []
+    for index, clip in enumerate(result["clips"], 1):
+        clip_dir = out_dir / f"clip_{index:02d}"
+        reports.append(render.render_clip(lib, url, source, clip, lines, c["format"], c["genre"], clip_dir, niche_id, force_layout, info))
+
+    summary = {
+        "finished_at": datetime.now(UTC).isoformat(timespec="seconds"),
+        "seconds": round(time.time() - started, 1),
+        "source": {
+            k: source.get(k) for k in ("title", "creator", "url", "license_type", "rights_status", "rights_proof", "duration_seconds")
+        },
+        "video_link": url,
+        "source_saved": False,
+        "niche": niche_id,
+        "probe": probe,
+        "classification": c,
+        "candidates_full": candidates,
+        "lines_source": captions,
+        "candidates": [
+            {k: v for k, v in cand.items() if k in ("id", "start_line", "end_line", "votes", "type", "about")} for cand in candidates
+        ],
+        "shortlist_notes": shortlist_notes,
+        "screen_notes": screen_notes,
+        "answer": answer,
+        "repaired": repaired,
+        "check_warnings": result["warnings"],
+        "clips": [
+            {"folder": f"clip_{i:02d}", **{k: r[k] for k in ("output", "layout", "face_tracking", "notes", "problems")}}
+            for i, r in enumerate(reports, 1)
+        ],
+        "model_calls": log,
+    }
+    (out_dir / "run.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
+    return summary
+
+
+def rerender(run_dir: Path, force_layout: str | None = None) -> list[dict[str, Any]]:
+    """Render a finished run again from its saved answer, with no model calls."""
+    lib = pl.load_library()
+    run = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
+    source = {**run["source"]}
+    lines = pl.lines_from_segments(lib, transcript.parse_captions(transcript.read_text(run["lines_source"])))
+    c = run["classification"]
+    candidates = run.get("candidates_full")
+    if not candidates:  # runs saved before full candidates were kept: rebuild their context
+        moments = [{"score": 8, "rank": 1, "quote": "", "about": "", **cand} for cand in run["candidates"]]
+        candidates = pl.merge_candidates(lib, moments, lines, c["genre"])
+    probe_vertical = pl.is_vertical(lib, run.get("probe"))
+    result = pl.check_final_pick(
+        lib, run["answer"], lines, candidates, c["format"], c["genre"],
+        second_genre_id=c.get("second_genre"), niche_id=run.get("niche"), vertical=probe_vertical,
+    )  # fmt: skip
+    if result["errors"]:
+        raise PipelineError("the saved answer no longer passes the check:\n" + "\n".join(result["errors"]))
+    info = reframe.probe_video(run["video_link"])
+    return [
+        render.render_clip(
+            lib,
+            run["video_link"],
+            source,
+            clip,
+            lines,
+            c["format"],
+            c["genre"],
+            run_dir / f"clip_{i:02d}",
+            run.get("niche"),
+            force_layout,
+            info,
+        )
+        for i, clip in enumerate(result["clips"], 1)
+    ]
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="python -m clipper.pipeline", description="Clip a video from its link, without storing it.")
+    parser.add_argument("--url", required=True, help="direct link to the video file")
+    parser.add_argument("--captions", required=True, help="link (or path) to SRT or WebVTT captions for the video")
+    parser.add_argument("--title", required=True)
+    parser.add_argument("--creator", required=True)
+    parser.add_argument("--page-url", help="the public page for the video, used in the credit line")
+    parser.add_argument("--description", default="")
+    parser.add_argument(
+        "--licence", "--license", dest="licence", required=True, choices=list(pl.load_library().taxonomy["credit_templates"])
+    )
+    parser.add_argument("--rights", required=True, choices=["approved", "pending", "rejected"])
+    parser.add_argument("--rights-proof", required=True, help="where the right to clip comes from (licence page, campaign, permission)")
+    parser.add_argument("--niche", help="niche id")
+    parser.add_argument("--layout", choices=render.IMPLEMENTED_LAYOUTS, help="force a layout")
+    parser.add_argument("--out", help="where to write the finished packages (default: data/clips/<title>)")
+    args = parser.parse_args(argv)
+    source = {
+        "title": args.title,
+        "creator": args.creator,
+        "url": args.page_url or args.url,
+        "description": args.description,
+        "license_type": args.licence,
+        "rights_status": args.rights,
+        "rights_proof": args.rights_proof,
+    }
+    out_dir = Path(args.out) if args.out else render.OUT_ROOT / render.slug(args.title)
+    try:
+        summary = clip_from_link(args.url, source, args.captions, out_dir, args.niche, args.layout)
+    except (PipelineError, PermissionError, render.RenderError) as exc:
+        print(f"ERROR  {exc}", file=sys.stderr)
+        return 1
+    c = summary["classification"]
+    print(f"classified: {c['format']} ({c['format_confidence']}), {c['genre']} ({c['genre_confidence']})")
+    print(f"candidates: {len(summary['candidates'])}, clips: {len(summary['clips'])}, total {summary['seconds']} s")
+    for clip in summary["clips"]:
+        print(
+            f"  {clip['folder']}: {clip['output']['duration_s']:.1f} s, layout {clip['layout']['used']}, problems: {clip['problems'] or 'none'}"
+        )
+        for note in clip["notes"]:
+            print(f"     note: {note}")
+    print(f"packages in {out_dir} (source video not saved)")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

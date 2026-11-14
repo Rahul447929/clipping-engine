@@ -1,0 +1,36 @@
+id: vlog_irl
+kind: format
+name: Vlog and in-real-life footage
+summary: Handheld or body-camera footage out in the world. Travel and daily vlogs, street interviews, challenges, IRL streams, pranks. The camera moves and scenes change often.
+
+classify_cues:
+  metadata: ["vlog", "day in the life", "I spent", "24 hours", "challenge", "street interview", "asking strangers", "travel", "IRL", "exploring", "prank", "we tried"]
+  transcript: ["talks while walking, with background noise", "talks to strangers ('excuse me', 'what do you do for a living?')", "narrates what is happening right now ('we just arrived', 'look at this')"]
+  looks_like: The camera moves a lot. Faces come and go and change size. Outdoor or changing locations, many cuts.
+  speech_keywords: ["excuse me", "we just arrived", "we are now", "we're here", "look at this", "come with me", "one question"]
+  probe_rules:
+    - {when: "face_position_std >= 0.15 and cuts_per_min >= 8", points: 2}
+    - {when: "motion >= 0.45 and pct_no_face < 0.5", points: 1}
+
+visual_first: false
+default_layout: face_track
+allowed_layouts: [face_track, speaker_follow, split_stack, action_crop, blur_pad]
+layout_rules:
+  - "face_track on the vlogger when they talk to the camera."
+  - "speaker_follow or split_stack for street interviews: the answer and the asker's reaction both matter."
+  - "action_crop when the action, not a face, is the subject."
+  - "blur_pad for wide scenery or group shots that a crop would ruin."
+caption_style: bold_pop
+silence_trim_allowed: true
+punch_in_allowed: true
+
+cut_rules:
+  - "Say where we are and what is at stake in the first 2 seconds, with the hook card if the footage does not."
+  - "Street interviews: a short question plus the best answer. Cut the walk-up and the goodbye."
+  - "Challenges: the attempt and the outcome. End on the result or the reaction to it."
+  - "Noisy audio is normal here; pick moments where the key line is clearly audible."
+
+pitfalls:
+  - "Passers-by who did not agree to be filmed, and children: avoid moments centred on them."
+  - "Shaky footage reframed to 9:16 can be unwatchable: prefer steadier shots."
+  - "Music playing in shops or streets can trigger claims."

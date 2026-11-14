@@ -1,0 +1,37 @@
+id: podcast_stories
+kind: niche
+name: Podcast stories (US and UK long-form podcasts)
+summary: The gripping stories and hard-won lessons from long-form podcasts like Shawn Ryan, Diary of a CEO, Iced Coffee Hour and Modern Wisdom, cut the way the most-shared clips are.
+accounts: {youtube: "", instagram: ""}
+markets: [US, UK, AU, EU]
+edit_style: podcast_punch
+default_genre: storytelling
+allowed_genres: [storytelling, motivation_mindset, health_fitness, business_money]
+usual_formats: [multi_speaker_seated, single_speaker_to_camera]
+language: {speech: [en], write: "English (US spelling)"}
+audience: Men and women aged 18 to 45 in the US, UK and Australia who listen to long-form podcasts on the commute and want the best five minutes in sixty seconds.
+voice: Direct, serious, respectful of the guest. Example "A Navy SEAL saved his life. This is how."
+brand:
+  caption_highlight_color: "FFFFFF"
+  emphasis_color: "FFD60A"
+  hook_card: {text_color: "000000", box_color: "FFFFFF"}
+hashtags:
+  always: ["#podcastclips"]
+  pool: ["#podcast", "#truestory", "#military", "#navyseal", "#mindset", "#storytime", "#motivation", "#lessons"]
+youtube_category: 22
+youtube_tags: [podcast clips, true stories, podcast highlights]
+post_footer: ""
+supply:
+  open_content: low
+  campaigns: likely
+  notes: Big US and UK podcasts are copyrighted but many run paid clipping campaigns or allow clips with credit by agreement. Record the campaign or written permission as the rights proof for every source.
+extra_look_for:
+  - "A guest telling a life-or-death story in the first person"
+  - "A specific number, place or name that makes the story real"
+extra_avoid:
+  - "Graphic injury detail or glorifying violence"
+  - "Political rants without a story"
+title_rules:
+  - "Name the guest or their role (Navy SEAL, detective, founder)"
+caption_rules:
+  - "One line on why the story matters, then a question to the viewer"

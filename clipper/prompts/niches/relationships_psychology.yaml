@@ -1,0 +1,35 @@
+id: relationships_psychology
+kind: niche
+name: Relationships and psychology
+summary: Insights about love, friendship, family and the mind that people send to the person they are thinking of.
+accounts: {youtube: "", instagram: ""}
+markets: [US, UK, AU, EU]
+default_genre: relationships_psychology
+allowed_genres: [relationships_psychology, motivation_mindset]
+usual_formats: [multi_speaker_seated, single_speaker_to_camera, stage_talk]
+language: {speech: [en, hi], write: English}
+audience: Young adults aged 18 to 34 navigating dating, friendships and family expectations.
+voice: Kind, perceptive, second person, no blame. Example "If they do this, it is not about you."
+brand:
+  caption_highlight_color: "F9A8D4"
+  emphasis_color: "C4B5FD"
+  hook_card: {text_color: "500724", box_color: "FDF2F8"}
+hashtags:
+  always: ["#relationships"]
+  pool: ["#psychology", "#selflove", "#dating", "#mentalhealth", "#friendship", "#healing", "#selfgrowth", "#lovelife"]
+youtube_category: 22
+youtube_tags: [relationship advice, psychology, self growth]
+post_footer: ""
+supply:
+  open_content: low
+  campaigns: possible
+  notes: Some psychology lectures are CC BY. Therapists and relationship podcasts sometimes run campaigns or give permission.
+extra_look_for:
+  - "A behaviour explained so the viewer recognises someone they know"
+extra_avoid:
+  - "Men versus women rage bait"
+  - "Diagnosing a named person"
+title_rules:
+  - "Second person, about a behaviour, never a diagnosis"
+caption_rules:
+  - "Invite people to send it to a specific kind of friend"

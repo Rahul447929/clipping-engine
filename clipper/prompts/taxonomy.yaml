@@ -1,0 +1,265 @@
+# Index and settings for the prompt library.
+# Everything tunable lives here, so Phase 5 analytics can adjust numbers
+# without touching prompts or code.
+
+version: 1
+
+fallbacks: {format: generic, genre: general}
+
+# Order in which options are shown to the classifier. Fallbacks go last.
+format_order:
+  - multi_speaker_seated
+  - single_speaker_to_camera
+  - stage_talk
+  - stream_reaction
+  - gameplay_facecam
+  - vlog_irl
+  - screen_or_slides
+  - hands_on_demo
+  - documentary_broll
+  - scripted_scene
+  - sports_broadcast
+  - generic
+
+genre_order:
+  - business_money
+  - tech_ai
+  - motivation_mindset
+  - spirituality_wisdom
+  - relationships_psychology
+  - health_fitness
+  - education_science
+  - storytelling
+  - news_opinion
+  - comedy
+  - celebrity_pop_culture
+  - film_tv
+  - gaming
+  - streamer_irl
+  - sports
+  - cooking_howto
+  - visual_wonder
+  - general
+
+limits:
+  hard_min_s: 8
+  soft_max_s: 60            # over this a clip needs a reason (Content ID blocks Shorts over 1 minute)
+  hard_max_s: 179           # Shorts and recommended Reels stop at 3 minutes
+  max_clips_per_source: 5
+  min_source_s_per_clip: 120   # a short source yields fewer clips: one per this many seconds, at least 1
+  length_tolerance: 0.1        # a clip this far outside the genre's range is a warning, further out an error
+  min_score: 60             # weighted total out of 100; weaker clips are discarded
+  hook_card_max_words: 7
+  annotations_max: 3
+  annotation_max_words: 7
+  emphasis_max: 6
+  drop_lines_max_share: 0.4 # at most this share of a clip's duration may be dropped
+  title_hard_max_chars: 100 # YouTube's limit
+  caption_max_chars: 400
+  hashtags: {min: 3, max: 5}   # Instagram allows at most 5
+  banned_hashtags: ["#fyp", "#foryou", "#foryoupage", "#viral", "#trending", "#explore", "#explorepage"]
+
+classification:
+  confidence_levels: [high, medium, low]
+  format_fallback_at: [low]            # use the generic format at these confidence levels
+  merge_second_genre_at: [medium, low] # add the second genre's signals to the shortlist prompt
+  vertical_aspect_max: 0.62            # width / height at or below this means the source is vertical
+  # Format is decided by scoring rules first (title, description, speech and
+  # picture clues from each format playbook). The small model is asked only when
+  # the rules do not produce a clear winner, and then only among the leaders.
+  # Measured on 12 test videos: the 3B model alone got 6 formats right.
+  format_rules:
+    title_points: 3            # per clue found in the title, up to title_max
+    title_max: 6
+    description_points: 1      # per clue found in the description, up to description_max
+    description_max: 2
+    speech_points: 1           # per speech keyword found in the transcript sample, up to speech_max
+    speech_max: 3
+    decide_min_points: 4       # the leader needs at least this many points...
+    decide_margin: 2           # ...and this lead over the runner-up to win without the model
+    ask_model_among: 3         # otherwise the model chooses among this many leaders (plus the fallback)
+    niche_usual_points: 1      # bonus for formats the source's niche usually uses
+  # Genre keyword scoring, used by the offline brief (the pipeline asks Llama).
+  genre_rules:
+    title_points: 3
+    title_max: 6
+    description_points: 1
+    description_max: 2
+    speech_points: 1
+    speech_max: 3
+    niche_default_points: 2    # the niche's default genre starts ahead
+    niche_allowed_points: 1
+  description_max_chars: 400
+  format_sample_words: 80
+  genre_samples: {count: 3, words_each: 110, positions: [0.12, 0.45, 0.8]}
+
+# Turns the visual probe's numbers into plain sentences for the classifier.
+# The probe script (Phase 3) samples about 40 frames and reports:
+#   aspect_ratio, avg_faces, max_faces, pct_no_face, median_face_area_pct,
+#   corner_face_pct, face_position_std, motion, cuts_per_min, text_heavy_pct
+probe:
+  many_faces_avg: 1.6
+  one_face_avg: [0.7, 1.4]
+  no_face_pct: 0.6
+  large_face_area_pct: 10
+  small_face_area_pct: 3
+  corner_face_pct: 0.5
+  moving_face_std: 0.12
+  high_motion: 0.55
+  low_motion: 0.15
+  many_cuts_per_min: 12
+  text_heavy_pct: 0.5
+
+# Window size is the setting that matters most for a 3B model. On the test
+# transcripts, 120 s windows found 11 of 12 known-good moments; 300 s windows
+# found 6 of 12. Each line is read twice (overlap = half a window), and a moment
+# chosen in both readings gets two votes.
+shortlist:
+  window_s: 120
+  overlap_s: 60
+  window_max_words: 500
+  max_per_window: 2
+  min_score: 7              # moments the small model scores lower are dropped
+  target_total: 15          # candidates passed to the final pick
+  max_total: 20             # ... when more than target_total of them are top-tier
+  screen_above: 15          # with more distinct candidates than this, Claude screens them first
+  screen_pool_max: 80       # most candidates shown to the screening call
+  join_gap_lines: 2         # candidates this close together become one candidate
+  context_pad_s: 20         # transcript shown to the final-pick model around each candidate:
+  context_pad_ideal: 0.8    #   context_pad_s plus this share of the genre's upper ideal length, on each side
+  dedupe_overlap: 0.5
+  line_max_words: 16        # transcript lines are re-split to about one sentence each
+  line_max_s: 7.0
+  llama:
+    num_ctx: 4096           # set this explicitly: Ollama cuts the START of longer prompts without warning
+    temperature: 0
+    max_prompt_tokens: 3000
+    max_output_tokens: 500
+
+# Markers the audio-analysis script may add inside transcript lines, and how
+# they are explained to the shortlist model when a genre lists them.
+markers:
+  laughter: "[laughter] means the audience laughed. The funny line is just before it."
+  applause: "[applause] means the crowd clapped. The strong line is just before it."
+  loud: "[loud] means shouting or a sudden burst of noise. Something exciting happened there."
+  music: "[music] means music with no speech."
+  pause: "[pause] means the speaker stopped for effect. The next line is often important."
+
+# The credit line appended to every caption and description, by licence type.
+# Filled from the source record by code, never written by a model.
+credit_templates:
+  campaign: "🎥 {creator}"
+  cc-by: "Clip from \"{title}\" by {creator} ({url}), licensed under CC BY. Edited: cut, reframed and captioned."
+  cc-by-sa: "Clip from \"{title}\" by {creator} ({url}), licensed under CC BY-SA. Edited: cut, reframed and captioned. This clip is shared under the same licence."
+  cc0: "Source: \"{title}\" by {creator} ({url}), CC0."
+  public-domain: "Source: \"{title}\", {creator} ({url}). Public domain."
+
+# Adjustments for particular format + genre pairs, applied after the playbooks.
+combos:
+  - format: stage_talk
+    genre: comedy
+    notes:
+      - "This is stand-up. Hold the laugh after the punchline, and never trim the pause before it."
+      - "For crowd work, use split_stack only when the source actually shows the audience member."
+  - format: multi_speaker_seated
+    genre: comedy
+    layout: split_stack
+    notes:
+      - "The other person's reaction is half the joke, so the split layout is the default here."
+  - format: stage_talk
+    genre: spirituality_wisdom
+    notes:
+      - "A discourse. Keep the teacher's pauses and the audience's quiet. No punch-ins."
+  - format: stage_talk
+    genre: motivation_mindset
+    notes:
+      - "Applause after the key line is proof it landed. Keep 1.5 to 3 seconds of it as the ending."
+  - format: documentary_broll
+    genre: education_science
+    notes:
+      - "A narrated explainer. The narrator's question and answer make the clip; the footage illustrates it."
+  - format: documentary_broll
+    genre: visual_wonder
+    notes:
+      - "The picture is the content. Keep captions small and let annotations carry the facts."
+  - format: documentary_broll
+    genre: storytelling
+    notes:
+      - "Start the clip on a narration sentence that names the place or the person, so the story is anchored at once."
+  - format: gameplay_facecam
+    genre: streamer_irl
+    notes:
+      - "The stream is the product, the game is the backdrop. Choose moments by the streamer's reaction, not by the play."
+  - format: stream_reaction
+    genre: gaming
+    layout: facecam_stack
+    notes:
+      - "A streamer playing or watching gameplay. Show the face on top and the game below."
+  - format: scripted_scene
+    genre: comedy
+    notes:
+      - "A sketch or comic scene. Word-by-word captions protect the punchline; cut only at shot changes."
+  - format: sports_broadcast
+    genre: sports
+    notes:
+      - "Match footage. The stakes card and the stat annotation are what make this ours, so never skip them."
+  - format: hands_on_demo
+    genre: cooking_howto
+    notes:
+      - "Use all three annotation slots for steps and quantities."
+
+# Per-platform post packaging (filled in by code, never by a model).
+packaging:
+  youtube_tags_max_chars: 500     # YouTube's limit for all tags together
+  instagram_caption_max_chars: 2200
+  instagram_cover_ms: 800         # cover frame: just after the hook card appears
+  instagram_share_to_feed: true
+  # YouTube category per genre. A niche can override it with `youtube_category`.
+  genre_youtube_category:
+    business_money: 27
+    tech_ai: 28
+    motivation_mindset: 22
+    spirituality_wisdom: 22
+    relationships_psychology: 22
+    health_fitness: 26
+    education_science: 27
+    storytelling: 24
+    news_opinion: 25
+    comedy: 23
+    celebrity_pop_culture: 24
+    film_tv: 1
+    gaming: 20
+    streamer_irl: 24
+    sports: 17
+    cooking_howto: 26
+    visual_wonder: 27
+    general: 22
+
+# Edit styles (edit_styles/*.yaml): the look and structure learned from viral
+# Shorts. The first rule that matches the source's genre and format wins; a
+# niche can name its own `edit_style`. The last rule is the default.
+style_routing:
+  - {genres: [comedy], style: standup_crowdwork}
+  - {genres: [celebrity_pop_culture, film_tv], style: talkshow_moments}
+  - {formats: [stream_reaction, gameplay_facecam, vlog_irl, sports_broadcast, hands_on_demo], style: raw_moment}
+  - {genres: [visual_wonder, gaming, streamer_irl, sports, cooking_howto], style: raw_moment}
+  - {genres: [education_science, tech_ai, news_opinion], style: explainer_editorial}
+  - {formats: [screen_or_slides], style: explainer_editorial}
+  - {formats: [documentary_broll], style: documentary_story}
+  - {genres: [storytelling], formats: [multi_speaker_seated, single_speaker_to_camera], style: podcast_punch}
+  - {genres: [storytelling], style: documentary_story}
+  - {genres: [motivation_mindset, spirituality_wisdom], formats: [stage_talk], style: speech_cinematic}
+  - {genres: [business_money, relationships_psychology], style: interview_clean}
+  - {style: podcast_punch}
+
+# Spoken fillers. They are cut from the audio (when word timings are real) and
+# never shown in captions.
+fillers: ["um", "umm", "uh", "uhh", "uhm", "erm", "er", "ah", "hmm", "mm", "mhm"]
+
+# Words that must never carry the accent colour (articles, pronouns, linking words).
+no_accent_words: ["a", "an", "the", "of", "to", "in", "on", "at", "for", "and", "or", "but", "so", "is", "are",
+  "was", "were", "be", "been", "it", "its", "this", "that", "these", "those", "i", "you", "he", "she", "we", "they",
+  "me", "him", "her", "us", "them", "my", "your", "our", "their", "his", "with", "from", "by", "as", "if", "then",
+  "than", "do", "does", "did", "have", "has", "had", "not", "no", "just", "like", "really", "very", "about", "what",
+  "which", "who", "how", "when", "where", "there", "here", "all", "some", "can", "could", "would", "should", "will",
+  "gonna", "kind", "sort", "thing", "things", "know", "mean", "yeah", "okay", "well", "actually"]

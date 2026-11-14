@@ -1,0 +1,82 @@
+{
+ "id": "chess_stories",
+ "kind": "niche",
+ "name": "Chess games, blunders and grandmaster stories",
+ "summary": "Famous games, shocking blunders and grandmaster stories from chess streams, commentary videos and podcasts, for casual players who love the drama more than the theory.",
+ "default_genre": "storytelling",
+ "allowed_genres": [
+  "storytelling",
+  "streamer_irl",
+  "education_science",
+  "sports"
+ ],
+ "usual_formats": [
+  "stream_reaction",
+  "single_speaker_to_camera",
+  "screen_or_slides",
+  "multi_speaker_seated"
+ ],
+ "language": {
+  "speech": [
+   "en",
+   "hi"
+  ],
+  "write": "English"
+ },
+ "audience": "Casual chess players and fans in India and abroad, 15 to 35, who play online now and then and want the drama, the blunders and the stories behind famous games without heavy theory.",
+ "voice": "Playful, sharp and clear, like a friend narrating a game over chai. Example \"He had 3 seconds left and a winning position. Then he touched the wrong piece.\"",
+ "brand": {
+  "caption_highlight_color": "FDE047",
+  "emphasis_color": "4ADE80",
+  "hook_card": {
+   "text_color": "1C1917",
+   "box_color": "F0D9B5"
+  }
+ },
+ "hashtags": {
+  "always": [
+   "#chess"
+  ],
+  "pool": [
+   "#chessblunder",
+   "#grandmaster",
+   "#magnuscarlsen",
+   "#gukesh",
+   "#indianchess",
+   "#chessgame",
+   "#chesspuzzle",
+   "#chessstreamer"
+  ]
+ },
+ "youtube_category": 20,
+ "youtube_tags": [
+  "chess blunders",
+  "famous chess games",
+  "grandmaster stories",
+  "chess highlights"
+ ],
+ "post_footer": "",
+ "supply": {
+  "open_content": "low",
+  "campaigns": "possible",
+  "notes": "Almost all chess streamers, commentators and chess podcasts use the standard YouTube licence, so very little is open; some open-source chess projects and old public-domain tournament films may help, but check each licence. Some chess streamers and chess platforms may run clipping campaigns or give written permission, but I am not sure how often, so check before relying on them."
+ },
+ "extra_look_for": [
+  "One move flips a winning game and the player or commentator reacts loudly",
+  "A grandmaster tells a personal story about a famous rival or game",
+  "A time scramble with only seconds left on the clock"
+ ],
+ "extra_avoid": [
+  "Cheating accusations against a named player presented as fact",
+  "Mocking children, beginners or viewers' games in a cruel way",
+  "Clips taken from paid courses or members-only streams",
+  "Engine lines or analysis with no clear story or reaction"
+ ],
+ "title_rules": [
+  "Name the player when fans would recognise them, such as Magnus, Gukesh or Hikaru",
+  "Describe the moment in plain words, not chess notation"
+ ],
+ "caption_rules": [
+  "End with a question such as 'Would you have spotted this move?'"
+ ]
+}

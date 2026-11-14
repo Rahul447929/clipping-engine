@@ -1,0 +1,35 @@
+id: stage_talk
+kind: format
+name: Stage talk (speech, lecture, keynote, stand-up, sermon)
+summary: One person on a stage or at a podium in front of a live audience. Commencement speeches, keynotes, lectures, stand-up sets, sermons, discourses, rallies.
+
+classify_cues:
+  metadata: ["speech", "keynote", "commencement", "lecture", "talk", "stand-up", "standup", "stand up", "special", "live at", "sermon", "address", "conference", "satsang", "pravachan", "सत्संग", "प्रवचन", "कथा", "live at the"]
+  transcript: ["one voice for long stretches", "[laughter] or [applause] from an audience", "questions thrown to a crowd", "'thank you' at the start and end"]
+  looks_like: One small or medium face that moves around the frame because the speaker walks. Sometimes wide shots of a crowd or of slides.
+  speech_keywords: ["[laughter]", "[applause]", "thank you very much", "good evening", "ladies and gentlemen", "give it up for", "thank you for coming"]
+  probe_rules:
+    - {when: "avg_faces >= 0.7 and avg_faces <= 1.4 and median_face_area_pct < 10", points: 2}
+    - {when: "face_position_std >= 0.12", points: 2}
+
+visual_first: false
+default_layout: face_track
+allowed_layouts: [face_track, split_stack, blur_pad]
+layout_rules:
+  - "face_track with generous headroom: stage speakers walk and gesture."
+  - "blur_pad for shots of slides, so the slide stays readable."
+  - "split_stack for crowd work, when the source has a shot of the audience member."
+  - "Prefer moments filmed on the close camera. A tiny face in a wide shot upscales badly."
+caption_style: bold_pop
+silence_trim_allowed: true
+punch_in_allowed: true
+
+cut_rules:
+  - "Start at the start of a thought, never in the tail of applause."
+  - "Keep the laughter or applause that follows the key line for 1.5 to 4 seconds, then end."
+  - "Cut applause or laughter longer than 2 seconds in the middle of a clip."
+  - "Deliberate pauses before a key line are part of the delivery: keep them."
+
+pitfalls:
+  - "Thank-yous, housekeeping and Q&A logistics are never clips."
+  - "Many well-known talks are licensed CC BY-NC-ND, which this project does not accept. Only cc-by, cc-by-sa, cc0, public-domain or a campaign."
