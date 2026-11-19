@@ -1,0 +1,80 @@
+id: streamer_irl
+kind: genre
+name: Streamer and creator moments (just chatting, reactions, IRL)
+summary: Unscripted, personality-driven moments from live streams and creator videos. Funny, chaotic, wholesome or heated. The creator's fans are the audience and the reaction is everything.
+
+classify_cues:
+  metadata: ["stream", "just chatting", "reacts", "IRL", "Kick", "Twitch", "streamer", "stream highlights", "live", "collab", "subathon"]
+  transcript: ["talks to chat and reads donations or messages", "slang, sudden shouting and laughing", "banter or arguments with friends or callers", "reacting to videos or news about other creators"]
+
+audience_intent: Fans want the highlight they missed, and something to laugh or argue about in the comments.
+moment_signals: [loud, laughter]
+
+shortlist:
+  look_for:
+    - "A funny or chaotic moment with a big reaction"
+    - "A heated argument, a call-out or a sharp comeback"
+    - "A wholesome moment with a fan or a friend"
+    - "A strong opinion about another creator or a trending topic"
+    - "Something going wrong live (a fail, an awkward moment, a surprise)"
+  skip:
+    - "Slurs, harassment or dangerous stunts"
+    - "Long reading of chat with nothing happening"
+    - "Moments that only make sense after hours of the stream"
+
+length_s: {min: 10, ideal: [15, 40], max: 75}
+pacing: {silence_trim: light, punch_in: normal}
+caption_style: bold_pop
+
+moment_types:
+  - {name: funny_chaos, description: "Something absurd happens and the reaction is big."}
+  - {name: heated_exchange, description: "An argument, call-out or comeback. Keep the line that started it."}
+  - {name: wholesome, description: "Kindness, a fan meeting, a surprise gift."}
+  - {name: hot_take, description: "A strong opinion that splits the comments."}
+  - {name: live_fail, description: "Something goes wrong on stream."}
+
+hook_formulas:
+  - {pattern: "Hook card names the situation in fan language.", example: "Card: 'He did NOT expect this call'"}
+  - {pattern: "Cold open on the peak reaction, then rewind.", example: "The scream first, then 'thirty seconds earlier' as the start"}
+  - {pattern: "Open on the trigger line.", example: "'Chat, I am about to read this donation out loud.'"}
+
+structure:
+  - "0-2 s: the situation card or a reaction teaser"
+  - "The trigger: the message, the call, the thing on screen"
+  - "The reaction or the comeback"
+
+ending: End on the peak of the reaction or the comeback line, and hold the reaction for 1 to 2 seconds.
+
+hook_card:
+  rule: Tease what happens in casual words, naming the creator when fans search by name. Capitals on one word at most.
+  examples: ["Chat set him up 💀", "He did NOT expect this call", "This donation changed the stream"]
+
+annotations:
+  rule: Who the other person is; what the chat message or donation said; the context a non-viewer lacks, in 3 to 6 words.
+  examples: ["His editor, on a hot mic", "Donation: '$500 if you call her'", "Hour 31 of the subathon"]
+
+emphasis_words: The trigger word and the reaction word.
+
+title:
+  max_chars: 60
+  patterns: ["<Creator> <what happened>", "When chat <did something>", "<Creator> reacts to <thing>"]
+  examples: ["He read the wrong donation out loud 💀", "Streamer meets his biggest fan in real life"]
+
+caption:
+  pattern: Our own one-line reaction, or a question that splits opinions. Casual tone.
+  example: "was he wrong for this? 👇"
+
+hashtags:
+  seeds: ["#streamer", "#twitch", "#kick", "#justchatting", "#streamclips"]
+
+value_add:
+  - "An annotation with the context a non-viewer lacks"
+  - "A cold open on the reaction, then the rewind"
+  - "A layout that shows the trigger and the reaction together"
+
+score_weights: {hook: 0.3, standalone: 0.2, payoff: 0.2, emotion: 0.15, shareability: 0.15}
+
+avoid:
+  - "Drama clips that spread unverified accusations about a person"
+  - "Slurs, sexual content, or anything involving minors"
+  - "Clips where someone else's video or song is the main content"

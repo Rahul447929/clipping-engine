@@ -1,0 +1,34 @@
+id: sports_broadcast
+kind: format
+name: Sports footage (broadcast or sideline)
+summary: Wide shots of live sport with commentary, replays and a score graphic. Match highlights, full games, amateur leagues, training sessions.
+
+classify_cues:
+  metadata: ["highlights", "vs", "match", "final", "full game", "goal", "wicket", "knockout", "league", "tournament", "innings", "round"]
+  transcript: ["commentator voices over crowd noise", "player names and scores", "sudden rises in excitement, [loud] or [applause]"]
+  looks_like: Many tiny faces or none, a wide field, court or ring, fast movement, and a score graphic in a corner.
+  speech_keywords: ["wicket", "what a goal", "the referee", "innings", "off the last over", "the crowd", "he's done it", "what a finish", "match point"]
+  probe_rules:
+    - {when: "pct_no_face >= 0.5 and motion >= 0.55", points: 3}
+    - {when: "median_face_area_pct <= 2", points: 1}
+
+visual_first: true
+default_layout: blur_pad
+allowed_layouts: [blur_pad, action_crop, center_crop]
+layout_rules:
+  - "blur_pad for wide play: a crop loses the ball or the players. Zoom in as far as the play allows."
+  - "action_crop or center_crop on close-ups and replays where the subject is centred."
+  - "Keep the score and clock visible when they are part of the drama."
+caption_style: minimal_lower
+silence_trim_allowed: false
+punch_in_allowed: false
+
+cut_rules:
+  - "Start 3 to 6 seconds before the key action so the viewer sees it develop."
+  - "Use the replay as a second angle when it adds something."
+  - "Keep the commentator's peak line: it carries the excitement."
+  - "End on the celebration or the best replay angle."
+
+pitfalls:
+  - "Broadcast sport is almost always rights-restricted. Clip it only under a campaign or a clearly recorded licence."
+  - "Injury close-ups are never clips."

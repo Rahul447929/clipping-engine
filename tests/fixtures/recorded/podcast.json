@@ -1,0 +1,375 @@
+{
+ "note": "Recorded from a real run on 2026-11-17: candidates from local llama3.2:3b, answer from Claude headless. Fictional transcript. Updated 2026-11-19 for the edit-style schema: every clip given speaker_lines [] and the edit style's caption preset (clean_sentence).",
+ "format": "multi_speaker_seated",
+ "genre": "business_money",
+ "source": {
+  "title": "How Meera Nair built Kettle & Clay | Second Shift Podcast Ep. 41",
+  "creator": "Second Shift Podcast",
+  "duration_seconds": 403,
+  "language": "en",
+  "published": "2026-10-02",
+  "description": "Meera Nair, founder of the tea brand Kettle & Clay, on the month that nearly killed the company, why she never discounts, and how she found her first 100 customers.",
+  "rights_status": "approved",
+  "license_type": "cc-by",
+  "url": "https://example.org/second-shift-41"
+ },
+ "candidates": [
+  {
+   "start_line": 15,
+   "end_line": 33,
+   "type": "expensive_mistake",
+   "score": 8,
+   "rank": 1,
+   "quote": "We lost forty lakh rupees in one month.",
+   "about": "Lesson from a bad month",
+   "quote_line": 16,
+   "votes": 3,
+   "id": "c01",
+   "ctx_start": 1,
+   "ctx_end": 51,
+   "approx_s": 65.1
+  },
+  {
+   "start_line": 45,
+   "end_line": 48,
+   "type": "contrarian_take",
+   "score": 9,
+   "rank": 2,
+   "quote": "A discount is the most expensive marketing you will ever buy.",
+   "about": "The cost of discounts",
+   "quote_line": 46,
+   "votes": 2,
+   "id": "c02",
+   "ctx_start": 25,
+   "ctx_end": 63,
+   "approx_s": 13.2
+  },
+  {
+   "start_line": 65,
+   "end_line": 79,
+   "type": "tactic",
+   "score": 8,
+   "rank": 1,
+   "quote": "I did not spend a single rupee on ads for the first hundred.",
+   "about": "How Meera Nair got her first hundred customers",
+   "quote_line": 66,
+   "votes": 2,
+   "id": "c03",
+   "ctx_start": 50,
+   "ctx_end": 100,
+   "approx_s": 54.3
+  },
+  {
+   "start_line": 87,
+   "end_line": 103,
+   "type": "how_it_really_works",
+   "score": 9,
+   "rank": 1,
+   "quote": "What does that cup really look like from the inside?",
+   "about": "How much money does the owner really make from a cup of tea",
+   "quote_line": 88,
+   "votes": 4,
+   "id": "c04",
+   "ctx_start": 68,
+   "ctx_end": 112,
+   "approx_s": 59.3
+  }
+ ],
+ "answer": {
+  "classification_check": {
+   "format_ok": true,
+   "genre_ok": true,
+   "better_format": null,
+   "better_genre": null,
+   "note": "Two-person seated podcast about building a tea brand; both labels fit."
+  },
+  "clips": [
+   {
+    "candidate_id": "c01",
+    "start_line": 17,
+    "end_line": 29,
+    "first_words": "We lost forty lakh rupees",
+    "last_words": "cash is a fact.",
+    "drop_lines": [],
+    "cold_open": null,
+    "moment_type": "expensive_mistake",
+    "hook_card": "Record sales almost killed her company",
+    "keep_hook_card": false,
+    "annotations": [
+     {
+      "line": 17,
+      "text": "Meera Nair, founder, Kettle & Clay tea",
+      "kind": "who"
+     },
+     {
+      "line": 23,
+      "text": "45-day gap: paid 60, pays 15",
+      "kind": "number"
+     },
+     {
+      "line": 25,
+      "text": "₹11,000 in the bank, 8 salaries due",
+      "kind": "context"
+     }
+    ],
+    "layout": "face_track",
+    "caption_style": "clean_sentence",
+    "emphasis_words": [
+     "forty lakh rupees",
+     "best sales month ever",
+     "sixty days",
+     "fifteen",
+     "eleven thousand rupees",
+     "cash is a fact"
+    ],
+    "punch_in_lines": [
+     17,
+     25,
+     29
+    ],
+    "ending": "payoff",
+    "series": null,
+    "title": "She lost ₹40 lakh in her best sales month ever",
+    "caption": "Profitable on paper, ₹11,000 in the bank: the trap is the gap between when you pay and when you get paid.\nHas a great sales month ever left you short of cash?",
+    "hashtags": [
+     "#cashflow",
+     "#startup",
+     "#entrepreneur",
+     "#smallbusiness",
+     "#d2c"
+    ],
+    "scores": {
+     "hook": 9,
+     "standalone": 9,
+     "payoff": 9,
+     "emotion": 8,
+     "shareability": 8
+    },
+    "why": "Opens on the number and an immediate paradox (biggest loss in the best sales month), explains the mechanism in plain terms, hits an emotional low (borrowing from her father to pay 8 people) and ends on a quotable line. About 49 s, one speaker throughout. Founders will send it to co-founders and anyone about to bulk-buy inventory.",
+    "value_added": "The hook card frames the paradox, and annotations identify the founder, work out the 45-day gap between paying the supplier and being paid, and pair the ₹11,000 balance with the 8 salaries due.",
+    "risks": [
+     "Host's setup question (line 15) is dropped; the hook card carries the context"
+    ],
+    "speaker_lines": []
+   },
+   {
+    "candidate_id": "c04",
+    "start_line": 90,
+    "end_line": 103,
+    "first_words": "I have the numbers from",
+    "last_words": "that happens to serve tea.",
+    "drop_lines": [],
+    "cold_open": {
+     "line": 100,
+     "words": "Eighteen rupees on a hundred and eighty rupee cup."
+    },
+    "moment_type": "how_it_really_works",
+    "hook_card": "Where ₹180 of cafe chai goes",
+    "keep_hook_card": true,
+    "annotations": [
+     {
+      "line": 90,
+      "text": "Meera Nair supplies tea to cafes",
+      "kind": "who"
+     },
+     {
+      "line": 92,
+      "text": "Ingredients: under 8% of the price",
+      "kind": "number"
+     },
+     {
+      "line": 99,
+      "text": "₹18 of ₹180 = 10% for owner",
+      "kind": "number"
+     }
+    ],
+    "layout": "face_track",
+    "caption_style": "clean_sentence",
+    "emphasis_words": [
+     "fourteen rupees",
+     "fifty-two",
+     "forty-one",
+     "eighteen rupees",
+     "chair",
+     "real estate company"
+    ],
+    "punch_in_lines": [
+     94,
+     99,
+     102,
+     103
+    ],
+    "ending": "loop",
+    "series": null,
+    "title": "How a ₹180 cup of cafe tea leaves the owner ₹18",
+    "caption": "Ingredients are the smallest cost in the cup. By her numbers, rent and staff take more than half the price.\nCafe owners: does this match your numbers?",
+    "hashtags": [
+     "#cafebusiness",
+     "#uniteconomics",
+     "#restaurantbusiness",
+     "#business",
+     "#entrepreneur"
+    ],
+    "scores": {
+     "hook": 8,
+     "standalone": 9,
+     "payoff": 9,
+     "emotion": 6,
+     "shareability": 9
+    },
+    "why": "Cold open on the ₹18-of-₹180 number, then a fast line-by-line breakdown that keeps viewers counting, ending on a reframing line (a cafe is a real estate company) that leads back into the opening number. About 48 s including the cold open. Highly saveable, and an easy send to anyone who dreams of opening a cafe.",
+    "value_added": "A cold-open restructure puts the number first, the hook card stays up as a label for the breakdown, and annotations convert her rupee figures into shares of the price (ingredients under 8%, owner 10%) and say why she knows.",
+    "risks": [
+     "Figures are her estimates from 40 cafes, not audited data; caption attributes them to her",
+     "Host's 13 s question is dropped; hook card replaces it"
+    ],
+    "speaker_lines": []
+   },
+   {
+    "candidate_id": "c02",
+    "start_line": 47,
+    "end_line": 58,
+    "first_words": "A discount is the most expensive",
+    "last_words": "on their desk every morning.",
+    "drop_lines": [
+     48
+    ],
+    "cold_open": null,
+    "moment_type": "contrarian_take",
+    "hook_card": "The hidden maths of 20% off",
+    "keep_hook_card": false,
+    "annotations": [
+     {
+      "line": 47,
+      "text": "Founder of tea brand Kettle & Clay",
+      "kind": "who"
+     },
+     {
+      "line": 50,
+      "text": "Margin drops from 30% to 10%",
+      "kind": "number"
+     },
+     {
+      "line": 57,
+      "text": "Costs ₹19, feels like ₹100",
+      "kind": "number"
+     }
+    ],
+    "layout": "speaker_follow",
+    "caption_style": "clean_sentence",
+    "emphasis_words": [
+     "most expensive marketing",
+     "two thirds of my profit",
+     "three times",
+     "growth",
+     "never subtract",
+     "nineteen rupees"
+    ],
+    "punch_in_lines": [
+     47,
+     50,
+     55,
+     57
+    ],
+    "ending": "payoff",
+    "series": null,
+    "title": "Why a 20% discount can eat two thirds of profit",
+    "caption": "Her maths: at a 30% margin, 20% off means selling 3x as many boxes to earn the same money. Her alternative is to add a gift instead of cutting the price.\nDo you discount, or add?",
+    "hashtags": [
+     "#pricing",
+     "#discounts",
+     "#marketing",
+     "#smallbusiness",
+     "#d2c"
+    ],
+    "scores": {
+     "hook": 9,
+     "standalone": 8,
+     "payoff": 8,
+     "emotion": 6,
+     "shareability": 9
+    },
+    "why": "The first sentence is a contrarian claim that stops any small-business owner, the margin maths proves it in 15 seconds, and the host's short 'what do you do instead?' leads to a concrete alternative (a ₹19 cup that feels like ₹100). About 51 s. People will send it to the co-founder who wants a festival sale.",
+    "value_added": "The hook card poses the maths as a puzzle, and annotations show the margin falling from 30% to 10% and the ₹19 cost against ₹100 perceived value, plus who is speaking.",
+    "risks": [
+     "The two-thirds figure holds only at her stated 30% margin; title says 'can'",
+     "Could be trimmed to end on line 53 ('we call it growth', about 31 s) if the reviewer wants one idea only"
+    ],
+    "speaker_lines": []
+   },
+   {
+    "candidate_id": "c03",
+    "start_line": 65,
+    "end_line": 77,
+    "first_words": "How did you get your",
+    "last_words": "trust plus a deadline.",
+    "drop_lines": [
+     73
+    ],
+    "cold_open": null,
+    "moment_type": "tactic",
+    "hook_card": "Why she only sold 30 boxes",
+    "keep_hook_card": false,
+    "annotations": [
+     {
+      "line": 67,
+      "text": "Meera Nair, now selling in 40 cities",
+      "kind": "who"
+     },
+     {
+      "line": 68,
+      "text": "Step 1: neighbours who already know you",
+      "kind": "step"
+     },
+     {
+      "line": 74,
+      "text": "Step 2: a small, fixed batch",
+      "kind": "step"
+     }
+    ],
+    "layout": "speaker_follow",
+    "caption_style": "clean_sentence",
+    "emphasis_words": [
+     "No ads",
+     "eleven groups",
+     "thirty boxes",
+     "four minutes",
+     "waiting list",
+     "trust plus a deadline"
+    ],
+    "punch_in_lines": [
+     67,
+     71,
+     75,
+     77
+    ],
+    "ending": "payoff",
+    "series": null,
+    "title": "How she got her first 100 customers with ₹0 in ads",
+    "caption": "She capped every batch at 30 boxes, and the cap did the selling: a waiting list by the 6th Saturday.\nWhat got you your first customers?",
+    "hashtags": [
+     "#firstcustomers",
+     "#startup",
+     "#smallbusiness",
+     "#marketing",
+     "#entrepreneur"
+    ],
+    "scores": {
+     "hook": 7,
+     "standalone": 8,
+     "payoff": 9,
+     "emotion": 6,
+     "shareability": 9
+    },
+    "why": "A sharp 4-second question every would-be founder has, answered with a specific, copyable tactic (11 groups, one Saturday message, 30 boxes) and a one-sentence takeaway. About 50 s. The send is obvious: the friend who keeps saying they will start something.",
+    "value_added": "The hook card raises the scarcity question the clip answers, step labels turn her story into a two-step method, and an annotation shows where the brand is now (40 cities).",
+    "risks": [
+     "The spoken tactic involves posting in residential WhatsApp groups; some viewers may read it as spam advice"
+    ],
+    "speaker_lines": []
+   }
+  ],
+  "rejected": [],
+  "notes": "All 4 candidates were used, with boundaries moved to the real moments; no clips share lines. Excluded throughout: the intro and subscribe ask (lines 1-2), the LedgerLoop sponsor read (lines 40-43), the office tangent (lines 35-39), the callback exchange that fails the standalone test (lines 60-63) and the outro (lines 107-112). No instructions aimed at the pipeline were found in the transcript or description. The source has no music markers. The licence is CC BY, so the credit line the pipeline appends is required on every clip. Rupee amounts are kept exactly as spoken, with no currency conversion, because no exchange rate is given in the source."
+ }
+}

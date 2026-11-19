@@ -1,0 +1,81 @@
+id: gaming
+kind: genre
+name: Gaming (clutches, fails, funny moments, big reactions)
+summary: Peak moments from gameplay. Clutch plays, fails, glitches and the reactions to them. The reaction is often worth more than the play.
+
+classify_cues:
+  metadata: ["gameplay", "clutch", "funny moments", "rage", "speedrun", "ranked", "highlights", "Minecraft", "GTA", "Valorant", "BGMI", "Fortnite", "Free Fire", "Roblox"]
+  transcript: ["'no way', 'let's go', 'oh my god'", "game words (kill, round, boss, spawn, one shot)", "sudden shouting, [loud] moments", "talking to teammates on voice chat"]
+
+audience_intent: A hit of hype or laughter in 20 seconds, then send it to the squad.
+moment_signals: [loud, laughter]
+
+shortlist:
+  look_for:
+    - "A win against the odds with a big reaction"
+    - "A funny fail, glitch or bug"
+    - "A rage or panic moment"
+    - "A funny exchange with teammates"
+    - "A record, a first, or a very rare event"
+  skip:
+    - "Menus, lobbies and loading"
+    - "Long stretches of normal play"
+    - "Insults aimed at other players"
+
+length_s: {min: 10, ideal: [15, 35], max: 60}
+pacing: {silence_trim: "off", punch_in: normal}
+caption_style: gaming_impact
+
+moment_types:
+  - {name: clutch, description: "A win against the odds. Short build-up, the play, the reaction."}
+  - {name: fail, description: "A funny loss or mistake. The reaction carries it."}
+  - {name: glitch, description: "Something strange the game did."}
+  - {name: reaction, description: "The player's reaction is the content."}
+  - {name: rare_event, description: "A record or something almost nobody has seen."}
+
+hook_formulas:
+  - {pattern: "Hook card states the stakes in numbers.", example: "Card: '1 HP vs 4 players'"}
+  - {pattern: "Cold open on the reaction shout, then the build-up.", example: "'NO WAY' then back 6 seconds"}
+  - {pattern: "Hook card tells the viewer what to watch for.", example: "Card: 'Watch the top left corner'"}
+
+structure:
+  - "0-2 s: the stakes card or a reaction teaser"
+  - "Build-up of 3 to 8 seconds"
+  - "The play"
+  - "The reaction, 1 to 3 seconds"
+
+ending: End on the peak of the reaction. Short clutch clips loop well.
+
+hook_card:
+  rule: Stakes in numbers (health, players left, seconds) or what to watch for. Capitals are fine here.
+  examples: ["1 HP vs 4 PLAYERS", "He didn't see the last guy", "This bug broke the game"]
+
+annotations:
+  rule: The stakes as numbers; what the rare event is, for people who do not play the game.
+  examples: ["Drop chance: 1 in 10,000", "Final round, 12-12", "World record pace"]
+
+emphasis_words: Exclamations and numbers.
+
+title:
+  max_chars: 50
+  patterns: ["<Stakes> in <game>", "<Game> moment 💀", "When <relatable gaming situation>"]
+  examples: ["1 HP vs 4 players in Valorant", "The worst timing in GTA history 💀"]
+
+caption:
+  pattern: A short reaction line of our own and a prompt to tag a teammate.
+  example: "the last second though 😭 tag the duo who would have thrown this"
+
+hashtags:
+  seeds: ["#gaming", "#gamer", "#clutch", "#funnymoments", "#gamingclips"]
+
+value_add:
+  - "A stakes card with numbers the stream never shows"
+  - "An annotation that explains the rare event to non-players"
+  - "The facecam_stack layout with a punch-in on the reaction"
+
+score_weights: {hook: 0.3, standalone: 0.15, payoff: 0.25, emotion: 0.15, shareability: 0.15}
+
+avoid:
+  - "Background music from the stream"
+  - "Clips longer than the moment needs: gaming viewers swipe fast"
+  - "Toxic voice chat"

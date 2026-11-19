@@ -1,0 +1,35 @@
+id: classic_cinema
+kind: niche
+name: Classic cinema
+summary: Great scenes from public-domain films and cartoons, with context that makes old cinema feel new.
+accounts: {youtube: "", instagram: ""}
+markets: [US, UK, AU, EU]
+default_genre: film_tv
+allowed_genres: [film_tv, comedy, storytelling]
+usual_formats: [scripted_scene, documentary_broll]
+language: {speech: [en], write: English}
+audience: Film lovers and curious viewers aged 18 to 50 who enjoy discovering old classics.
+voice: A film-buff friend sharing a favourite scene. Example "This argument from 1940 is still faster than any modern film."
+brand:
+  caption_highlight_color: "FDE68A"
+  emphasis_color: "FCA5A5"
+  hook_card: {text_color: "1C1917", box_color: "F5F0E1"}
+hashtags:
+  always: ["#classicfilm"]
+  pool: ["#oldhollywood", "#cinema", "#moviescenes", "#silentfilm", "#filmhistory", "#classicmovies", "#vintage", "#blackandwhite"]
+youtube_category: 1
+youtube_tags: [classic film, public domain movie, old hollywood, film history]
+post_footer: ""
+supply:
+  open_content: high
+  campaigns: rare
+  notes: Films published in the US before 1931, and some later films whose copyright lapsed, are public domain in the US. In India film copyright lasts 60 years from publication. Check both, plus any newer soundtrack or restoration.
+extra_look_for:
+  - "A scene that still feels modern or surprising today"
+extra_avoid:
+  - "Restored versions or soundtracks with a newer copyright"
+  - "Scenes with racist or demeaning stereotypes"
+title_rules:
+  - "Put the film title and year in an annotation, the stakes in the title"
+caption_rules:
+  - "Add one fact about the film or its making"

@@ -1,0 +1,78 @@
+id: general
+kind: genre
+name: General (fallback)
+summary: Use when the topic is unclear or mixed. Relies on the universal signs of a good short clip.
+
+classify_cues:
+  metadata: []
+  transcript: []
+
+audience_intent: Be surprised, moved, amused or taught something in under a minute.
+moment_signals: [laughter, applause, loud]
+
+shortlist:
+  look_for:
+    - "A surprising statement or fact"
+    - "A short story with a clear ending"
+    - "A strong opinion with a reason"
+    - "A funny or emotional moment"
+    - "A practical tip with a clear benefit"
+  skip:
+    - "Intros, outros and sponsor reads"
+    - "Moments that need earlier context to make sense"
+    - "Small talk"
+
+length_s: {min: 15, ideal: [25, 50], max: 90}
+pacing: {silence_trim: normal, punch_in: sparse}
+caption_style: clean_karaoke
+
+moment_types:
+  - {name: surprise, description: "A fact or statement people do not expect."}
+  - {name: mini_story, description: "A short story with a beginning, a turn and an end."}
+  - {name: strong_opinion, description: "A clear position with a reason."}
+  - {name: emotional_or_funny, description: "A moment that makes people feel or laugh."}
+  - {name: tip, description: "One practical thing with a clear benefit."}
+
+hook_formulas:
+  - {pattern: "Open on the most surprising or specific line.", example: "'I quit a 40 lakh job to sell tea.'"}
+  - {pattern: "Hook card asks the question the clip answers.", example: "Card: 'Why did he walk away?'"}
+
+structure:
+  - "0-3 s: the strongest line"
+  - "Only what is needed to understand it"
+  - "The payoff"
+
+ending: End on the payoff line.
+
+hook_card:
+  rule: The tension or the question in our words. Never a copy of the first spoken line.
+  examples: ["Why did he walk away?", "Nobody expected this answer", "The part people get wrong"]
+
+annotations:
+  rule: Who is speaking; what an unfamiliar term means; the key number in digits.
+  examples: ["<Name>, <role>", "₹40 lakh a year", "Recorded 2024"]
+
+emphasis_words: The key number, name or claim word.
+
+title:
+  max_chars: 60
+  patterns: ["<The claim or question in plain words>", "<Speaker type> on <topic>", "Why <surprising thing>"]
+  examples: ["Why he quit a ₹40 lakh job to sell tea", "The part of the story people get wrong"]
+
+caption:
+  pattern: The takeaway or one extra piece of context in our words, then a question.
+  example: "He says the salary was never the problem. The calendar was.\nWould you have stayed?"
+
+hashtags:
+  seeds: ["#interview", "#story", "#explained", "#lifelessons"]
+
+value_add:
+  - "An annotation that says who is speaking and why it matters"
+  - "A hook card that frames the tension"
+  - "A caption with our own takeaway"
+
+score_weights: {hook: 0.25, standalone: 0.25, payoff: 0.25, emotion: 0.1, shareability: 0.15}
+
+avoid:
+  - "Guessing a genre style: stay neutral and note the uncertainty in `notes`"
+  - "Clips that only work with context from earlier in the video"

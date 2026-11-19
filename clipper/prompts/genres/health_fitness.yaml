@@ -1,0 +1,81 @@
+id: health_fitness
+kind: genre
+name: Health, fitness, nutrition, sleep
+summary: Training, diet and health insights from coaches, doctors and researchers. Specific, surprising and practical wins. The risk of misinformation is high, so always attribute and never prescribe.
+
+classify_cues:
+  metadata: ["fitness", "workout", "gym", "nutrition", "diet", "protein", "sleep", "doctor", "longevity", "health", "fat loss", "muscle", "yoga", "gut"]
+  transcript: ["body parts, nutrients and hormones", "references to studies ('a study found')", "doses and amounts (grams, hours, minutes)", "'the biggest mistake', 'you should stop'"]
+
+audience_intent: Fix something about their body, save the tip, and send it to a gym partner or a family member.
+moment_signals: []
+
+shortlist:
+  look_for:
+    - "A common mistake explained together with the fix"
+    - "A surprising research finding explained simply"
+    - "A simple rule or routine with a clear benefit"
+    - "An expert correcting a popular myth"
+    - "A personal transformation story with one specific lesson"
+  skip:
+    - "Sales pitches for supplements or products"
+    - "Extreme diets or medical claims without the speaker's warnings"
+    - "Long anatomy lectures"
+
+length_s: {min: 20, ideal: [30, 60], max: 90}
+pacing: {silence_trim: tight, punch_in: normal}
+caption_style: bold_pop
+
+moment_types:
+  - {name: mistake_and_fix, description: "'Most people do X wrong. Do Y instead.'"}
+  - {name: research_surprise, description: "An expert explains a study result that surprises."}
+  - {name: simple_rule, description: "One rule people can follow today."}
+  - {name: myth_bust, description: "A common belief, corrected by an expert."}
+  - {name: transformation_lesson, description: "A personal change story with one specific lesson."}
+
+hook_formulas:
+  - {pattern: "Open on the mistake.", example: "'You are probably timing your coffee wrong.'"}
+  - {pattern: "Open on the surprising result.", example: "'One bad night of sleep does this to your hunger.'"}
+  - {pattern: "Open on the myth.", example: "'You don't need eight glasses of water.'"}
+
+structure:
+  - "0-3 s: the mistake, the myth or the surprising result"
+  - "Why it matters: one mechanism in simple words"
+  - "The fix or the rule, with any caveat the expert gave"
+
+ending: End on the fix or the rule. Keep the expert's caveat if there was one.
+
+hook_card:
+  rule: Name the mistake or the result. Attribute it to the expert type; never promise a medical outcome.
+  examples: ["The protein mistake most people make", "What 1 bad night does", "A sleep scientist on caffeine"]
+
+annotations:
+  rule: The expert's credential; the dose, time or number on screen; the study's size or year when it is mentioned.
+  examples: ["Dr <Name>, sleep researcher", "1.6 g protein per kg per day", "Study: 12,000 adults"]
+
+emphasis_words: The number (grams, hours, minutes) and the action verb.
+
+title:
+  max_chars: 60
+  patterns: ["<Expert type> explains <topic>", "The <topic> mistake most people make", "Why <myth> is wrong, per <expert type>"]
+  examples: ["A sleep scientist explains the 3pm crash", "The protein mistake most gym beginners make"]
+
+caption:
+  pattern: The takeaway attributed to the expert, then the line 'Educational, not medical advice.'
+  example: "Her rule: caffeine has a half-life of about 5 hours, so the 4pm coffee is still there at bedtime.\nEducational, not medical advice."
+
+hashtags:
+  seeds: ["#fitness", "#health", "#nutrition", "#sleep", "#gymtips"]
+
+value_add:
+  - "An annotation with the expert's credential"
+  - "The dose or number on screen in clear units"
+  - "A caption that attributes the claim and adds the caveat"
+
+score_weights: {hook: 0.25, standalone: 0.2, payoff: 0.25, emotion: 0.05, shareability: 0.25}
+
+avoid:
+  - "Health advice in our own voice: always attribute it to the speaker"
+  - "Cutting away the speaker's safety caveat"
+  - "Body-shaming framing or before-and-after shaming"
+  - "Claims to cure or treat a disease"

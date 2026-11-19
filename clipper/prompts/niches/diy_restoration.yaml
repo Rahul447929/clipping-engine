@@ -1,0 +1,34 @@
+id: diy_restoration
+kind: niche
+name: DIY and restoration
+summary: Satisfying builds, repairs and restorations, cut result-first so people watch twice and save the trick.
+accounts: {youtube: "", instagram: ""}
+markets: [US, UK, AU, EU]
+default_genre: cooking_howto
+allowed_genres: [cooking_howto, visual_wonder]
+usual_formats: [hands_on_demo, vlog_irl]
+language: {speech: [en], write: English}
+audience: Makers, renters and the 'oddly satisfying' crowd aged 16 to 50.
+voice: Quietly impressed, practical. Example "From rust to mirror finish in 40 seconds."
+brand:
+  caption_highlight_color: "FCD34D"
+  emphasis_color: "5EEAD4"
+  hook_card: {text_color: "FFFFFF", box_color: "292524"}
+hashtags:
+  always: ["#diy"]
+  pool: ["#restoration", "#satisfying", "#woodworking", "#homeimprovement", "#maker", "#beforeandafter", "#repair", "#handmade"]
+youtube_category: 26
+youtube_tags: [diy, restoration, satisfying video, woodworking]
+post_footer: ""
+supply:
+  open_content: low
+  campaigns: possible
+  notes: A few maker channels use CC BY; most do not. Tool brands sometimes run campaigns.
+extra_look_for:
+  - "A clear before and after"
+extra_avoid:
+  - "Unsafe electrical, chemical or tool use"
+title_rules:
+  - "Name the object and the transformation"
+caption_rules:
+  - "List the materials or tools used"

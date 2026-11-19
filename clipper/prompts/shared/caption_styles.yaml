@@ -1,0 +1,336 @@
+# Caption style presets for the ASS word-by-word renderer (burned in with ffmpeg).
+# Playbooks refer to these by id. All fonts are free (SIL Open Font License),
+# so the ₹0 budget holds. Install them on the Mac once.
+#
+# Units are for a 1080x1920 canvas. Colours are RGB hex; the renderer converts
+# them to ASS &HBBGGRR& order. margin_v_px is measured from the bottom edge
+# (ASS alignment 2, bottom-centre) and keeps captions above the platform UI.
+# Layouts with `caption_on_seam: true` (split_stack, facecam_stack) ignore
+# margin_v_px and centre the captions on the seam between the two panels.
+# The reserved id `none` (no captions) is always allowed and needs no entry here.
+#
+# Fields:
+#   font, fallback_font      font family names (fallback covers Devanagari etc.)
+#   size_px                  font size
+#   uppercase                force caps
+#   words_per_chunk          words shown at once [min, max]; a chunk breaks early at
+#                            punctuation or a pause > 0.35 s
+#   max_lines                lines per chunk
+#   max_chars_per_line       wrap limit
+#   text_color, highlight_color, outline_color, shadow_color
+#   outline_px, shadow_px
+#   active_word              how the word being spoken is shown:
+#                              color = recolour it; pop = recolour + scale 100->115->100 over 120 ms;
+#                              box = filled rounded box behind it; none = no highlight
+#   emphasis                 how emphasis words (chosen by the model) are shown:
+#                              color2 = second accent colour; scale = 120 %; both
+#   emphasis_color
+#   margin_v_px              bottom margin
+#   reveal                   word = each word appears when spoken (protects punchlines);
+#                            chunk = the whole chunk appears at its first word
+
+styles:
+  bold_pop:
+    description: High-energy Hormozi-like look. Big caps, 1-3 words, yellow active word, green emphasis. Default for talk, business, motivation.
+    font: Montserrat ExtraBold
+    fallback_font: Noto Sans Devanagari Bold
+    size_px: 92
+    uppercase: true
+    words_per_chunk: [1, 3]
+    max_lines: 1
+    max_chars_per_line: 16
+    text_color: "FFFFFF"
+    highlight_color: "FDE047"
+    outline_color: "000000"
+    shadow_color: "000000"
+    outline_px: 7
+    shadow_px: 3
+    active_word: pop
+    emphasis: both
+    emphasis_color: "22C55E"
+    margin_v_px: 520
+    reveal: word
+
+  clean_karaoke:
+    description: Calmer two-line karaoke. Sentence case, 3-6 words, active word recoloured. For education, interviews, longer thoughtful clips.
+    font: Inter ExtraBold
+    fallback_font: Noto Sans Devanagari SemiBold
+    size_px: 74
+    uppercase: false
+    words_per_chunk: [3, 6]
+    max_lines: 2
+    max_chars_per_line: 22
+    text_color: "FFFFFF"
+    highlight_color: "38BDF8"
+    outline_color: "000000"
+    shadow_color: "000000"
+    outline_px: 5
+    shadow_px: 2
+    active_word: color
+    emphasis: color2
+    emphasis_color: "FDE047"
+    margin_v_px: 520
+    reveal: chunk
+
+  punchline_reveal:
+    description: Comedy. Words appear only as they are spoken so the punchline is never shown early; punch word scales up.
+    font: Montserrat ExtraBold
+    fallback_font: Noto Sans Devanagari Bold
+    size_px: 86
+    uppercase: false
+    words_per_chunk: [1, 4]
+    max_lines: 2
+    max_chars_per_line: 18
+    text_color: "FFFFFF"
+    highlight_color: "FFFFFF"
+    outline_color: "000000"
+    shadow_color: "000000"
+    outline_px: 7
+    shadow_px: 3
+    active_word: none
+    emphasis: both
+    emphasis_color: "FDE047"
+    margin_v_px: 520
+    reveal: word
+
+  story_serif:
+    description: Storytelling, true crime, history, documentary. Serif, restrained, slower chunks, muted accent. Feels cinematic, not shouty.
+    font: Lora Bold
+    fallback_font: Noto Serif Devanagari Bold
+    size_px: 72
+    uppercase: false
+    words_per_chunk: [3, 6]
+    max_lines: 2
+    max_chars_per_line: 24
+    text_color: "F5F5F4"
+    highlight_color: "FCA5A5"
+    outline_color: "000000"
+    shadow_color: "000000"
+    outline_px: 4
+    shadow_px: 4
+    active_word: color
+    emphasis: color2
+    emphasis_color: "F87171"
+    margin_v_px: 540
+    reveal: chunk
+
+  gaming_impact:
+    description: Gaming and streams. Condensed caps with a thick outline, readable over busy gameplay.
+    font: Anton
+    fallback_font: Noto Sans Devanagari Bold
+    size_px: 96
+    uppercase: true
+    words_per_chunk: [1, 3]
+    max_lines: 1
+    max_chars_per_line: 14
+    text_color: "FFFFFF"
+    highlight_color: "A3E635"
+    outline_color: "000000"
+    shadow_color: "000000"
+    outline_px: 8
+    shadow_px: 0
+    active_word: pop
+    emphasis: both
+    emphasis_color: "F43F5E"
+    margin_v_px: 520
+    reveal: word
+
+  minimal_lower:
+    description: Small, unobtrusive captions for visual-first clips (cooking, demos, sports, archival) where the picture is the content.
+    font: Inter Bold
+    fallback_font: Noto Sans Devanagari SemiBold
+    size_px: 60
+    uppercase: false
+    words_per_chunk: [3, 7]
+    max_lines: 2
+    max_chars_per_line: 28
+    text_color: "FFFFFF"
+    highlight_color: "FFFFFF"
+    outline_color: "000000"
+    shadow_color: "000000"
+    outline_px: 4
+    shadow_px: 2
+    active_word: none
+    emphasis: color2
+    emphasis_color: "FDE047"
+    margin_v_px: 480
+    reveal: chunk
+
+
+  # ---- Presets learned from the viral-Shorts study (research/viral_shorts_2026_11.yaml) ----
+  podcast_condensed:
+    description: US/UK podcast clips (Shawn Ryan, Iced Coffee Hour, Modern Wisdom). Condensed upper case, 1-3 words, white, middle of the frame; only the payoff word in the accent colour.
+    font: Anton
+    fallback_font: Noto Sans Devanagari Bold
+    size_px: 98
+    uppercase: true
+    words_per_chunk: [1, 3]
+    max_lines: 1
+    max_chars_per_line: 16
+    text_color: "FFFFFF"
+    highlight_color: "FFFFFF"
+    outline_color: "000000"
+    shadow_color: "000000"
+    outline_px: 6
+    shadow_px: 3
+    active_word: none
+    emphasis: color2
+    emphasis_color: "FFD60A"
+    margin_v_px: 720
+    reveal: chunk
+
+  clean_sentence:
+    description: Premium interviews (The Diary of a CEO). Small sentence-case white captions, 3-6 words, low-middle; colour only on numbers and the key phrase.
+    font: Inter SemiBold
+    fallback_font: Noto Sans Devanagari SemiBold
+    size_px: 64
+    uppercase: false
+    words_per_chunk: [2, 6]
+    max_lines: 1
+    max_chars_per_line: 28
+    text_color: "FFFFFF"
+    highlight_color: "FFFFFF"
+    outline_color: "000000"
+    shadow_color: "000000"
+    outline_px: 3
+    shadow_px: 3
+    active_word: none
+    emphasis: color2
+    emphasis_color: "FFC300"
+    margin_v_px: 470
+    reveal: chunk
+
+  speaker_colour:
+    description: Stand-up and crowd work (Kill Tony, Matt Rife). 1-2 bold upper-case words; the comedian in white, the audience member or panel in the accent colour.
+    font: Montserrat ExtraBold
+    fallback_font: Noto Sans Devanagari Bold
+    size_px: 90
+    uppercase: true
+    words_per_chunk: [1, 2]
+    max_lines: 1
+    max_chars_per_line: 14
+    text_color: "FFFFFF"
+    highlight_color: "FFFFFF"
+    outline_color: "000000"
+    shadow_color: "000000"
+    outline_px: 7
+    shadow_px: 2
+    active_word: none
+    emphasis: none
+    emphasis_color: "7CFC00"
+    speaker_color: "7CFC00"
+    margin_v_px: 700
+    reveal: word
+
+  native_lower:
+    description: Talk-show moments (Hot Ones). Looks like the platform's own text tool - lower-case sentence text with a thin outline.
+    font: Helvetica Neue
+    fallback_font: Noto Sans Devanagari SemiBold
+    size_px: 58
+    uppercase: false
+    words_per_chunk: [3, 7]
+    max_lines: 2
+    max_chars_per_line: 26
+    text_color: "FFFFFF"
+    highlight_color: "FFFFFF"
+    outline_color: "000000"
+    shadow_color: "000000"
+    outline_px: 3
+    shadow_px: 0
+    active_word: none
+    emphasis: none
+    emphasis_color: "FFFFFF"
+    margin_v_px: 560
+    reveal: chunk
+
+  serif_minimal:
+    description: Editorial explainers (Veritasium). Small serif captions, 1-3 words, close to the face; a warm accent on the key term or number.
+    font: Lora Bold
+    fallback_font: Noto Serif Devanagari Bold
+    size_px: 70
+    uppercase: false
+    italic: true
+    words_per_chunk: [1, 3]
+    max_lines: 1
+    max_chars_per_line: 20
+    text_color: "FFF4D6"
+    highlight_color: "FFF4D6"
+    outline_color: "000000"
+    shadow_color: "000000"
+    outline_px: 3
+    shadow_px: 3
+    active_word: none
+    emphasis: color2
+    emphasis_color: "FFC857"
+    margin_v_px: 640
+    reveal: chunk
+
+  speech_stacked:
+    description: Cinematic speeches (motivation). Big stacked words, 1-3 per line over up to three lines, one accent word in upper case.
+    font: Montserrat ExtraBold
+    fallback_font: Noto Sans Devanagari Bold
+    size_px: 84
+    uppercase: false
+    words_per_chunk: [1, 4]
+    max_lines: 3
+    max_chars_per_line: 11
+    text_color: "FFFFFF"
+    highlight_color: "FFFFFF"
+    outline_color: "000000"
+    shadow_color: "000000"
+    outline_px: 4
+    shadow_px: 4
+    active_word: none
+    emphasis: both
+    emphasis_color: "FFC300"
+    margin_v_px: 560
+    reveal: chunk
+
+  boxed_small:
+    description: Raw moments (Ozzy Man, IRL, streams). Small upper-case captions low in the frame; the spoken word gets a solid accent box.
+    font: Montserrat ExtraBold
+    fallback_font: Noto Sans Devanagari Bold
+    size_px: 58
+    uppercase: true
+    words_per_chunk: [2, 5]
+    max_lines: 2
+    max_chars_per_line: 22
+    text_color: "FFFFFF"
+    highlight_color: "000000"
+    outline_color: "000000"
+    shadow_color: "000000"
+    outline_px: 4
+    shadow_px: 0
+    active_word: box
+    emphasis: none
+    emphasis_color: "FFFFFF"
+    box_color: "FFFFFF"
+    margin_v_px: 470
+    reveal: chunk
+
+# Hook text card (top band) and context card share one look so accounts feel consistent.
+text_cards:
+  hook_card:
+    font: Montserrat ExtraBold
+    size_px: 68
+    max_words: 7
+    max_lines: 2
+    text_color: "000000"
+    box_color: "FFFFFF"     # white rounded box, black text
+    box_padding_px: 22
+    position_from_top_px: 300
+    show_from_s: 0.0
+    show_until_s: 3.0       # the model may keep it for the whole clip (keep_hook_card: true)
+  context_card:
+    font: Inter SemiBold
+    size_px: 48
+    max_words: 14
+    text_color: "FFFFFF"
+    box_color: "000000B3"   # black at 70 % opacity
+    box_padding_px: 18
+    position_from_top_px: 420   # used only by the style header; annotations are placed as a lower third just above the captions
+  part_label:               # "Part 2" etc. for story series
+    font: Montserrat ExtraBold
+    size_px: 52
+    text_color: "FDE047"
+    position_from_top_px: 230

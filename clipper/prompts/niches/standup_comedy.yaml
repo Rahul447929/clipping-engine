@@ -1,0 +1,35 @@
+id: standup_comedy
+kind: niche
+name: Stand-up comedy
+summary: The tightest jokes and crowd work from stand-up sets and comedy specials, cut so every punchline lands.
+accounts: {youtube: "", instagram: ""}
+markets: [US, UK, AU, EU, IN]
+default_genre: comedy
+allowed_genres: [comedy]
+usual_formats: [stage_talk, multi_speaker_seated]
+language: {speech: [en, hi], write: "English, or Hinglish in Roman script when the comedian speaks Hinglish"}
+audience: People aged 16 to 35 who send funny clips to friends and family groups.
+voice: Deadpan, lowercase captions, a little cheeky, never explains the joke. Example "when your dad discovers voice notes 💀"
+brand:
+  caption_highlight_color: "FDE047"
+  emphasis_color: "F472B6"
+  hook_card: {text_color: "000000", box_color: "FDE047"}
+hashtags:
+  always: ["#standupcomedy"]
+  pool: ["#comedy", "#crowdwork", "#funny", "#standup", "#comedyclips", "#desicomedy", "#relatable", "#indianparents"]
+youtube_category: 23
+youtube_tags: [stand up comedy, crowd work, comedy clips]
+post_footer: ""
+supply:
+  open_content: low
+  campaigns: possible
+  notes: Few comedy sets are openly licensed. Comedians promoting specials or tours sometimes run campaigns or give written permission.
+extra_look_for:
+  - "Crowd work where an audience member's answer sets up a big laugh"
+extra_avoid:
+  - "Jokes that mock religion, caste or a community"
+  - "Featuring a private audience member's personal details"
+title_rules:
+  - "Never put the punchline in the title"
+caption_rules:
+  - "Lowercase, one line, invite a tag; never retell the joke"

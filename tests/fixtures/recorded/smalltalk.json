@@ -1,0 +1,50 @@
+{
+ "note": "Recorded from a real run on 2026-11-17: candidates from local llama3.2:3b, answer from Claude headless. Fictional transcript. Updated 2026-11-19 for the edit-style schema: every clip given speaker_lines [] and the edit style's caption preset (podcast_condensed).",
+ "format": "multi_speaker_seated",
+ "genre": "general",
+ "source": {
+  "title": "Episode 12",
+  "creator": "Studio Notes",
+  "duration_seconds": 80,
+  "language": "en",
+  "published": "2026-05-02",
+  "description": "",
+  "rights_status": "approved",
+  "license_type": "cc-by",
+  "url": "https://example.org/ep12"
+ },
+ "candidates": [
+  {
+   "start_line": 14,
+   "end_line": 15,
+   "type": "mini_story",
+   "score": 8,
+   "rank": 1,
+   "quote": "That happens to everyone, the signs are confusing.",
+   "about": "Taxi dropped him off at the wrong gate",
+   "quote_line": 14,
+   "votes": 1,
+   "id": "c01",
+   "ctx_start": 1,
+   "ctx_end": 30,
+   "approx_s": 8.5
+  }
+ ],
+ "answer": {
+  "classification_check": {
+   "format_ok": true,
+   "genre_ok": true,
+   "better_format": null,
+   "better_genre": null,
+   "note": "Two people seated and talking; the only material is pre-show setup, so no genre can be confirmed beyond the fallback."
+  },
+  "clips": [],
+  "rejected": [
+   {
+    "candidate_id": "c01",
+    "reason": "Pre-show small talk and mic check; no hook, story or payoff."
+   }
+  ],
+  "notes": "The 80-second transcript contains only the sound check and housekeeping before the episode starts; the actual episode appears to be missing, so check that the full source was downloaded and transcribed."
+ }
+}

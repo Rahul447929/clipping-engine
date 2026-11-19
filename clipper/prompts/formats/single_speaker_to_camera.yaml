@@ -1,0 +1,33 @@
+id: single_speaker_to_camera
+kind: format
+name: One person talking to camera
+summary: A single person speaking straight to the lens. Solo commentary, vlogs at a desk, video essays with the host on screen, YouTube educators, reviews, rants.
+
+classify_cues:
+  metadata: ["my take", "I tried", "why I", "explained", "review", "storytime", "rant", "honest opinion", "Q&A", "advice", "honest advice"]
+  transcript: ["one voice almost all the time", "speaks in first person and addresses the viewer as 'you'", "'in this video', 'let me know in the comments'"]
+  looks_like: One large face near the middle of the frame for almost the whole video. The background stays the same.
+  speech_keywords: ["hey guys", "hi everyone", "in this video", "in today's video", "let me know in the comments", "before we start", "link in the description"]
+  probe_rules:
+    - {when: "avg_faces >= 0.7 and avg_faces <= 1.4 and median_face_area_pct >= 10", points: 3}
+    - {when: "face_position_std <= 0.08", points: 1}
+
+visual_first: false
+default_layout: face_track
+allowed_layouts: [face_track, blur_pad, center_crop]
+layout_rules:
+  - "face_track by default."
+  - "blur_pad only for shots where the speaker shows something a crop would cut (a product, a chart, a full-screen graphic)."
+caption_style: bold_pop
+silence_trim_allowed: true
+punch_in_allowed: true
+
+cut_rules:
+  - "These videos are already jump-cut. Put clip boundaries on the creator's existing cuts where possible."
+  - "Start on the thesis or the most opinionated line."
+  - "Cut 'hey guys', channel plugs, sponsor segments and 'link in the description'."
+  - "The speaker is already close: punch-ins stay subtle."
+
+pitfalls:
+  - "'As you can see here' refers to a graphic we may crop away. Use blur_pad for that shot or pick another moment."
+  - "Calls to action for the original channel ('subscribe', 'check my course') must be cut, never kept."

@@ -1,0 +1,36 @@
+id: science_space
+kind: niche
+name: Science and space
+summary: Mind-expanding facts and explanations about space, physics and the natural world, often built on public-domain NASA footage.
+accounts: {youtube: "", instagram: ""}
+markets: [US, UK, AU, EU]
+default_genre: education_science
+allowed_genres: [education_science, visual_wonder, storytelling]
+usual_formats: [documentary_broll, stage_talk, screen_or_slides, single_speaker_to_camera]
+language: {speech: [en], write: English}
+audience: Curious students and adults aged 14 to 45 who love 'I never knew that' moments.
+voice: Awe with accuracy, plain words, real numbers. Example "You have never seen the Sun as it is right now."
+brand:
+  caption_highlight_color: "93C5FD"
+  emphasis_color: "FDE68A"
+  hook_card: {text_color: "FFFFFF", box_color: "0B1026"}
+hashtags:
+  always: ["#space"]
+  pool: ["#science", "#astronomy", "#nasa", "#physics", "#universe", "#facts", "#cosmos", "#sciencefacts"]
+youtube_category: 28
+youtube_tags: [space facts, science explained, astronomy, nasa footage]
+post_footer: ""
+supply:
+  open_content: high
+  campaigns: rare
+  notes: NASA video is generally free to use (but not its logos, and not material NASA did not make). ESA material is often CC BY-SA 3.0 IGO. Many university lectures are CC BY; check each item's licence.
+extra_look_for:
+  - "A comparison of size, distance or time that amazes"
+  - "A question answered clearly in under a minute"
+extra_avoid:
+  - "Pseudoscience and astrology"
+  - "Using NASA or ESA logos as our branding"
+title_rules:
+  - "State the fact or ask the question; no ALL-CAPS"
+caption_rules:
+  - "Add one extra fact from the source description"

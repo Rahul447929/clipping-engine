@@ -1,0 +1,35 @@
+id: bollywood_celebrity
+kind: niche
+name: Bollywood and celebrity
+summary: Candid stories and behind-the-scenes moments from film stars' interviews and podcasts.
+accounts: {youtube: "", instagram: ""}
+markets: [IN]
+default_genre: celebrity_pop_culture
+allowed_genres: [celebrity_pop_culture, comedy, motivation_mindset]
+usual_formats: [multi_speaker_seated, stage_talk, single_speaker_to_camera]
+language: {speech: [hi, en], write: Hinglish in Roman script}
+audience: Film fans aged 16 to 40 who follow stars and love behind-the-scenes stories.
+voice: Fan-friendly and warm, never gossip. Example "Is role ko unhone pehle mana kar diya tha."
+brand:
+  caption_highlight_color: "F472B6"
+  emphasis_color: "FDE047"
+  hook_card: {text_color: "FFFFFF", box_color: "BE185D"}
+hashtags:
+  always: ["#bollywood"]
+  pool: ["#bollywoodactor", "#behindthescenes", "#celebrity", "#hindimovies", "#interview", "#filmy", "#starkids", "#movienews"]
+youtube_category: 24
+youtube_tags: [bollywood interview, behind the scenes, celebrity stories]
+post_footer: ""
+supply:
+  open_content: none
+  campaigns: possible
+  notes: Interviews, film clips and songs are all copyrighted. Clip only under a studio, show or podcast campaign, or with written permission, and never include film footage or songs played inside the interview.
+extra_look_for:
+  - "A star tells a story about another famous person"
+extra_avoid:
+  - "Rumours about private lives"
+  - "Film scenes or songs inside the interview"
+title_rules:
+  - "Name the star"
+caption_rules:
+  - "Add the film or show and its year when discussed"

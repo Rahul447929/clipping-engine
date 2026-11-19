@@ -1,0 +1,36 @@
+id: spiritual_wisdom_hindi
+kind: niche
+name: Spiritual wisdom in Hindi
+summary: Short, calm teachings from satsangs and discourses that answer everyday life questions about anger, fear, family and peace.
+accounts: {youtube: "", instagram: ""}
+markets: [IN]
+default_genre: spirituality_wisdom
+allowed_genres: [spirituality_wisdom, motivation_mindset]
+usual_formats: [stage_talk, single_speaker_to_camera, multi_speaker_seated]
+language: {speech: [hi], write: Hindi in Devanagari script}
+audience: Hindi-speaking families aged 25 to 65 who forward wisdom clips on WhatsApp and watch in the morning.
+voice: Respectful, gentle and simple, never sensational. Example "क्रोध आए तो पहले साँस को देखो।"
+brand:
+  caption_highlight_color: "FBBF24"
+  emphasis_color: "F97316"
+  hook_card: {text_color: "431407", box_color: "FFF7ED"}
+hashtags:
+  always: ["#सत्संग"]
+  pool: ["#spirituality", "#adhyatm", "#bhakti", "#gyan", "#peace", "#meditation", "#hindiquotes", "#jeevan"]
+youtube_category: 22
+youtube_tags: [satsang, pravachan, spiritual hindi, adhyatm]
+post_footer: ""
+supply:
+  open_content: low
+  campaigns: possible
+  notes: Most satsang channels use the standard YouTube licence, so they are not open. Some ashrams and spiritual apps may allow clipping by written permission; record it as the rights proof.
+extra_look_for:
+  - "A short story or parable with a clear moral"
+  - "A direct answer to a question asked by a devotee"
+extra_avoid:
+  - "Comparisons between religions or criticism of any faith"
+  - "Claims of miracles or cures"
+title_rules:
+  - "Write the life question in simple Hindi"
+caption_rules:
+  - "End with a gentle line such as 'अपने परिवार के साथ ज़रूर शेयर करें'"

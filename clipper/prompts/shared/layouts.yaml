@@ -1,0 +1,118 @@
+# Layouts (reframing modes) and edit effects.
+#
+# This file is the contract between the prompt library and the clipper's render
+# scripts: prompts choose a layout by id, the scripts implement it with
+# MediaPipe face detection, OpenCV and ffmpeg (all free).
+#
+# `fallback` is the layout the renderer uses while a layout is not built yet,
+# or when it cannot work on a shot (for example face_track finds no face),
+# so Phase 3 can ship with only center_crop, blur_pad and face_track and still
+# accept every edit spec. Build order: center_crop, blur_pad, native_vertical,
+# face_track, facecam_stack, speaker_follow, split_stack, action_crop, zoom_pan.
+#
+# `full_bleed: false` layouts show a frame around the video. Instagram
+# down-ranks Reels with borders, so they are a last resort.
+
+layouts:
+  face_track:
+    description: Full-height 9:16 crop that follows the main face. Motion is smoothed so the camera never jitters and only moves when the face drifts.
+    use_when: One person is the subject of the shot.
+    full_bleed: true
+    fallback: center_crop
+    params: {smoothing_s: 0.6, dead_zone_pct: 8, headroom_pct: 12, face_target_y_pct: 33}
+
+  speaker_follow:
+    description: Like face_track, but cuts to whoever is speaking. The active speaker is the face with the most mouth movement during the spoken words. Hard cut on a switch, never a pan.
+    use_when: Two or more people in one wide shot, or a multi-camera edit.
+    full_bleed: true
+    fallback: face_track
+    params: {min_shot_s: 1.2, switch: hard_cut}
+
+  split_stack:
+    description: Two crops stacked vertically (960 px each), one face per panel, so the listener's reaction is visible while the other person speaks. Captions sit on the seam.
+    use_when: Fast back-and-forth, debates, or when the reaction is the point.
+    full_bleed: true
+    fallback: face_track
+    params: {panel_height_px: 960, caption_on_seam: true}
+
+  facecam_stack:
+    description: Facecam crop on top (640 px), main content below (1280 px, gameplay or the shared screen). Captions sit on the seam so they never cover the game HUD or the face.
+    use_when: Gaming or reaction content with a facecam overlay.
+    full_bleed: true
+    fallback: blur_pad
+    params: {facecam_height_px: 640, content_height_px: 1280, caption_on_seam: true}
+
+  action_crop:
+    description: 9:16 crop that follows the centre of motion (OpenCV frame differencing, smoothed). Falls back to the frame centre when motion is spread out.
+    use_when: No face to follow but the action stays in one area (hands at work, a close-up play, a walking subject).
+    full_bleed: true
+    fallback: face_track     # follows a face when one appears, otherwise frames the centre
+    params: {smoothing_s: 0.8, dead_zone_pct: 10}
+
+  center_crop:
+    description: Static 9:16 crop around a fixed region of interest, the frame centre by default.
+    use_when: The subject stays in one place for the whole clip.
+    full_bleed: true
+    fallback: null
+    params: {roi: center}
+
+  blur_pad:
+    description: The frame is scaled to the full 1080 px width (optionally zoomed in up to 1.35x with the sides trimmed) and placed in the middle; a blurred, darkened copy of the same frame fills the space above and below. Nothing important is cut off. Hook card above, captions below.
+    use_when: A crop would lose the point (wide sports action, slides, screen recordings, 4:3 archival film, wide two-shots that cannot be split).
+    full_bleed: false
+    fallback: null
+    params: {blur_sigma: 30, background_brightness: 0.5, zoom_max: 1.35}
+
+  zoom_pan:
+    description: Slow push-in (100% to 108%) on a 9:16 crop of a still image or a very static shot, so the frame never looks frozen.
+    use_when: Photos, documents, slow archival shots, space imagery.
+    full_bleed: true
+    fallback: center_crop
+    params: {zoom_from: 1.0, zoom_to: 1.08}
+
+  native_vertical:
+    description: The source is already vertical. Scale to 1080x1920 and crop any excess.
+    use_when: Source width divided by height is 0.62 or less. Chosen automatically; it replaces the format's default layout.
+    full_bleed: true
+    fallback: null
+    params: {}
+
+effects:
+  silence_trim:
+    description: Jump-cut out gaps between words that are longer than the level's threshold, using word timestamps. A short natural pause is kept.
+    levels:
+      "off": {enabled: false}
+      light: {enabled: true, threshold_ms: 700, keep_ms: 180}
+      normal: {enabled: true, threshold_ms: 450, keep_ms: 120}
+      tight: {enabled: true, threshold_ms: 300, keep_ms: 90}
+
+  punch_in:
+    description: Cut-zoom to about 115% on a chosen line, back to 100% at the next sentence. Applied on the lines listed in `punch_in_lines`.
+    levels:
+      none: {enabled: false}
+      sparse: {enabled: true, scale: 1.12, min_gap_s: 8, max_per_clip: 2}
+      normal: {enabled: true, scale: 1.15, min_gap_s: 4, max_per_clip: 5}
+
+  reaction_hold:
+    description: Keep the laugh, applause or reaction after the last line instead of cutting on the last word.
+    params: {min_s: 1.5, max_s: 4.0}
+
+  cold_open:
+    description: Play a short teaser line from later in the moment first (2 to 5 s), then a hard cut back to the start.
+    params: {min_s: 1.5, max_s: 5.0}
+
+  tail_pad:
+    description: Silence kept after the last word when there is no reaction to hold.
+    params: {default_s: 0.35}
+
+  loudness:
+    description: ffmpeg loudnorm to -14 LUFS integrated, true peak -1.5 dB.
+    params: {i: -14, tp: -1.5}
+
+# Encoding target, taken from Meta's Reels publishing specification and safe for YouTube.
+encode:
+  container: mp4
+  video: {codec: h264, pix_fmt: yuv420p, width: 1080, height: 1920, fps: [30, 60], max_bitrate_mbps: 12, closed_gop: true}
+  audio: {codec: aac, sample_rate: 48000, bitrate_kbps: 128, channels: 2}
+  flags: ["+faststart"]
+  max_file_mb: 300

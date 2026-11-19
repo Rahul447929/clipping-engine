@@ -1,0 +1,80 @@
+id: education_science
+kind: genre
+name: Education, science, space, explainers
+summary: Explanations of how the world works. The winning clip opens a curiosity gap and closes it inside the clip.
+
+classify_cues:
+  metadata: ["explained", "science", "physics", "biology", "space", "NASA", "universe", "lecture", "why does", "how does", "facts", "math", "engineering", "history of science"]
+  transcript: ["'the reason is', 'it turns out', 'imagine'", "technical terms explained simply", "numbers with units (light years, degrees, kilometres)", "questions the speaker then answers"]
+
+audience_intent: Satisfy curiosity, feel smarter, and share a fact that makes a friend say 'no way'.
+moment_signals: []
+
+shortlist:
+  look_for:
+    - "A surprising fact that goes against what people assume"
+    - "A 'why' or 'how' question answered clearly in under a minute"
+    - "A simple comparison that makes something complex easy"
+    - "A comparison of size, time or distance that amazes"
+    - "An experiment or demonstration with a visible result"
+  skip:
+    - "Derivations, equations and reading slides aloud"
+    - "Answers that need the previous ten minutes"
+    - "Class admin ('for the exam', 'next week')"
+
+length_s: {min: 20, ideal: [30, 60], max: 120}
+pacing: {silence_trim: normal, punch_in: normal}
+caption_style: clean_karaoke
+
+moment_types:
+  - {name: curiosity_gap, description: "A question raised in the first 3 seconds and answered by the end."}
+  - {name: mind_blown_fact, description: "One fact so surprising people repeat it."}
+  - {name: analogy, description: "A complex idea made simple with an everyday comparison."}
+  - {name: myth_bust, description: "'Most people think X. Actually Y.'"}
+  - {name: visual_demo, description: "An experiment or footage that shows the answer."}
+
+hook_formulas:
+  - {pattern: "Open on the question.", example: "'Why is the sky dark at night if there are billions of stars?'"}
+  - {pattern: "Open on the surprising fact, then explain it.", example: "'There are more trees on Earth than stars in our galaxy.'"}
+  - {pattern: "Open on the myth.", example: "'You have never seen the Sun as it is right now.'"}
+
+structure:
+  - "0-3 s: the question, the fact or the myth"
+  - "One analogy or one image that explains it"
+  - "The answer in one clear sentence"
+
+ending: End right after the answer lands. Loop when the answer echoes the opening question.
+
+hook_card:
+  rule: Pose the question or the mind-blowing number. For a question, keep the card on screen until the answer.
+  examples: ["Why is space dark?", "You've never seen the real Sun", "This changes how you see time"]
+
+annotations:
+  rule: Define the one term a newcomer would not know; show the key number with units or a scale comparison; the recording year when the science may have moved on.
+  examples: ["1 light year = 9.5 trillion km", "Entropy: disorder, roughly", "Recorded 2019"]
+
+emphasis_words: The surprising number, the key term, and the word that is the answer.
+
+title:
+  max_chars: 60
+  patterns: ["Why <phenomenon>?", "<Surprising fact as a statement>", "What <thing> actually is"]
+  examples: ["Why is the night sky dark?", "You've never actually seen the Sun"]
+
+caption:
+  pattern: One extra fact or the answer restated in our words, then a question.
+  example: "Sunlight takes about 8 minutes to reach us, so you always see the Sun as it was.\nWhat fact blew your mind as a kid?"
+
+hashtags:
+  seeds: ["#science", "#space", "#physics", "#facts", "#explained"]
+
+value_add:
+  - "An annotation that defines the term or scales the number the speaker assumes you know"
+  - "A question hook card that gives the clip a shape"
+  - "A caption with an extra fact that is not in the clip"
+
+score_weights: {hook: 0.25, standalone: 0.25, payoff: 0.25, emotion: 0.05, shareability: 0.2}
+
+avoid:
+  - "Clips that end before the answer"
+  - "Titles that exaggerate beyond what the speaker said"
+  - "Old science presented as current: check the source year"

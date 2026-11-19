@@ -1,0 +1,35 @@
+id: stream_reaction
+kind: format
+name: Live stream at a desk (just chatting, reactions, calls)
+summary: A streamer at their desk talking to live chat, reacting to videos or websites, taking calls or reading donations. A facecam plus chat, overlays or shared content on screen.
+
+classify_cues:
+  metadata: ["stream", "live", "just chatting", "reacts", "reaction", "VOD", "Kick", "Twitch", "stream highlights", "donation", "reacting", "reading donations", "stream VOD"]
+  transcript: ["talks to 'chat' and reads usernames, messages or donations aloud", "reacts to something being watched ('pause', 'go back', 'look at this guy')", "long unscripted talk with sudden peaks", "voices from a call or another stream"]
+  looks_like: One face that stays in the same place for hours, with a chat box, overlays or another video sharing the screen.
+  speech_keywords: ["chat", "donation", "gifted subs", "subs", "mods", "ending stream", "stream"]
+  probe_rules:
+    - {when: "avg_faces >= 0.7 and avg_faces <= 1.4 and cuts_per_min <= 1", points: 2}
+    - {when: "text_heavy_pct >= 0.2", points: 1}
+
+visual_first: false
+default_layout: face_track
+allowed_layouts: [face_track, facecam_stack, split_stack, blur_pad]
+layout_rules:
+  - "face_track when the facecam fills the frame."
+  - "facecam_stack when the streamer is reacting to shared content: face on top, content below."
+  - "split_stack for calls and collabs with a second person on screen."
+  - "blur_pad when the whole screen layout matters (a message on screen, a website)."
+caption_style: bold_pop
+silence_trim_allowed: true
+punch_in_allowed: true
+
+cut_rules:
+  - "Start a few seconds before the trigger (the message, the call, the thing on screen) so the reaction makes sense."
+  - "If the trigger is a chat message or donation, put it on screen as an annotation."
+  - "End on the peak of the reaction or the comeback line."
+
+pitfalls:
+  - "The video or music the streamer is watching belongs to someone else. A clip must be about the streamer's reaction, with the watched content short and secondary."
+  - "Moments that need hours of stream lore fail the standalone test."
+  - "Usernames and personal details in chat: do not feature them."

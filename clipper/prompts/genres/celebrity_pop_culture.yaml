@@ -1,0 +1,79 @@
+id: celebrity_pop_culture
+kind: genre
+name: Celebrity, entertainment, pop culture
+summary: Famous people telling stories, sharing what happened behind the scenes, or reacting candidly. The famous name is the hook.
+
+classify_cues:
+  metadata: ["actor", "actress", "Bollywood", "Hollywood", "singer", "rapper", "celebrity", "behind the scenes", "movie", "album", "press tour", "cricketer interview", "director"]
+  transcript: ["names of famous people, films and songs", "'on set', 'the director', 'when I met'", "stories about other celebrities", "[laughter] from a host or audience"]
+
+audience_intent: A candid, human or inside moment from someone famous, shared with fellow fans.
+moment_signals: [laughter, applause]
+
+shortlist:
+  look_for:
+    - "A behind-the-scenes story about a famous film, song or person"
+    - "A candid or emotional moment"
+    - "A funny story involving another celebrity"
+    - "A surprising confession or opinion"
+    - "A humble or relatable moment from a star"
+  skip:
+    - "Promotion talk about release dates"
+    - "Rumours about private lives"
+    - "Clips of films or songs played inside the interview"
+
+length_s: {min: 15, ideal: [25, 55], max: 90}
+pacing: {silence_trim: normal, punch_in: normal}
+caption_style: bold_pop
+
+moment_types:
+  - {name: bts_story, description: "A behind-the-scenes anecdote."}
+  - {name: candid_moment, description: "Emotion, honesty or vulnerability."}
+  - {name: celeb_on_celeb, description: "A story about another famous person. Two names, twice the pull."}
+  - {name: confession, description: "A surprising admission or opinion."}
+  - {name: humble_moment, description: "A star being ordinary or kind."}
+
+hook_formulas:
+  - {pattern: "Hook card with the famous name and the tease.", example: "Card: 'What SRK told him on set'"}
+  - {pattern: "Open on the surprising line.", example: "'I almost turned that role down.'"}
+
+structure:
+  - "0-3 s: the name and the tease"
+  - "The story"
+  - "The punchline or the emotional line"
+
+ending: End on the reveal, the laugh or the emotional line.
+
+hook_card:
+  rule: Name the celebrity viewers know. Tease, never spoil.
+  examples: ["She almost turned this role down", "What he said to Messi", "The call that changed his career"]
+
+annotations:
+  rule: The film, show or song being discussed and its year; who the other person in the story is.
+  examples: ["<Film>, 2007", "His first director", "Before the fame: age 19"]
+
+emphasis_words: Names, and the word that is the reveal.
+
+title:
+  max_chars: 60
+  patterns: ["<Celebrity> on <story>", "Why <celebrity> almost <surprising thing>", "<Celebrity> remembers <moment>"]
+  examples: ["Why she almost turned down her biggest role", "He remembers the day everything changed"]
+
+caption:
+  pattern: One fact or piece of context of our own, then a question for fans.
+  example: "The role had already been refused by three other actors.\nDid you know this? 👀"
+
+hashtags:
+  seeds: ["#celebrity", "#bollywood", "#hollywood", "#behindthescenes", "#interview"]
+
+value_add:
+  - "An annotation naming the film or project and the year"
+  - "A hook card that names the celebrity and teases the story"
+  - "A caption with a related fact of our own"
+
+score_weights: {hook: 0.3, standalone: 0.2, payoff: 0.2, emotion: 0.15, shareability: 0.15}
+
+avoid:
+  - "Implying that the celebrity endorses the account or a product"
+  - "Misleading titles about scandals"
+  - "Film clips or songs inside the interview footage"

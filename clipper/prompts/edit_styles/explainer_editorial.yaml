@@ -1,0 +1,28 @@
+id: explainer_editorial
+kind: edit_style
+name: Editorial explainer (Veritasium, Varun Mayya)
+summary: Explainers and news-style tech and science clips. The picture changes every few seconds between the presenter and footage of the thing, captions are small and classy, and headline words and name cards add the editorial layer.
+learned_from: [za_HO2E3JEU, O8T4fw18GkA, eAmMbYSf-Y8]
+caption_style: serif_minimal
+colour_policy: keyword
+max_accents: 3
+hook:
+  type: kicker_title
+  seconds: 3
+  rule: A question or a striking claim, as "KICKER | HEADLINE" (WHY DO | ALL ANIMALS JUMP THE SAME HEIGHT?).
+  examples: ["WHY DO | ANIMALS JUMP THE SAME HEIGHT?", "CHINA JUST | CONTROLLED 1,000 DRONES BY HAND", "THE SHOES | THAT MAKE YOU 250% FASTER"]
+framing: {tightness: 1.35}
+remove_fillers: true
+annotations:
+  rule: A name card for any person or product mentioned, the key number with its unit, a one-line definition of a term. These carry the editorial look.
+  prefer: [who, number, term]
+cutaways: Prefer moments where the source shows the thing being explained (animation, footage, a demo). The picture should change at least every 3-4 seconds.
+structure:
+  - "0-3 s: the question or claim over the most striking picture"
+  - "Explanation in short beats, each with its own picture"
+  - "Answer or implication in one line"
+ending: End on the answer, or on the line that makes it bigger ("and that is only the start").
+title: The question or the claim, sentence case, numbers as digits ("Why do all animals jump to about the same height?").
+avoid:
+  - "Big bold captions over the footage"
+  - "Long stretches of the presenter with nothing changing"

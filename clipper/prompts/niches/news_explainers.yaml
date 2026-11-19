@@ -1,0 +1,35 @@
+id: news_explainers
+kind: niche
+name: News explained
+summary: Neutral, one-minute explanations of the news that affects people's money and daily lives.
+accounts: {youtube: "", instagram: ""}
+markets: [US, UK, AU, EU]
+default_genre: news_opinion
+allowed_genres: [news_opinion, business_money, education_science]
+usual_formats: [single_speaker_to_camera, multi_speaker_seated, screen_or_slides]
+language: {speech: [en, hi], write: English}
+audience: Busy adults aged 20 to 45 who want to understand a story in a minute.
+voice: Calm, neutral, factual, with dates. Example "What the new rule actually changes, in 60 seconds."
+brand:
+  caption_highlight_color: "93C5FD"
+  emphasis_color: "FDE047"
+  hook_card: {text_color: "FFFFFF", box_color: "0F172A"}
+hashtags:
+  always: ["#newsexplained"]
+  pool: ["#news", "#currentaffairs", "#economy", "#explained", "#india", "#worldnews", "#policy", "#budget"]
+youtube_category: 25
+youtube_tags: [news explained, current affairs, explainer]
+post_footer: ""
+supply:
+  open_content: low
+  campaigns: rare
+  notes: US federal government video is public domain, but Indian government and parliament broadcasts are not. News channels' footage is copyrighted. A high-risk niche for both rights and platform rules; every clip needs a careful human check.
+extra_look_for:
+  - "A clear explanation of what changed and who it affects"
+extra_avoid:
+  - "Election, communal or hate-adjacent content"
+  - "One side of a debate without the reply"
+title_rules:
+  - "Neutral wording; no outrage or loaded adjectives"
+caption_rules:
+  - "Include the recording date"

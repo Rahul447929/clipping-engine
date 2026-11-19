@@ -10,3 +10,8 @@ data/
 # Environments and dependencies
 .venv/
 node_modules/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+build/
+clipper/models/*.tflite

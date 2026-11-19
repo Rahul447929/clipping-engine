@@ -1,0 +1,53 @@
+# Fictional public lecture used to test the prompts. One sentence per line. [applause] and [laughter] are audio markers.
+Good evening everyone, and thank you for coming out in the rain.
+A quick note before we start, the slides will be online by Friday, so you don't need to photograph every one.
+The coffee at the back is free, the biscuits are not, I'm told.
+[laughter]
+Tonight I want to talk about three things you already know that are secretly astonishing.
+Let's start with the simplest question I know.
+Why is the sky dark at night?
+It sounds like a child's question, but it bothered astronomers for three hundred years.
+Here is the problem.
+If the universe were infinite, and had existed forever, then every direction you look in would eventually end on the surface of a star.
+The whole night sky should blaze as bright as the Sun.
+It obviously does not.
+So one of those assumptions has to be wrong.
+And the answer is that the universe has not existed forever.
+It has an age, about fourteen billion years, so light from the most distant stars simply has not had time to reach us.
+When you look up at a dark sky, you are looking at the evidence that the universe had a beginning.
+The darkness is the oldest proof we have.
+[applause]
+Thank you.
+Now, let me check the time, we started a little late.
+I think we are fine, I was told to finish by eight.
+If anyone needs to leave early for the last bus, please do, I won't be offended.
+Second thing.
+Every one of you has a piece of Einstein's work in your pocket right now.
+Your phone finds your position using satellites, and each satellite carries an extremely precise clock.
+But those clocks do not tick at the same rate as clocks on the ground.
+They are moving fast, which slows them down, and they are higher up in Earth's gravity, which speeds them up.
+The two effects do not cancel.
+The satellite clocks run ahead by about thirty-eight millionths of a second every day.
+That sounds like nothing.
+But if engineers did not correct for it, your map would drift by about ten kilometres every single day.
+So the next time your phone tells you to turn left in two hundred metres, that is relativity working.
+Without Einstein, you would be in a lake.
+[laughter] [applause]
+All right.
+The microphone is making a strange noise, can the people at the back still hear me?
+Good.
+I'll move a bit closer.
+Third and last.
+I want to give you a feeling for how big a simple game can be.
+Take chess.
+Thirty-two pieces, sixty-four squares, rules a child can learn in an afternoon.
+The number of atoms in the entire observable universe is about ten to the power eighty.
+The number of possible games of chess is about ten to the power one hundred and twenty.
+That means there are more possible games of chess than there are atoms in the universe, and not by a little.
+For every single atom out there, you could play more games than there are atoms all over again.
+A board you can fold and put under your arm contains more possibilities than the cosmos contains stuff.
+[applause]
+That is all I have for tonight.
+There are feedback forms on your chairs, please fill them in, my funding depends on it.
+Thank you very much.
+[applause]
