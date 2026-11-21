@@ -1,6 +1,6 @@
 # Clipping Engine: Project Decisions
 
-Phase 0, Step 1. Decided Nov 12, 2026.
+Phase 0, Step 1. Decided Nov 12, 2026. Updated Nov 21, 2026: the scraper and clipper agents, and clipping straight from links.
 
 ## Goal
 An automated short-form clipping system for YouTube Shorts and Instagram Reels, built and run end to end with Claude Code. Five niches, each with one YouTube account and one Instagram account (10 accounts in total).
@@ -38,19 +38,23 @@ All tools are free. Each is the most widely used option in its area.
 ### Data
 - Database: Supabase (Postgres) on the free tier
 - File storage: Supabase Storage, used only for finished clips waiting to be posted; delete after posting
-- Long source videos: kept on the Mac's local disk and deleted once clipped
+- Long source videos: never saved. A source is a set of links (the direct video link and its captions); ffmpeg reads only the seconds it needs, and only the finished clip packages are written to the Mac
 - Job queue: a jobs table in Postgres that tracks the status of each stage (no extra services)
-- Database connection: all code connects to Postgres through the Supabase session pooler (aws-1-ap-south-1.pooler.supabase.com, port 5432, user postgres.<project-ref>), because the direct database address doesn't work on my network
+- Database connection: the agents use Supabase's REST API with the secret key (the Supabase client, `agents/db.py`), which needs no extra package. Any direct Postgres connection (migrations, approved deletes) goes through the Supabase session pooler (aws-1-ap-south-1.pooler.supabase.com, port 5432, user postgres.<project-ref>), because the direct database address doesn't work on my network
+- Schema changes: numbered migrations in `db/migrations/`. 0003 adds each source's video and captions links, and each clip's judge card, edit and post text
+- Keep-alive: a daily GitHub Actions ping (`.github/workflows/supabase-keepalive.yml`) so the free project doesn't pause; it needs the SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY repository secrets
 - Deleting data: database rows are deleted only when I explicitly ask for it in chat. Agents never delete database rows. The only automatic deletions allowed are local source video files once they've been clipped, and clip files in Supabase Storage once they've been posted. When I approve a delete, it runs through the session pooler as a single transaction, and the row counts are checked afterwards
 
 ### Agents (scraping and clipping run as automated agents)
-- Engine: Claude Code in headless mode (`claude -p`), running on the existing Claude plan with no API cost
-- Agent definitions: Claude Code subagents in `.claude/agents/`, one scraper agent and one clipper agent, each with its own instructions and allowed tools
-- Agent tools: small Python scripts (yt-dlp, mlx-whisper, ffmpeg, MediaPipe, Supabase client) that each agent calls; the agent decides, the scripts do the work
-- Triggering: launchd on the Mac (the built-in macOS scheduler) runs each agent on a schedule, for example scraping every morning and clipping right after
-- Handoff: agents communicate only through the jobs table in Supabase (scraper marks sources ready, clipper picks them up)
-- Logging: every agent run writes a summary row to Supabase so you can see what it did
-- Guardrails: the scraper agent can only download sources with rights_status = 'approved'; the clipper agent can only produce clips with approval_status = 'pending', and never posts
+- Engine: Claude Code in headless mode (`claude -p --agent ...`), running on the existing Claude plan with no API cost
+- Agent definitions: Claude Code subagents in `.claude/agents/`, one scraper agent and one clipper agent, each with its own instructions and allowed tools. They run on Haiku, because their commands do the heavy work
+- Agent tools: the commands in `scraper/agent.py` and `clipper/agent.py`. Each prints one JSON object; the agent decides what to do next (carry on, skip, stop), the commands do the work. Each agent may run only its own commands: `agents/run.sh` starts Claude Code with permission mode dontAsk, so anything else is refused without asking
+- Triggering: launchd on the Mac (the built-in macOS scheduler) runs `agents/run.sh`: the scraper at 07:00, the clipper at 07:30 and again at 14:00 for retries. `agents/install_schedule.sh` installs the schedule
+- Handoff: agents communicate only through the jobs table in Supabase (the scraper queues a clip job for each approved source, the clipper claims it)
+- Logging: every agent run writes a row to agent_runs with its status, a plain summary and counts
+- Limits: run limits and the scraper's niches live in `agents/config.yaml`. The clipper does at most 2 sources per run, because each one costs three Claude calls. A Claude usage limit, Ollama being down or the database failing stops the run
+- Retries: a failure a retry can help goes back in the queue at the start of the next run, up to 3 attempts. A failure it can't help is not retried. The edit is saved before rendering, so a render retry costs no model calls
+- Guardrails: the scraper approves a source only from a recorded licence with proof; the clipper clips only sources with rights_status = 'approved' and can only produce clips with approval_status = 'pending'; no agent posts; the agents' database code has no delete function
 
 ### AI models (hybrid: local Llama for volume, Claude for quality)
 - Local model: Llama via Ollama on the Mac, free with no usage limits. Model size follows the Mac's memory: 3B (`llama3.2:3b`) on 8 GB, 8B on 16 GB, larger on 32 GB or more. The current Mac (M2) has 8 GB, so the default is `llama3.2:3b`; an 8B model (~5 GB) would leave too little room for macOS and mlx-whisper.
@@ -61,21 +65,26 @@ All tools are free. Each is the most widely used option in its area.
 | Task | Model |
 |---|---|
 | Scraper: filter videos, tag niche, check titles | Llama (local) |
-| Clipper first pass: scan full transcript, shortlist ~15 candidate moments | Llama (local) |
-| Clipper final pick: best 5 clips, hooks, captions | Claude (headless) |
-| Running agents, using tools, handling errors | Claude Code |
+| Clipper first pass: scan the full transcript with the prompt library, propose a first set of 10 or more candidate clips | Llama (local) |
+| Clipper screen (when there are more than 20 candidates) and judge: score every candidate on the Shorts and Reels rubric, keep the best (up to 5, only above the bar) | Claude (headless; the judge runs at effort high) |
+| Clipper edit: hooks, story layer, motion, captions and titles for the kept clips | Claude (headless) |
+| Running agents, using tools, handling errors | Claude Code (Haiku) |
 
 - Review: compare Llama's shortlists with Claude's final picks after the first two weeks, and adjust the split if Llama misses good moments.
 
 ### Phase 2: Source scraper
-- Discovery: YouTube Data API v3 for channel and video metadata
-- Downloading: yt-dlp, for approved sources only
-- Web pages (clipping-program campaigns, Creative Commons listings): Playwright
+- A usable source has a direct video link, a captions file and a recorded licence, because the clipper reads links and never downloads
+- Discovery, first provider: NASA's Image and Video Library (images-api.nasa.gov, no API key). A NASA-made video is approved as public domain with the item page as proof, unless its title, description or credits mention copyright, a courtesy credit or a news agency; then it is held as 'pending' for me to review
+- Checks before saving: 8 minutes to 3 hours long, English, the captions end with the video (not a longer broadcast's) and hold at least 40 spoken words a minute, the title isn't footage-only, and Llama rates niche fit at least 6/10 and clip potential at least 5/10
+- One new approved source per niche per run; niches and their search queries live in `agents/config.yaml`
+- Adding a video by hand: `uv run python -m scraper.agent add` with its links, licence and rights proof (for example a campaign video)
+- Later providers: YouTube Data API v3 for discovery; yt-dlp only to resolve a stream link and captions for approved sources, never to save the video (not installed yet); Playwright for clipping-program campaign and Creative Commons listing pages
 
 ### Phase 3: Clipping agent
-- Transcription: mlx-whisper with word-level timestamps, which runs fast on Apple Silicon
-- Highlight picking: Llama shortlists candidate moments, then Claude picks the final clips and writes hooks and captions (see AI models)
-- Cutting and encoding: ffmpeg
+- Transcription: the source's own captions (SRT or WebVTT), read into memory. mlx-whisper with word-level timestamps comes in for sources without usable captions once its model download is approved
+- Highlight picking: Llama proposes a first set of candidates, Claude screens and judges them against the platform rubric and keeps the best, then Claude writes the edit for the kept clips (see AI models). The prompt library, rubric and edit styles live in `clipper/prompts/`
+- Editing: every kept clip gets a hook, a story layer (context beats and a takeaway) and motion, so it is transformed rather than re-uploaded. Both platforms cut reach for unoriginal re-uploads
+- Cutting and encoding: ffmpeg, reading only the needed seconds from the source link
 - Reframing to 9:16: MediaPipe face detection with OpenCV, so the speaker stays centred
 - Burned-in captions: word-by-word animated subtitles as ASS files, rendered with ffmpeg
 
@@ -100,7 +109,7 @@ All tools are free. Each is the most widely used option in its area.
 - Instagram Graph API (Reels publishing, using a signed URL from Supabase Storage)
 
 ## Where it runs
-- Mac (M-series): the scraper and clipper agents, run on a schedule by launchd (the Mac must be on and awake at those times)
+- Mac (M-series): the scraper and clipper agents, run on a schedule by launchd (the Mac must be on; a job missed while it slept runs when it wakes)
 - GitHub Actions (free): scheduled posting, the daily stats pull, and a keep-alive ping so the Supabase free project doesn't pause
 - Vercel (free): the review screen and dashboard, so you can approve clips from your phone
 

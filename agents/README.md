@@ -2,7 +2,7 @@
 
 The scraper and clipper agents: Claude Code running headless (`claude -p --agent ...`), scheduled by launchd on the Mac, handing work to each other only through the Supabase `jobs` table.
 
-> **Draft.** This follows the clip-from-link pipeline on branch `phase3/prompt-library`. Sources are links that are never saved, and captions come from the source. DECISIONS.md still says sources are downloaded and transcribed with Whisper, so it needs updating before this is final.
+Recorded in DECISIONS.md (Agents, Phase 2 and Phase 3). Sources are links that are never saved, and transcripts come from the source's own captions.
 
 ## How a video becomes clips waiting for you
 

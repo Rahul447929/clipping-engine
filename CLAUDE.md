@@ -38,12 +38,13 @@ Pace: 20+ hours/week, full system in about 5–6 weeks.
 - **Backend:** Python 3.12, uv, ruff, pytest
 - **Frontend:** TypeScript, Next.js, Tailwind CSS, shadcn/ui, Recharts
 - **Data:** Supabase Postgres (free tier); a `jobs` table is the job queue (no extra services)
-- **Database connection:** always through the Supabase session pooler (`aws-1-ap-south-1.pooler.supabase.com`, port 5432, user `postgres.<project-ref>`), never the direct address, which doesn't work on this network
-- **Storage:** Supabase Storage only for finished clips awaiting posting (delete after posting); long source videos stay on the Mac's local disk and are deleted once clipped
+- **Database connection:** the agents use Supabase's REST API with the secret key (`agents/db.py`, no extra package). Any direct Postgres connection (migrations, approved deletes) goes through the Supabase session pooler (`aws-1-ap-south-1.pooler.supabase.com`, port 5432, user `postgres.<project-ref>`), never the direct address, which doesn't work on this network
+- **Storage:** Supabase Storage only for finished clips awaiting posting (delete after posting). Source videos are never saved: a source is its video link plus captions link, and ffmpeg reads only the seconds it needs
+- **Schema:** numbered migrations in `db/migrations/`; a daily GitHub Actions ping keeps the free project from pausing
 - **Auth:** Supabase Auth
 - **Hosting:** GitHub (private repo), Vercel free tier
-- **Scraping:** YouTube Data API v3 (discovery), yt-dlp (approved sources only), Playwright (campaign and CC listing pages)
-- **Clipping:** mlx-whisper (word-level timestamps), ffmpeg (cut/encode), MediaPipe + OpenCV (9:16 reframing), ASS word-by-word captions burned in with ffmpeg
+- **Scraping:** NASA's Image and Video Library first (direct links, captions, public domain). Later: YouTube Data API v3 (discovery), yt-dlp (stream link and captions for approved sources only, never saving the video; not installed yet), Playwright (campaign and CC listing pages)
+- **Clipping:** the source's own captions (mlx-whisper later, for sources without usable captions), ffmpeg (cut/encode from the link), MediaPipe + OpenCV (9:16 reframing), ASS word-by-word captions burned in with ffmpeg, plus a story layer and motion on every clip
 - **Posting:** YouTube Data API v3 (resumable uploads), Instagram Graph API (Reels via Supabase Storage signed URL)
 
 ### Where it runs
@@ -59,9 +60,10 @@ Hybrid: local Llama for volume, Claude for quality. All AI calls in Python go th
 | Task | Model |
 |---|---|
 | Scraper: filter videos, tag niche, check titles | Llama (local, Ollama) |
-| Clipper first pass: shortlist ~15 candidate moments from transcript | Llama (local, Ollama) |
-| Clipper final pick: best 5 clips, hooks, captions | Claude (headless) |
-| Running agents, using tools, handling errors | Claude Code |
+| Clipper first pass: a first set of 10+ candidate clips from the transcript, with the prompt library | Llama (local, Ollama) |
+| Clipper screen and judge: score every candidate on the Shorts/Reels rubric, keep the best (up to 5, above the bar) | Claude (headless; judge at effort high) |
+| Clipper edit: hooks, story layer, motion, captions, titles for the kept clips | Claude (headless) |
+| Running agents, using tools, handling errors | Claude Code (Haiku) |
 
 - Llama size follows the Mac's memory: 3B on 8 GB, 8B on 16 GB, larger on 32 GB+. Current Mac (M2, 8 GB) uses `llama3.2:3b`.
 - Grok is not used.
@@ -69,13 +71,15 @@ Hybrid: local Llama for volume, Claude for quality. All AI calls in Python go th
 
 ## Agents
 
-- **Engine:** Claude Code headless (`claude -p`) on the existing plan, no API cost.
-- **Definitions:** subagents in `.claude/agents/` — one **scraper** and one **clipper**, each with its own instructions and allowed tools.
-- **Tools:** small Python scripts (yt-dlp, mlx-whisper, ffmpeg, MediaPipe, Supabase client). The agent decides; the scripts do the work.
-- **Triggering:** launchd schedules, e.g. scrape each morning, clip right after.
-- **Handoff:** only via the Supabase `jobs` table (scraper marks sources ready, clipper picks them up).
-- **Logging:** every agent run writes a summary row to Supabase.
-- **Guardrails:** scraper downloads only `rights_status = 'approved'`; clipper produces only `approval_status = 'pending'` clips and never posts; no agent deletes database rows.
+- **Engine:** Claude Code headless (`claude -p --agent ...`) on the existing plan, no API cost. See `agents/README.md`.
+- **Definitions:** subagents in `.claude/agents/` — one **scraper** and one **clipper**, each with its own instructions and allowed tools, on Haiku.
+- **Tools:** the commands in `scraper/agent.py` and `clipper/agent.py`, each printing JSON. The agent decides; the commands do the work. `agents/run.sh` uses permission mode dontAsk, so an agent can run only its own commands.
+- **Triggering:** launchd (`agents/install_schedule.sh`): scraper 07:00, clipper 07:30 and 14:00.
+- **Handoff:** only via the Supabase `jobs` table (scraper queues a clip job per approved source, clipper claims it).
+- **Logging:** every agent run writes a row to `agent_runs` (status, summary, counts).
+- **Limits and retries:** `agents/config.yaml`; the clipper does at most 2 sources per run; retryable failures go back in the queue at the start of the next run (up to 3 attempts); the edit is saved before rendering.
+- **Guardrails:** the scraper approves a source only from a recorded licence with proof; the clipper clips only `rights_status = 'approved'` sources and produces only `approval_status = 'pending'` clips; no agent posts; the agents' database code has no delete function.
+- **Dry runs:** `CLIPPING_DB=local` runs either agent against `data/local_db.json` instead of Supabase.
 
 ## Accounts
 
