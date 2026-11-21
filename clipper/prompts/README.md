@@ -43,9 +43,12 @@ shared/
   transformations.yaml   The story layer (frames, beats, takeaways) and the motion layer (text motion,
                          camera, impacts, grades), with an energy ceiling per edit style
 judge/
-  rubric.yaml            The judge's 9 scored criteria with anchors, YouTube and Instagram weights,
-                         length fit, 9 hard gates, failure codes, and how to re-fit the weights
-  lenses.yaml            Where a strong clip starts and ends in each genre, and what to reject
+  rubric.yaml            The judge's 11 scored criteria (each tied to one of the seven content lines),
+                         anchors, YouTube and Instagram weights, length fit, 18 hard gates, failure
+                         codes, the evidence fields the editor builds on, and how to re-fit the weights
+  lenses.yaml            Per genre: where a strong clip starts and ends, hooks, the audience's pain
+                         points, proof it trusts, what it saves, genuine comment questions, the length
+                         band that scores 10, what to reject, and weight emphasis
   platforms.md           What both feeds reward, and where they differ
 formats/                 12 playbooks: how each kind of filming is framed and cut
 genres/                  18 playbooks: what makes a moment good in each genre
@@ -69,27 +72,33 @@ The code is in `clipper/prompt_library.py`. It makes no AI calls and touches no 
 The local model's job is recall: find every moment that might work. The judge's job is to choose. It reads every candidate with its surrounding transcript and, for each one:
 
 1. finds the best version inside the lines shown (start and end line);
-2. quotes the first spoken words and the payoff words, names **who would be sent this and why**, and writes what our story layer would add, so every score can be checked by the person approving it;
-3. applies the hard gates and scores nine criteria from 0 to 10;
+2. quotes the first spoken words and the payoff words, names **who would be sent this and why**, the audience's **pain point** the clip speaks to, the **proof** in the clip, what a viewer would **save** it for, one genuine **question** viewers could answer, and what our story layer would add. Every score can be checked by the person approving it, and the editor builds the hook card, a proof beat and the caption's closing question from these;
+3. applies the hard gates and scores eleven criteria from 0 to 10;
 4. decides keep or reject (with a failure code, used later to improve the local model);
 5. ranks the keepers, compares neighbours ("if only one could be posted, which?") and explains the ranking.
 
 Code then computes `length_fit`, the YouTube and Instagram totals, the gates per platform, and the route: **both** when neither platform is gated and the totals are within 10 points, otherwise the higher one. Clips under 60 on their best platform, blocked on both, or sharing more than half their lines with a better clip are dropped. Each rendered clip folder gets a `judge.json` with the rank, totals, route, recipient and reasons, and an empty `assigned_channel` for the review screen.
 
-| Criterion | YouTube | Instagram | What it measures |
-|---|---|---|---|
-| hook | 25 | 22 | Staying past the opening (YouTube "stayed to watch", Instagram 3-second skip rate) |
-| payoff | 20 | 17 | The gap closes inside the clip, one idea, ends on it |
-| emotion | 12 | 12 | High-arousal feeling: awe, amusement, excitement, tension |
-| shareability | 10 | 18 | A named recipient; sends count more for non-followers on Instagram |
-| standalone | 8 | 7 | Clear to a first-time viewer, muted |
-| added_value | 10 | 12 | How much true context, narrative and analysis our story layer can add (capped at 8 without a voiceover) |
-| topic | 6 | 6 | Niche obvious, subject searchable, a reason to follow |
-| discussion | 3 | 3 | A moderate, debatable claim; zero at outrage |
-| length_fit | 4 | 1 | Computed: YouTube best at 15-35 s, Instagram flat from 15 to 179 s |
-| loop | 2 | 2 | Ending flows into the opening |
+The criteria follow seven content lines the owner chose (an Instagram creator's "Claude prompts for growth"), each checked against the evidence in `reports/Viral Shorts and Reels by niche.md`: (1) share potential, (2) the audience's pain point as the hook, (3) hook, short story, payoff, (4) proof and curiosity, (5) saves, (6) making it ours, (7) a genuine question to comment on. Where the evidence limits a line it is scored in its safe form: hooks must stay true (both platforms demote clickbait), only proof in the clip counts (never popularity or income nobody can check), and the call to comment is a specific question, never "comment YES", "save this" or "send this to".
 
-Hard gates: `needs_context`, `no_payoff`, `claim_over_60` (YouTube), `too_long_for_reels` (Instagram), `financial_advice`, `not_recommendable_instagram`, `harmful`, `sponsor_or_promo`, `third_party_marks` (Instagram). The evidence is in `reports/Shorts and Reels clip ranking.md`; every weight is a starting value, and `rubric.yaml` lists which posted-clip result checks which criterion so the weights can be re-fitted after about 30 posts per platform.
+| Criterion | Line | YouTube | Instagram | What it measures |
+|---|---|---|---|---|
+| hook | 2 | 23 | 21 | The opening hits a real pain point or opens a specific gap; survives the first 3 seconds |
+| payoff | 3 | 19 | 16 | A tiny story with a turn; the gap closes inside the clip and it ends on it |
+| emotion | 1 | 10 | 10 | High-arousal feeling: awe, amusement, excitement, tension |
+| shareability | 1 | 8 | 14 | A named recipient; sends count more for non-followers on Instagram |
+| practical_value | 5 | 6 | 8 | A practical, little-known tip worth saving |
+| proof | 4 | 3 | 3 | A credential, number, result or demonstration in the clip itself |
+| standalone | 3 | 8 | 7 | Clear to a first-time viewer, muted |
+| added_value | 6 | 10 | 11 | How much true context, narrative and analysis our story layer can add (capped at 8 without a voiceover) |
+| topic | 1 | 5 | 5 | Niche obvious, subject searchable, a reason to follow |
+| discussion | 7 | 3 | 3 | A specific question viewers can answer from their own life; zero at outrage |
+| length_fit | | 3 | 1 | Computed from the genre lens's length band (or the rubric's curve) |
+| loop | 3 | 2 | 1 | Ending flows into the opening |
+
+Each genre lens shifts these with `emphasis` (for example practical_value and proof x2 for business, emotion x2 and practical_value x0.25 for comedy), then the weights are rescaled to 100.
+
+Hard gates: `needs_context`, `no_payoff`, `claim_over_60` (YouTube), `too_long_for_reels` (Instagram), `too_short`, `financial_advice`, `not_recommendable_instagram`, `harmful`, `medical_misinformation`, `unsafe_technique`, `animal_welfare`, `victim_dignity`, `synthetic_media`, `embedded_third_party_media`, `publisher_terms`, `unverifiable_claim`, `sponsor_or_promo`, `third_party_marks` (Instagram). The evidence is in `reports/Viral Shorts and Reels by niche.md` and `reports/Shorts and Reels clip ranking.md`; every weight, band and emphasis is a starting value, and `rubric.yaml` lists which posted-clip result checks which criterion so they can be re-fitted after about 30 posts per account.
 
 Measured on the recorded podcast candidates: at `--effort max` the judge took 7.6 minutes and about 50,000 output tokens for 4 candidates. The default is `high`; switch to `max` in `judge/rubric.yaml` for sources that matter most.
 
@@ -330,11 +339,11 @@ What the tests taught, and what was changed because of it:
 
 ## Decisions for you
 
-1. **Who ranks the candidates.** `DECISIONS.md` says Llama shortlists about 15 and Claude picks 5. Built now: Llama proposes a first set of 10 or more, Claude judges every one and keeps up to 5 (the judge step), then Claude edits the winners. This changes the wording of the Llama/Claude split, so it needs your yes before `DECISIONS.md` is touched.
+1. **Who ranks the candidates.** Decided and recorded in `DECISIONS.md` (21 Nov 2026): Llama proposes a first set of 10 or more, Claude judges every one and keeps up to 5, then Claude edits the winners. The judge's criteria (the seven lines) are still a draft here, not recorded.
 2. **Originality.** YouTube (from 1 October 2026) and Instagram (from 30 April 2026) cut reach for accounts that mostly re-upload without significant changes. The story layer is our answer (the judge scores it as `added_value`, at most 8 of 10). A voiceover in a consistent channel voice would reach 10, but an AI voice that sounds realistic needs Meta's AI label. Decide whether to add one, and whose voice.
 3. **Clips over 60 seconds.** On YouTube, any Short over 1 minute with a Content ID claim is blocked worldwide. The default is 60 s or less, with longer clips needing a stated reason. Keep, tighten or loosen.
-4. **Source videos: stream, don't store.** You asked for clips to be made from links with nothing downloaded. `DECISIONS.md` still says long source videos are kept on the Mac's disk until clipped, so it needs updating to match before this becomes the recorded way of working.
-5. **Where results are stored.** `sources` needs columns for format, genre and the classification; `clips` needs the edit specification (a `jsonb`), title and hashtags. A migration is needed when the clipper is built.
+4. **Source videos: stream, don't store.** Decided and recorded in `DECISIONS.md` (21 Nov 2026), with YouTube Creative Commons as the source.
+5. **Where results are stored.** Migration `db/migrations/0003_agents_clip_from_link.sql` adds the links, the judge's card, the edit and the post text; it is not applied yet (the Supabase project is paused).
 6. **The five niches.** Not chosen yet. The 20 ready-made profiles (see the supply column in the playbook page) are a shortlist to choose from; a niche outside them can be drafted in a minute.
 7. **Classification model.** Format is rule-based and genre is Llama. If either proves weak on real sources, both can move to one small Claude call.
 

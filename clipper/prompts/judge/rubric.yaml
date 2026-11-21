@@ -175,13 +175,34 @@ gates:
     rule: "180 s or longer: Instagram does not recommend it to non-followers. The pipeline applies it from the length."
   financial_advice:
     applies: both
-    rule: "Reads as a personal recommendation to buy or sell a named product, share, coin or fund (UK FCA and Australian ASIC rules)."
+    rule: "Reads as a recommendation to buy or sell a named product, share, coin or fund; predicts an asset's price; calls an investment 'guaranteed' or 'risk-free'; promotes CFDs, forex or leveraged crypto; or carries referral or trading links. A 'not financial advice' line does not change this (UK FCA, Australian ASIC overall-impression test, ESMA)."
   not_recommendable_instagram:
     applies: instagram
-    rule: "Politics, elections or social issues; exaggerated health claims. Instagram does not recommend these to non-followers. YouTube is still possible."
+    rule: "Politics, elections or social issues; exaggerated health claims; sensitive violent content; claims rated false by fact-checkers. Instagram does not recommend these to non-followers. YouTube is still possible."
   harmful:
     applies: both
-    rule: "Slurs, personal attacks, mocking a group, or health and safety misinformation."
+    rule: "Slurs, personal attacks, mocking a group, gender-war generalisations ('women today...', 'body count'), diagnosing absent people with clinical labels as fact, or humiliating a guest."
+  medical_misinformation:
+    applies: both
+    rule: "Contradicts health-authority guidance on prevention or treatment; 'instead of' treatment; cure or guarantee language; supplements sold with health claims; aspirational calorie restriction, purging or extreme fasting; body comparison or an appearance before-and-after as the payoff. YouTube removes these and gives strikes."
+  unsafe_technique:
+    applies: both
+    rule: "A DIY, craft, food or fitness step that risks serious harm: fractal wood burning, mixing chemicals, live electrical shortcuts, raw-meat shortcuts, dangerous training."
+  animal_welfare:
+    applies: both
+    rule: "Human-caused animal distress, staged-looking rescues, animals put in danger for entertainment, or graphic harm meant to shock. Wild animals in a nature documentary are fine when the clip itself carries the context."
+  victim_dignity:
+    applies: both
+    rule: "True crime that simulates real victims' voices, makes graphic detail the focus, uses victim photos as the hook, names private people as suspects without a finding, mocks victims, or covers a recent or ongoing case."
+  synthetic_media:
+    applies: both
+    rule: "Realistic AI-made visuals or voices of real people, places or events, shown without a label (YouTube disclosure rules; EU AI Act Art. 50 since 2 Aug 2026)."
+  embedded_third_party_media:
+    applies: both
+    rule: "The moment contains material the source's licence does not cover: a broadcast or sports clip, a film or TV scene, a news segment, or audible game, venue or commercial music. A Creative Commons uploader cannot license someone else's footage."
+  publisher_terms:
+    applies: both
+    rule: "Story-ending game spoilers, cutscene compilations, or plain copies of gameplay or game music (Rockstar's and Nintendo's terms)."
   sponsor_or_promo:
     applies: both
     rule: "A sponsor read, an advert, a plug for the show or a product, or a call to like and subscribe."

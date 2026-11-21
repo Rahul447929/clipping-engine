@@ -118,6 +118,10 @@ def validate_judge(lib: pl.Library, judge: Judge) -> list[str]:
         for part in LENS_LISTS:
             if part in lens and not isinstance(lens[part], list):
                 problems.append(f"lens {name}: {part} must be a list")
+        for platform, band in (lens.get("length") or {}).items():
+            ok = platform in PLATFORMS and isinstance(band, list) and len(band) == 2 and 0 < band[0] < band[1]
+            if not ok:
+                problems.append(f"lens {name}: length.{platform} must be [shortest, longest] seconds for youtube or instagram")
         for key, factor in (lens.get("emphasis") or {}).items():
             if key not in keys:
                 problems.append(f"lens {name}: emphasis on unknown criterion {key}")
@@ -140,7 +144,18 @@ def validate_judge(lib: pl.Library, judge: Judge) -> list[str]:
 # --------------------------------------------------------------------------
 
 
-def length_fit(judge: Judge, platform: str, seconds: float) -> int:
+LENGTH_NEAR_S = 10  # within this many seconds of a lens's band scores LENGTH_SCORES[1]
+LENGTH_SCORES = (10, 7, 4)  # inside the band, near it, beyond it
+
+
+def length_fit(judge: Judge, platform: str, seconds: float, genre_id: str | None = None) -> int:
+    """0-10 for the clip's length: the genre lens's band when it has one, else the rubric's curve."""
+    band = (judge.lens(genre_id).get("length") or {}).get(platform)
+    if band:
+        low, high = band
+        if low <= seconds <= high:
+            return LENGTH_SCORES[0]
+        return LENGTH_SCORES[1] if low - LENGTH_NEAR_S <= seconds <= high + LENGTH_NEAR_S else LENGTH_SCORES[2]
     for low, high, score in judge.rubric["length_fit"][platform]:
         if low <= seconds < high:
             return int(score)
@@ -170,7 +185,7 @@ def _weights_block(judge: Judge, genre_id: str | None = None) -> str:
     rows = []
     for platform in PLATFORMS:
         weights = weights_for(judge, platform, genre_id)
-        rows.append(f"- {platform}: " + ", ".join(f"{key} {value:g}" for key, value in weights.items()))
+        rows.append(f"- {platform}: " + ", ".join(f"{key} {value:.1f}" for key, value in weights.items()))
     return "\n".join(rows)
 
 
@@ -191,8 +206,9 @@ def _lens_extras(lens: dict[str, Any]) -> str:
         rows.append(f"- What gets saved (line 5): {lens['saves']}")
     if lens.get("comment_questions"):
         rows.append("- Questions that earn genuine replies (line 7): " + "; ".join(lens["comment_questions"]))
-    if lens.get("length_s"):
-        rows.append(f"- Length that works: {lens['length_s']}")
+    if lens.get("length"):
+        bands = ", ".join(f"{p} {a}-{b} s" for p, (a, b) in lens["length"].items())
+        rows.append(f"- Length that scores 10 for length_fit: {bands} (within {LENGTH_NEAR_S} s of it scores 7, beyond 4)")
     if lens.get("emphasis"):
         rows.append("- Weight shifts for this genre: " + ", ".join(f"{k} x{v:g}" for k, v in lens["emphasis"].items()))
     return "\n".join(rows)
@@ -329,7 +345,11 @@ def platform_totals(judge: Judge, scores: dict[str, int], seconds: float, genre_
     totals = {}
     for platform in PLATFORMS:
         weights = weights_for(judge, platform, genre_id)
-        full = {**scores, "added_value": min(scores["added_value"], ADDED_VALUE_MAX), JUDGED: length_fit(judge, platform, seconds)}
+        full = {
+            **scores,
+            "added_value": min(scores["added_value"], ADDED_VALUE_MAX),
+            JUDGED: length_fit(judge, platform, seconds, genre_id),
+        }
         totals[platform] = round(sum(weights[key] * full[key] / 10 for key in weights), 1)
     return totals
 

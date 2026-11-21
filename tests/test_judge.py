@@ -158,3 +158,27 @@ def test_short_clips_are_gated_and_the_editor_gets_the_seven_line_notes(lib, jud
                                             lines, candidates, 5)["winners"])[0]["judge_note"]  # fmt: skip
     assert "Pain point for the hook card:" in note and "Question for the caption:" in note
     assert "Worth saving for: none" not in note  # 'none' fields are left out
+
+
+def test_lens_length_bands_score_length_fit(judge):
+    assert jd.length_fit(judge, "youtube", 40, "business_money") == 10  # band 30-55 s
+    assert jd.length_fit(judge, "youtube", 62, "business_money") == 7  # within 10 s of it
+    assert jd.length_fit(judge, "youtube", 90, "business_money") == 4
+    assert jd.length_fit(judge, "youtube", 25, "general") == 10  # no band: the rubric's curve
+
+
+def test_the_prompt_carries_the_genre_lens_for_the_seven_lines(lib, judge, lines, candidates):
+    source = {"title": "Second Shift", "rights_status": "approved", "license_type": "cc-by", "duration_seconds": 900}
+    prompt = jd.build_judge(lib, judge, "multi_speaker_seated", "business_money", source, lines, candidates)
+    for text in (
+        "The seven lines you judge by",
+        "What this audience worries about",
+        "Proof this audience trusts",
+        "Questions that earn genuine replies",
+        "youtube 30-55 s",
+        "practical_value x2",
+        "`pain_point`",
+    ):
+        assert text in prompt.system, text
+    for gate in ("medical_misinformation", "victim_dignity", "embedded_third_party_media"):
+        assert f"`{gate}`" in prompt.system

@@ -80,9 +80,7 @@ def needs_resolving(source: dict[str, Any]) -> bool:
     return not source.get("media_url") and (source.get("platform") == "youtube" or is_youtube_url(source.get("url")))
 
 
-def resolve(
-    source: dict[str, Any], *, extract: Extract | None = None, opens: Opens | None = None, min_height: int = MIN_HEIGHT
-) -> Links:
+def resolve(source: dict[str, Any], *, extract: Extract | None = None, opens: Opens | None = None, min_height: int = MIN_HEIGHT) -> Links:
     """The links to read this source from right now."""
     if needs_resolving(source):
         return resolve_youtube(source["url"], extract=extract, opens=opens, min_height=min_height)
