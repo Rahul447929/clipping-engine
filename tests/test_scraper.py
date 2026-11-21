@@ -41,7 +41,9 @@ def fake_fetch(url: str):
 
 
 def short_captions(url):
-    return "1\n00:00:01,000 --> 00:00:09,000\nHello from the station.\n"
+    """Speech at a normal rate: 150 words a minute for an hour."""
+    line = " ".join(["word"] * 150)
+    return "".join(f"{i + 1}\n{i // 60:02d}:{i % 60:02d}:00,000 --> {i // 60:02d}:{i % 60:02d}:59,000\n{line}\n\n" for i in range(30))
 
 
 def keep_all(system, user):
@@ -172,3 +174,13 @@ def test_captions_from_another_cut_are_rejected(niche, cfg):
         db.LocalDB(), "science_space", niche, ["q"], cfg, fetch=fake_fetch, ask=keep_all, read_text=long_captions
     )
     assert found == [] and sum("do not match the video" in r["why"] for r in rejected) == 2
+
+
+def test_placeholder_captions_are_rejected(niche, cfg):
+    def ambient(url):
+        return "1\n00:00:01,000 --> 00:00:30,000\n[ambient]...\n"
+
+    found, rejected = agent.discover_nasa(
+        db.LocalDB(), "science_space", niche, ["q"], cfg, fetch=fake_fetch, ask=keep_all, read_text=ambient
+    )
+    assert found == [] and sum("almost no speech" in r["why"] for r in rejected) == 2

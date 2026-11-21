@@ -38,6 +38,7 @@ from clipper import reframe, render, transcript
 OLLAMA_URL = "http://localhost:11434/api/chat"
 LLAMA_MODEL = "llama3.2:3b"
 CAPTIONS_SLACK_S = 30  # captions may end a little after the picture; more than this means they belong to another cut
+MIN_CAPTION_WORDS_PER_MIN = 40  # people talking run at 120-180; placeholder captions ("[ambient]") at almost 0
 
 
 class PipelineError(RuntimeError):
@@ -188,7 +189,7 @@ def clip_from_link(
     lines = pl.lines_from_segments(lib, transcript.parse_captions(transcript.read_text(captions)))
     if not lines:
         raise PipelineError("the captions are empty")
-    if problem := captions_mismatch(lines[-1]["end"], info["duration"]):
+    if problem := captions_problem(lines, info["duration"]):
         raise PipelineError(problem)
     probe = reframe.visual_probe(url, info)
     c = classify(lib, source, lines, probe, niche_id, log)
@@ -285,6 +286,20 @@ def clip_from_link(
     # Saved before rendering: if a render fails, a retry renders again from here without any model calls.
     (out_dir / "run.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
     return render_all(lib, summary, result["clips"], lines, info, out_dir, started)
+
+
+def captions_problem(cues: list[dict[str, Any]], video_seconds: float | None) -> str | None:
+    """Why these captions can't drive clipping: empty, from another cut of the video, or almost no speech."""
+    if not cues:
+        return "the captions are empty"
+    end = max(float(c["end"]) for c in cues)
+    if mismatch := captions_mismatch(end, video_seconds):
+        return mismatch
+    words = sum(1 for c in cues for w in str(c["text"]).split() if not (w.startswith("[") or w.endswith("]")))
+    minutes = (video_seconds or end) / 60
+    if minutes >= 1 and words / minutes < MIN_CAPTION_WORDS_PER_MIN:
+        return f"the captions hold almost no speech: {words} words for {minutes:.0f} min of video"
+    return None
 
 
 def captions_mismatch(captions_end: float, video_seconds: float | None) -> str | None:

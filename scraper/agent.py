@@ -173,9 +173,7 @@ def captions_problem(source: dict[str, Any], read_text=transcript.read_text) -> 
         cues = transcript.parse_captions(read_text(source["captions_url"]))
     except (urllib.error.URLError, http.client.HTTPException, TimeoutError, ValueError, UnicodeDecodeError) as exc:
         return f"could not read the captions: {exc}"[:200]
-    if not cues:
-        return "the captions file is empty"
-    return pipeline.captions_mismatch(max(float(c["end"]) for c in cues), source.get("duration_seconds"))
+    return pipeline.captions_problem(cues, source.get("duration_seconds"))
 
 
 def rotated(queries: list[str], today: dt.date | None = None) -> list[str]:

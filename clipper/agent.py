@@ -111,7 +111,7 @@ def classify_error(exc: BaseException) -> dict[str, Any]:
             return verdict("claude_limit", True, stop_run=True)
         if "claude failed" in text:
             return verdict("claude_error", True)
-        if "captions are empty" in text or "found no candidate" in text or "do not match" in text:
+        if "captions are empty" in text or "found no candidate" in text or "do not match" in text or "no speech" in text:
             return verdict("no_material", False, skip_source=True)
         if "still fails the check" in text:
             return verdict("bad_answer", True)
