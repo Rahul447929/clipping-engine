@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- The clipper agent, at 07:30 (after the scraper) and again at 14:00 to pick up retries.
+     agents/install_schedule.sh fills in __REPO__. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.clippingengine.clipper</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/zsh</string>
+    <string>__REPO__/agents/run.sh</string>
+    <string>clipper</string>
+  </array>
+  <key>WorkingDirectory</key>
+  <string>__REPO__</string>
+  <key>StartCalendarInterval</key>
+  <array>
+    <dict>
+      <key>Hour</key>
+      <integer>7</integer>
+      <key>Minute</key>
+      <integer>30</integer>
+    </dict>
+    <dict>
+      <key>Hour</key>
+      <integer>14</integer>
+      <key>Minute</key>
+      <integer>0</integer>
+    </dict>
+  </array>
+  <key>StandardOutPath</key>
+  <string>__REPO__/data/logs/launchd-clipper.out</string>
+  <key>StandardErrorPath</key>
+  <string>__REPO__/data/logs/launchd-clipper.err</string>
+</dict>
+</plist>

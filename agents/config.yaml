@@ -1,0 +1,32 @@
+# How much each agent does per run. Each clipped source costs three Claude
+# calls (screen, judge at effort high, edit), so keep these small: the plan's
+# usage limits are shared with everything else.
+
+clipper:
+  max_jobs_per_run: 2        # sources clipped per run
+  max_attempts: 3            # a failed job is retried until it has used this many attempts
+  stale_after_minutes: 180   # a job still 'running' after this was left by a crashed run; it goes back in the queue
+
+scraper:
+  per_niche_per_run: 1       # new approved sources queued per niche per run
+  max_checked_per_run: 30    # search results looked at in detail per niche per run
+  min_duration_s: 480        # full videos only: 8 minutes or longer
+  max_duration_s: 10800      # and at most 3 hours
+  languages: [en, eng]       # target markets: US, UK, Australia and Europe
+  # Niches the scraper fills, and where it looks. Add a niche here once its two
+  # accounts exist. Providers must give a direct video link, a captions file and
+  # a recorded licence, because the clipper reads links and never downloads.
+  niches:
+    science_space:
+      nasa:
+        queries:
+          - NASA Science Live
+          - astronaut interview
+          - Europa Clipper
+          - James Webb Space Telescope briefing
+          - Artemis astronauts
+          - Mars rover science
+          - asteroid mission briefing
+          - space station crew news conference
+          - solar eclipse explained
+          - search for life beyond Earth
