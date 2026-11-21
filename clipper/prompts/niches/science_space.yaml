@@ -1,7 +1,7 @@
 id: science_space
 kind: niche
 name: Science and space
-summary: Mind-expanding facts and explanations about space, physics and the natural world, often built on public-domain NASA footage.
+summary: Mind-expanding facts and explanations about space, physics and the natural world, cut from Creative Commons lectures, talks and science podcasts.
 accounts: {youtube: "", instagram: ""}
 markets: [US, UK, AU, EU]
 default_genre: education_science
@@ -18,12 +18,12 @@ hashtags:
   always: ["#space"]
   pool: ["#science", "#astronomy", "#nasa", "#physics", "#universe", "#facts", "#cosmos", "#sciencefacts"]
 youtube_category: 28
-youtube_tags: [space facts, science explained, astronomy, nasa footage]
+youtube_tags: [space facts, science explained, astronomy, physics]
 post_footer: ""
 supply:
   open_content: high
   campaigns: rare
-  notes: NASA video is generally free to use (but not its logos, and not material NASA did not make). ESA material is often CC BY-SA 3.0 IGO. Many university lectures are CC BY; check each item's licence.
+  notes: YouTube Creative Commons (CC BY) lectures, talks and science podcasts from channels on the trusted list. Check that a channel makes its own videos before trusting it. NASA's library is no longer a source.
 extra_look_for:
   - "A comparison of size, distance or time that amazes"
   - "A question answered clearly in under a minute"

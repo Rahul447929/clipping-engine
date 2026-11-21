@@ -1,5 +1,5 @@
 {
-  "note": "Recorded from a real run on 2026-11-17: candidates from local llama3.2:3b, answer from Claude headless. Fictional transcript. 'first_answer' is Claude's first answer, which the check rejected (one clip under the minimum length); 'answer' is what Claude returned after the repair message. Updated 2026-11-19 for the edit-style schema: every clip given speaker_lines [] and the edit style's caption preset (speaker_colour).",
+  "note": "Recorded from a real run on 2026-11-17: candidates from local llama3.2:3b, answer from Claude headless. Fictional transcript. 'first_answer' is Claude's first answer, which the check rejected (one clip under the minimum length); 'answer' is what Claude returned after the repair message. Updated 2026-11-19 for the edit-style schema: every clip given speaker_lines [] and the edit style's caption preset (speaker_colour). Caption 'send this to the family group…' rewritten as a question on 21 Nov 2026, when 'send this to' joined the engagement-bait list (share baiting).",
   "format": "stage_talk",
   "genre": "comedy",
   "source": {
@@ -114,7 +114,7 @@
         "ending": "reaction_hold",
         "series": null,
         "title": "when your dad discovers voice notes 💀",
-        "caption": "send this to the family group and see who feels attacked 😭",
+        "caption": "Which one of your family is the group chat villain? 😭",
         "hashtags": [
           "#standupcomedy",
           "#voicenotes",
@@ -460,7 +460,7 @@
         "ending": "reaction_hold",
         "series": null,
         "title": "when your dad discovers voice notes 💀",
-        "caption": "send this to the family group and see who feels attacked 😭",
+        "caption": "Which one of your family is the group chat villain? 😭",
         "hashtags": [
           "#standupcomedy",
           "#voicenotes",

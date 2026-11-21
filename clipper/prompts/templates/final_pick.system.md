@@ -47,7 +47,7 @@ One JSON object containing up to {{max_clips}} clips, best first. Fewer is fine.
 7. **Score honestly** with the rubric below, then select: best first, no two clips sharing lines, and different moment types or topics where the material allows.
 8. **Write the story layer.** Choose the frame, then the beats and the takeaway: our commentary, context and analysis for this clip, so it is a new piece of work and not a re-upload. Read each beat against the line it sits on: it must add something the viewer does not already hear or see.
 9. **Choose the motion** from the defaults for this style, and mark the impact lines.
-10. **Package each clip:** hook card, annotations, layout, caption style, emphasis words, title, caption and hashtags, following the genre playbook and the niche profile if there is one.
+10. **Package each clip:** hook card, annotations, layout, caption style, emphasis words, title, caption and hashtags, following the genre playbook and the niche profile if there is one. Build the hook card from the judge's pain point, a `proof` beat from the judge's proof, and end the caption with a specific question built from the judge's question for the caption.
 11. **Run the final check** below before you answer.
 
 # Scoring rubric (whole numbers, 0 to 10)
@@ -167,7 +167,10 @@ The scripts cut spoken fillers ("um", "uh", "erm") automatically and never show 
 - Is every `first_words`, `last_words`, `cold_open.words` and emphasis word copied exactly from the transcript lines?
 - Is `value_added` true and specific for every clip, and does the story layer deliver it?
 - Would each beat and takeaway make sense only on this clip, never as a template on any clip?
-- Does any on-screen text ask for likes, comments, follows or shares? It must not.
+- Does any on-screen text ask for likes, comments, follows, saves or shares? It must not.
+- Does the hook card name a real pain point or question of this audience, and does the clip deliver on it?
+- Is every piece of proof on screen said in the clip or the source facts, with no claim of popularity?
+- Does the caption end with one specific question a viewer can answer from their own life, not "thoughts?" or a request for a word or emoji?
 - Is every fact we added either in the transcript or listed in `risks` as `verify: ...`?
 - Are the accent words content words only, at most one per sentence?
 - Is the answer a single valid JSON object with nothing around it?

@@ -6,27 +6,36 @@ clipper:
   max_jobs_per_run: 2        # sources clipped per run
   max_attempts: 3            # a failed job is retried until it has used this many attempts
   stale_after_minutes: 180   # a job still 'running' after this was left by a crashed run; it goes back in the queue
+  min_source_height: 720     # YouTube streams below this are too soft for a vertical crop; a refused sharper stream is retried next run
 
 scraper:
-  per_niche_per_run: 1       # new approved sources queued per niche per run
-  max_checked_per_run: 30    # search results looked at in detail per niche per run
-  min_duration_s: 480        # full videos only: 8 minutes or longer
-  max_duration_s: 10800      # and at most 3 hours
-  languages: [en, eng]       # target markets: US, UK, Australia and Europe
+  per_niche_per_run: 1            # new approved sources queued per niche per run
+  max_held_per_niche_per_run: 3   # Creative Commons videos from channels not on your trusted list, saved as pending for your review
+  max_checked_per_run: 30         # videos the local model checks per niche per run
+  searches_per_niche_per_run: 2   # YouTube search.list calls per niche per run (the API allows 100 searches a day)
+  min_duration_s: 480             # full videos only: 8 minutes or longer
+  max_duration_s: 10800           # and at most 3 hours
+  languages: [en, eng]            # target markets: US, UK, Australia and Europe
   # Niches the scraper fills, and where it looks. Add a niche here once its two
-  # accounts exist. Providers must give a direct video link, a captions file and
-  # a recorded licence, because the clipper reads links and never downloads.
+  # accounts exist (the five niches are still to be chosen).
+  #
+  # youtube_cc: YouTube videos marked Creative Commons (CC BY), found with the
+  # official YouTube Data API. The clipper resolves each approved video's stream
+  # and captions links with yt-dlp right before it clips; nothing is downloaded.
+  # A video is approved only when its channel is in agents/trusted_channels.yaml.
   niches:
     science_space:
-      nasa:
+      youtube_cc:
+        duration: long            # long: over 20 minutes; medium: 4 to 20 minutes
+        region: US
         queries:
-          - NASA Science Live
+          - astrophysics public lecture
+          - space science podcast
           - astronaut interview
-          - Europa Clipper
-          - James Webb Space Telescope briefing
-          - Artemis astronauts
-          - Mars rover science
-          - asteroid mission briefing
-          - space station crew news conference
-          - solar eclipse explained
-          - search for life beyond Earth
+          - cosmology talk
+          - black holes explained lecture
+          - planetary science talk
+          - physics podcast episode
+          - science interview podcast
+          - quantum physics lecture
+          - origin of life talk

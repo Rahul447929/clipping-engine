@@ -8,7 +8,7 @@ import subprocess
 import pytest
 
 from agents import db
-from clipper import agent, pipeline, render
+from clipper import agent, pipeline, render, streams
 from tests.test_agents_db import approved_source
 
 SRT = """1
@@ -147,6 +147,11 @@ def test_a_source_with_nothing_to_clip_is_skipped(setup, monkeypatch):
         (pipeline.PipelineError("Claude's answer still fails the check:\n..."), "bad_answer", True, False),
         (pipeline.PipelineError("the captions are empty"), "no_material", False, False),
         (render.RenderError("ffmpeg failed"), "render", True, False),
+        (streams.LinkError("the video has no English captions"), "no_material", False, False),
+        (streams.LinkError("yt-dlp could not read u: Sign in to confirm you're not a bot"), "youtube_blocked", True, True),
+        (streams.LinkError("yt-dlp could not read u: Video unavailable"), "source_gone", False, False),
+        (streams.LinkError("YouTube refused every stream of 720p or more for this video right now"), "links", True, False),
+        (streams.LinkError("the video is only 360p; clips need at least 720p"), "no_material", False, False),
         (ValueError("odd"), "unexpected", True, False),
     ],
 )
@@ -162,6 +167,9 @@ def test_source_checks():
     assert "proof" in agent.source_problem({**good, "rights_proof": " "})
     assert "captions" in agent.source_problem({**good, "captions_url": None})
     assert agent.source_problem(None)
+    youtube = {"rights_status": "approved", "rights_proof": "CC BY", "platform": "youtube", "url": "https://www.youtube.com/watch?v=a"}
+    assert agent.source_problem(youtube) is None  # its links are resolved right before clipping
+    assert "rights_status" in agent.source_problem({**youtube, "rights_status": "pending"})
     assert agent.niche_for({"niche": "science_space"}) == "science_space" and agent.niche_for({"niche": "made_up"}) is None
 
 
@@ -213,3 +221,34 @@ def test_a_saved_edit_is_rendered_again_without_model_calls(setup, monkeypatch):
     agent.cmd_claim(database)
     out = agent.cmd_clip(database, job["id"])
     assert calls == [run_dir] and out["how"].startswith("rendered a saved edit") and out["clips"] == 1
+
+
+def test_a_youtube_source_is_clipped_from_freshly_resolved_links(setup, monkeypatch):
+    database, source, job, _ = setup
+    database.update("sources", {"id": source["id"]}, {"platform": "youtube", "url": "https://www.youtube.com/watch?v=abcDEF12345",
+                                                      "media_url": None, "captions_url": None})  # fmt: skip
+    resolved = streams.Links(video="https://v.example/video", audio="https://v.example/audio", captions=[("auto", "https://c.example/en")],
+                             via="youtube")  # fmt: skip
+    monkeypatch.setattr(streams, "resolve", lambda src, **kw: resolved)
+    seen = {}
+
+    def fake_clip(url, src, captions, out_dir, niche, **kw):
+        seen.update(url=url, captions=captions, **kw)
+        raise pipeline.PipelineError("the local model found no candidate moments")
+
+    monkeypatch.setattr(pipeline, "clip_from_link", fake_clip)
+    agent.cmd_claim(database)
+    agent.cmd_clip(database, job["id"])
+    assert seen == {"url": "https://v.example/video", "captions": [("auto", "https://c.example/en")],
+                    "audio_url": "https://v.example/audio", "links_via": "youtube"}  # fmt: skip
+
+
+def test_a_finished_run_keeps_excerpts_so_recording_needs_no_captions_link(setup):
+    database, _, job, run_dir = setup
+    summary = json.loads((run_dir / "run.json").read_text())
+    summary["lines_source"] = None
+    summary["clips"][0]["excerpt"] = "Words kept with the run."
+    (run_dir / "run.json").write_text(json.dumps(summary))
+    agent.cmd_claim(database)
+    agent.cmd_clip(database, job["id"], replay=str(run_dir))
+    assert database.select("clips")[0]["transcript_excerpt"] == "Words kept with the run."

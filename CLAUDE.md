@@ -39,12 +39,12 @@ Pace: 20+ hours/week, full system in about 5–6 weeks.
 - **Frontend:** TypeScript, Next.js, Tailwind CSS, shadcn/ui, Recharts
 - **Data:** Supabase Postgres (free tier); a `jobs` table is the job queue (no extra services)
 - **Database connection:** the agents use Supabase's REST API with the secret key (`agents/db.py`, no extra package). Any direct Postgres connection (migrations, approved deletes) goes through the Supabase session pooler (`aws-1-ap-south-1.pooler.supabase.com`, port 5432, user `postgres.<project-ref>`), never the direct address, which doesn't work on this network
-- **Storage:** Supabase Storage only for finished clips awaiting posting (delete after posting). Source videos are never saved: a source is its video link plus captions link, and ffmpeg reads only the seconds it needs
+- **Storage:** Supabase Storage only for finished clips awaiting posting (delete after posting). Source videos are never saved: a source is its video link plus captions link (for YouTube, only its page link, resolved by yt-dlp right before clipping), and ffmpeg reads only the seconds it needs
 - **Schema:** numbered migrations in `db/migrations/`; a daily GitHub Actions ping keeps the free project from pausing
 - **Auth:** Supabase Auth
 - **Hosting:** GitHub (private repo), Vercel free tier
-- **Scraping:** NASA's Image and Video Library first (direct links, captions, public domain). Later: YouTube Data API v3 (discovery), yt-dlp (stream link and captions for approved sources only, never saving the video; not installed yet), Playwright (campaign and CC listing pages)
-- **Clipping:** the source's own captions (mlx-whisper later, for sources without usable captions), ffmpeg (cut/encode from the link), MediaPipe + OpenCV (9:16 reframing), ASS word-by-word captions burned in with ffmpeg, plus a story layer and motion on every clip
+- **Scraping:** YouTube Creative Commons (CC BY) videos found with the YouTube Data API v3 (YOUTUBE_API_KEY). A video is approved only if its channel is in `agents/trusted_channels.yaml` and shows no re-upload signs; others wait for my review (`python -m scraper.review`, not runnable by agents). yt-dlp (Node as JS runtime) resolves stream and captions links for approved sources only, once per source, at clip time, on the Mac only; never saving the video (YouTube's terms forbid automated access: an accepted risk). Instagram videos only with a campaign or written permission; Instagram trend data needs Facebook Login and a Page, so not used. NASA is no longer a source. Later: Playwright (campaign and CC listing pages)
+- **Clipping:** the source's own captions (for YouTube, the uploader's English captions or YouTube's automatic ones; mlx-whisper later, for sources without usable captions), ffmpeg (cut/encode from the link), MediaPipe + OpenCV (9:16 reframing), ASS word-by-word captions burned in with ffmpeg, plus a story layer and motion on every clip
 - **Posting:** YouTube Data API v3 (resumable uploads), Instagram Graph API (Reels via Supabase Storage signed URL)
 
 ### Where it runs

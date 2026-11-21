@@ -187,8 +187,13 @@ def build_filtergraph(
     crop_path: reframe.CropPath | None,
     punch: str,
     with_captions: bool,
+    audio_input: int = 0,
 ) -> str:
-    """The ffmpeg filter graph: cut and join the segments, reframe, zoom, caption, level."""
+    """The ffmpeg filter graph: cut and join the segments, reframe, zoom, caption, level.
+
+    ``audio_input`` is the ffmpeg input that carries the sound: 0 when it is in
+    the video file, 1 when it is a separate stream (YouTube above 360p).
+    """
     parts = []
     for k, seg in enumerate(timeline.segments):
         a, b = seg.src_start - in_start, seg.src_end - in_start
@@ -196,7 +201,7 @@ def build_filtergraph(
         if has_audio:
             fade_out = max(seg.duration - 0.015, 0)
             parts.append(
-                f"[0:a]atrim=start={a:.3f}:end={b:.3f},asetpts=PTS-STARTPTS,"
+                f"[{audio_input}:a]atrim=start={a:.3f}:end={b:.3f},asetpts=PTS-STARTPTS,"
                 f"afade=t=in:st=0:d=0.012,afade=t=out:st={fade_out:.3f}:d=0.015[a{k}]"
             )
     n = len(timeline.segments)
@@ -300,12 +305,17 @@ def render_clip(
             f"the clip ({in_start + 1.0:.1f}-{max(s.src_end for s in timeline.segments):.1f} s) lies outside the video "
             f"({info['duration']:.1f} s long): the captions do not match this video file"
         )
-    graph = build_filtergraph(timeline, in_start, layout, info, fps, info["has_audio"], crop_path, punch, True)
+    audio_link = info.get("audio_link")
+    graph = build_filtergraph(
+        timeline, in_start, layout, info, fps, info["has_audio"], crop_path, punch, True, audio_input=1 if audio_link else 0
+    )
     (out_dir / "filtergraph.txt").write_text(graph, encoding="utf-8")
     ffmpeg = reframe.ffmpeg_path()
     cmd = [ffmpeg, "-y", "-v", "error", "-ss", f"{in_start:.3f}", "-t", f"{in_end - in_start:.3f}"]
     cmd += [*reframe.input_args(source_path), "-i", str(source_path)]
-    if not info["has_audio"]:
+    if audio_link:  # the sound is a separate stream: read the same seconds from it
+        cmd += ["-ss", f"{in_start:.3f}", "-t", f"{in_end - in_start:.3f}", *reframe.input_args(audio_link), "-i", audio_link]
+    elif not info["has_audio"]:
         cmd += ["-f", "lavfi", "-t", f"{timeline.duration + 0.5:.3f}", "-i", "anullsrc=r=48000:cl=stereo"]
     cmd += ["-/filter_complex", "filtergraph.txt", "-map", "[vout]", "-map", "[aout]", "-r", str(fps), "-g", str(fps * 2)]
     cmd += ENCODE + ["-t", f"{timeline.duration:.3f}", "clip.mp4"]

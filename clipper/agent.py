@@ -30,7 +30,7 @@ from typing import Any
 from agents import config, db
 from agents.env import REPO
 from clipper import judge as jd
-from clipper import pipeline, reframe, render, transcript
+from clipper import pipeline, reframe, render, streams, transcript
 from clipper import prompt_library as pl
 
 AGENT = "clipper"
@@ -58,6 +58,8 @@ def source_problem(source: dict[str, Any] | None) -> str | None:
         return f"rights_status is '{source.get('rights_status')}': only approved sources are clipped"
     if not str(source.get("rights_proof") or "").strip():
         return "no rights proof is recorded for this source"
+    if streams.needs_resolving(source):
+        return None  # a YouTube page: its stream and captions links are resolved right before clipping
     if not source.get("media_url"):
         return "the source has no direct video link (media_url)"
     if not source.get("captions_url"):
@@ -100,6 +102,14 @@ def classify_error(exc: BaseException) -> dict[str, Any]:
 
     if isinstance(exc, PermissionError):
         return verdict("rights", False)
+    if isinstance(exc, streams.LinkError):
+        if "no english captions" in text or "not a finished upload" in text or "clips need at least" in text:
+            return verdict("no_material", False, skip_source=True)
+        if "not a bot" in text or "too many requests" in text or "429" in text:
+            return verdict("youtube_blocked", True, stop_run=True)
+        if any(w in text for w in ("unavailable", "private video", "removed", "terminated")):
+            return verdict("source_gone", False, skip_source=True)
+        return verdict("links", True)
     if isinstance(exc, db.DatabaseError):
         return verdict("database", True, stop_run=True)
     if isinstance(exc, subprocess.TimeoutExpired):
@@ -136,18 +146,10 @@ def _read_json(path: Path) -> dict[str, Any]:
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
 
 
-def _excerpt(lines: list[dict[str, Any]] | None, clip: dict[str, Any]) -> str | None:
-    if not lines:
-        return None
-    dropped = set(clip.get("drop_lines") or [])
-    text = " ".join(line["text"] for line in lines if clip["start_line"] <= line["n"] <= clip["end_line"] and line["n"] not in dropped)
-    return text[:2000] or None
-
-
 def clip_rows(job: dict[str, Any], source: dict[str, Any], summary: dict[str, Any], out_dir: Path) -> list[dict[str, Any]]:
     """One clips row per rendered clip in a finished run folder."""
-    lines = None
-    if summary.get("clips") and summary.get("lines_source"):
+    lines = None  # runs saved before excerpts were kept: read the stored captions link again
+    if any("excerpt" not in item for item in summary.get("clips", [])) and summary.get("lines_source"):
         lib = pl.load_library()
         lines = pl.lines_from_segments(lib, transcript.parse_captions(transcript.read_text(summary["lines_source"])))
     effort = jd.load_judge().rubric["run"]["effort"]
@@ -165,7 +167,7 @@ def clip_rows(job: dict[str, Any], source: dict[str, Any], summary: dict[str, An
                 "job_id": job["id"],
                 "start_seconds": round(min(s["src_start"] for s in segments), 3),
                 "end_seconds": round(max(s["src_end"] for s in segments), 3),
-                "transcript_excerpt": _excerpt(lines, clip),
+                "transcript_excerpt": item["excerpt"] if "excerpt" in item else pipeline.clip_excerpt(lines, clip),
                 "hook": (clip.get("hook_card") or "").replace(" | ", " ") or None,
                 "title": (post.get("youtube") or {}).get("title") or clip.get("title"),
                 "caption": (post.get("instagram") or {}).get("caption") or clip.get("caption"),
@@ -295,9 +297,11 @@ def cmd_clip(database: db.Database, job_id: str, replay: str | None = None) -> d
         elif saved.get("stage") == "edited":
             summary, how = pipeline.resume(out_dir), "rendered a saved edit again (no model calls)"
         else:
+            links = streams.resolve(source, min_height=limits().get("min_source_height", streams.MIN_HEIGHT))
             summary = pipeline.clip_from_link(
-                source["media_url"], pipeline_source(source), source["captions_url"], out_dir, niche_for(source)
-            )
+                links.video, pipeline_source(source), links.captions, out_dir, niche_for(source),
+                audio_url=links.audio, links_via=links.via,
+            )  # fmt: skip
             how = "clipped from the link"
         done = record(database, job, source, summary, out_dir)
     except Exception as exc:  # noqa: BLE001 - the agent gets a verdict for every failure, never a traceback

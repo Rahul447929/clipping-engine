@@ -25,15 +25,31 @@ LOST_FACE_SAMPLES = 3  # after this many samples with no face, the camera drifts
 SAMPLE_WIDTH = 640
 
 
+_HEADERS: dict[str, dict[str, str]] = {}  # link -> request headers it must be read with (YouTube streams)
+
+
 def is_url(source: str | Path) -> bool:
     return str(source).startswith(("http://", "https://"))
+
+
+def use_headers(url: str, headers: dict[str, str]) -> None:
+    """Read this link with these headers from now on (YouTube refuses its stream links without them)."""
+    _HEADERS[str(url)] = dict(headers)
 
 
 def input_args(source: str | Path) -> list[str]:
     """Options placed before ``-i``: reconnect and time out cleanly when reading a link."""
     if not is_url(source):
         return []
-    return ["-reconnect", "1", "-reconnect_on_network_error", "1", "-reconnect_delay_max", "5", "-rw_timeout", "20000000"]
+    args = ["-reconnect", "1", "-reconnect_on_network_error", "1", "-reconnect_delay_max", "5", "-rw_timeout", "20000000"]
+    headers = _HEADERS.get(str(source)) or {}
+    agent = next((v for k, v in headers.items() if k.lower() == "user-agent"), None)
+    rest = "".join(f"{k}: {v}\r\n" for k, v in headers.items() if k.lower() != "user-agent")
+    if agent:
+        args += ["-user_agent", agent]
+    if rest:
+        args += ["-headers", rest]
+    return args
 
 
 def ffmpeg_path() -> str:

@@ -2,7 +2,9 @@
 -- Phase 2 and 3: the scraper and clipper agents.
 --
 -- Agents clip straight from links: the source video is never saved, so a
--- source now records the direct video link and its captions link. Every clip
+-- source now records the direct video link and its captions link (or, for a
+-- YouTube video, only its page link: stream links expire and are resolved
+-- right before clipping). Every clip
 -- carries the judge's card, the edit and the post text, so the review screen
 -- can show why it was picked before a human approves it.
 --
@@ -17,7 +19,8 @@ alter table public.sources
   add column description    text,
   add column language       text,
   add column published_at   timestamptz,
-  add column discovered_by  text,         -- the scraper provider (nasa, manual, ...)
+  add column discovered_by  text,         -- the scraper provider (youtube_cc, manual, ...)
+  add column channel_id     text,         -- the uploader's channel; YouTube Creative Commons videos are approved per channel
   add column notes          text;         -- why a source was skipped, held for review, and so on
 
 alter table public.sources drop constraint sources_platform_check;

@@ -1,5 +1,5 @@
 {
-  "note": "Real judge answer (Claude, effort max, 458 s) for the recorded podcast candidates, niche business_podcasts.",
+  "note": "Real judge answer (Claude, effort max, 458 s) for the recorded podcast candidates, niche business_podcasts. Extended by hand on 21 Nov 2026 for the seven-line rubric: the practical_value and proof scores and the pain_point, proof, save_reason and comment_question fields were added from the same transcript.",
   "format": "multi_speaker_seated",
   "genre": "business_money",
   "niche": "business_podcasts",
@@ -24,11 +24,17 @@
           "added_value": 7,
           "topic": 8,
           "discussion": 6,
-          "loop": 4
+          "loop": 4,
+          "practical_value": 7,
+          "proof": 8
         },
         "verdict": "keep",
         "failure": null,
-        "reason": "Opens on a hard number and a paradox in her own words (₹40 lakh gone in her best sales month ever), raises the stakes until she borrows from her father to pay eight salaries, and ends right on a quotable rule; trimmed from the suggested 15-33 to 17-29 (about 49 s) to drop the host's setup and the repeat after the payoff."
+        "reason": "Opens on a hard number and a paradox in her own words (₹40 lakh gone in her best sales month ever), raises the stakes until she borrows from her father to pay eight salaries, and ends right on a quotable rule; trimmed from the suggested 15-33 to 17-29 (about 49 s) to drop the host's setup and the repeat after the payoff.",
+        "pain_point": "Record sales month, but no cash to pay salaries",
+        "proof": "She lost forty lakh rupees in one month running her own brand (first line)",
+        "save_reason": "The check to run before giving buyers 60-day terms",
+        "comment_question": "Would you have said yes to the big wholesale order?"
       },
       {
         "candidate_id": "c02",
@@ -49,11 +55,17 @@
           "added_value": 7,
           "topic": 7,
           "discussion": 7,
-          "loop": 3
+          "loop": 3,
+          "practical_value": 8,
+          "proof": 6
         },
         "verdict": "keep",
         "failure": null,
-        "reason": "The suggested 45-48 cut stops at 'Think about it' with no answer, but 47-58 (about 52 s) opens on a contrarian claim, proves it with maths that checks out and ends on a cheaper, concrete alternative, though it stays more informative than emotional."
+        "reason": "The suggested 45-48 cut stops at 'Think about it' with no answer, but 47-58 (about 52 s) opens on a contrarian claim, proves it with maths that checks out and ends on a cheaper, concrete alternative, though it stays more informative than emotional.",
+        "pain_point": "Discounts bring sales but my margin disappears",
+        "proof": "The discount maths on a 30% margin, worked through in the clip",
+        "save_reason": "The margin maths to do before the next sale",
+        "comment_question": "What do you add instead of cutting the price?"
       },
       {
         "candidate_id": "c03",
@@ -74,11 +86,17 @@
           "added_value": 6,
           "topic": 9,
           "discussion": 6,
-          "loop": 4
+          "loop": 4,
+          "practical_value": 8,
+          "proof": 6
         },
         "verdict": "keep",
         "failure": null,
-        "reason": "A specific zero-budget tactic anyone can copy (11 WhatsApp groups, a 30-box Saturday drop, replies in four minutes, a waiting list by week six) answers one of the most-searched founder questions and ends on a crisp rule, but its first line leaves out 'customers' and needs the hook card, and the apartment-group setting is very Indian, so it ranks last."
+        "reason": "A specific zero-budget tactic anyone can copy (11 WhatsApp groups, a 30-box Saturday drop, replies in four minutes, a waiting list by week six) answers one of the most-searched founder questions and ends on a crisp rule, but its first line leaves out 'customers' and needs the hook card, and the apartment-group setting is very Indian, so it ranks last.",
+        "pain_point": "How do I get first customers with no ad budget?",
+        "proof": "She says she spent nothing on ads and explains what she did instead",
+        "save_reason": "A zero-cost launch method to copy",
+        "comment_question": "How did you find your first ten customers?"
       },
       {
         "candidate_id": "c04",
@@ -99,11 +117,17 @@
           "added_value": 8,
           "topic": 8,
           "discussion": 7,
-          "loop": 5
+          "loop": 5,
+          "practical_value": 6,
+          "proof": 7
         },
         "verdict": "keep",
         "failure": null,
-        "reason": "A running cost tally keeps viewers watching to the reveal (₹18 left from a ₹180 cup, and her figures add up exactly) and closes on a quotable thesis with the widest audience to send it to of the four; starting at line 91 removes 18 s of host setup and leaves about 43 s."
+        "reason": "A running cost tally keeps viewers watching to the reveal (₹18 left from a ₹180 cup, and her figures add up exactly) and closes on a quotable thesis with the widest audience to send it to of the four; starting at line 91 removes 18 s of host setup and leaves about 43 s.",
+        "pain_point": "I dream of opening a cafe; will it make money?",
+        "proof": "The cost breakdown of a 180 rupee cup, line by line",
+        "save_reason": "none",
+        "comment_question": "Would you still open a cafe after these numbers?"
       }
     ],
     "ranking": [

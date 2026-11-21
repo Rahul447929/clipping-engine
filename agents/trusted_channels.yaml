@@ -1,0 +1,13 @@
+# YouTube channels whose Creative Commons uploads you have checked: they make
+# the videos they upload (not re-uploads of someone else's show).
+#
+# The scraper approves a Creative Commons video on its own only when its channel
+# is listed here. Videos from any other channel are saved as 'pending' and wait
+# for your review:
+#
+#     uv run python -m scraper.review pending
+#     uv run python -m scraper.review trust CHANNEL_ID --note "Makes its own podcast; CC BY on every upload"
+#
+# The agents cannot change this file or run scraper.review.
+
+channels: {}

@@ -12,6 +12,15 @@ A person can also add a video by its links (for example a campaign video):
     uv run python -m scraper.agent add --page-url URL --media-url VIDEO_LINK --captions-url CAPTIONS_LINK \\
         --title "..." --creator "..." --niche science_space --licence cc-by --rights approved --rights-proof "..."
 
+A YouTube video needs only its page link: the clipper resolves the stream and
+captions links right before it clips.
+
+Discovery uses YouTube Creative Commons videos (``youtube.py``, the official
+YouTube Data API, needs YOUTUBE_API_KEY in .env). A video is approved only when
+its channel is on the owner's trusted list; every other one is held as pending
+for the owner to review with ``python -m scraper.review``, a command this agent
+is not allowed to run.
+
 Every command prints one JSON object. Nothing is downloaded: a source is a set
 of links, and the clipper reads only the seconds it needs. A source is queued
 for clipping only when rights_status = 'approved' with recorded proof.
@@ -21,7 +30,6 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
-import http.client
 import json
 import re
 import urllib.error
@@ -30,10 +38,10 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
-from agents import config, db
-from clipper import pipeline, transcript
+from agents import config, db, env
+from clipper import pipeline, streams
 from clipper import prompt_library as pl
-from scraper import nasa
+from scraper import youtube
 
 AGENT = "scraper"
 PROMPTS = Path(__file__).parent / "prompts"
@@ -47,7 +55,13 @@ NOT_TALK = (
     "raw footage",
     "launch replay",
     "music video",
+    "official video",
+    "official audio",
+    "lyric video",
+    "lyrics",
+    "trailer",
     "sonification",
+    "#shorts",
 )
 FILTER_SCHEMA = {
     "type": "object",
@@ -149,33 +163,6 @@ def model_verdict(answer: dict[str, Any]) -> tuple[bool, str]:
 # ---------------------------------------------------------------------------
 
 
-def rule_problem(source: dict[str, Any], cfg: dict[str, Any]) -> str | None:
-    """Checks that need no model: links, length and language."""
-    if not source.get("media_url"):
-        return "no direct video file"
-    if not source.get("captions_url"):
-        return "no captions file (the clipper needs captions; Whisper is not installed)"
-    seconds = source.get("duration_seconds")
-    if not seconds:
-        return "length unknown"
-    if seconds < cfg["min_duration_s"]:
-        return f"too short for a full video ({seconds // 60} min)"
-    if seconds > cfg["max_duration_s"]:
-        return f"too long ({seconds // 60} min)"
-    if source.get("language") and source["language"] not in cfg["languages"]:
-        return f"language {source['language']}"
-    return None
-
-
-def captions_problem(source: dict[str, Any], read_text=transcript.read_text) -> str | None:
-    """Read the captions (into memory) and make sure they belong to this cut of the video."""
-    try:
-        cues = transcript.parse_captions(read_text(source["captions_url"]))
-    except (urllib.error.URLError, http.client.HTTPException, TimeoutError, ValueError, UnicodeDecodeError) as exc:
-        return f"could not read the captions: {exc}"[:200]
-    return pipeline.captions_problem(cues, source.get("duration_seconds"))
-
-
 def rotated(queries: list[str], today: dt.date | None = None) -> list[str]:
     """Start at a different query each day, so runs do not keep re-reading the same results."""
     if not queries:
@@ -184,62 +171,71 @@ def rotated(queries: list[str], today: dt.date | None = None) -> list[str]:
     return queries[start:] + queries[:start]
 
 
-def known(database: db.Database, platform: str, video_id: str) -> bool:
-    return bool(database.select("sources", {"platform": platform, "platform_video_id": video_id}, columns="id", limit=1))
+def known_ids(database: db.Database, platform: str, video_ids: list[str]) -> set[str]:
+    if not video_ids:
+        return set()
+    rows = database.select("sources", {"platform": platform, "platform_video_id": ("in", video_ids)}, columns="platform_video_id")
+    return {row["platform_video_id"] for row in rows}
 
 
-def discover_nasa(
+def discover_youtube(
     database: db.Database,
     niche_id: str,
     niche: dict[str, Any],
-    queries: list[str],
+    provider_cfg: dict[str, Any],
     cfg: dict[str, Any],
     *,
-    fetch: nasa.FetchJson = nasa.fetch_json,
+    key: str,
+    fetch: youtube.FetchJson = youtube.fetch_json,
     ask=ask_local_model,
-    read_text=transcript.read_text,
+    trusted: dict[str, Any] | None = None,
     today: dt.date | None = None,
-) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
+    """Creative Commons videos for a niche: (approved, held for review, rejected).
+
+    Uses the official API only (one search.list and one videos.list call per
+    query); yt-dlp is not touched until the clipper clips an approved source.
+    """
+    trusted = youtube.trusted_channels() if trusted is None else trusted
     found: list[dict[str, Any]] = []
+    held: list[dict[str, Any]] = []
     rejected: list[dict[str, Any]] = []
     seen: set[str] = set()
     checked = 0
-    for query in rotated(queries, today):
-        if len(found) >= cfg["per_niche_per_run"] or checked >= cfg["max_checked_per_run"]:
+    queries = rotated(provider_cfg.get("queries") or [], today)[: cfg.get("searches_per_niche_per_run", 2)]
+
+    def full() -> bool:
+        return len(found) >= cfg["per_niche_per_run"] or checked >= cfg["max_checked_per_run"]
+
+    for query in queries:
+        if full():
             break
-        for item in nasa.search(query, fetch=fetch):
-            if len(found) >= cfg["per_niche_per_run"] or checked >= cfg["max_checked_per_run"]:
+        ids = [i for i in youtube.search(query, key, fetch=fetch, duration=provider_cfg.get("duration", "long"),
+                                         region=provider_cfg.get("region", "US")) if i not in seen]  # fmt: skip
+        seen.update(ids)
+        old = known_ids(database, "youtube", ids)
+        for video in youtube.videos([i for i in ids if i not in old], key, fetch=fetch):
+            if full():
                 break
-            nasa_id = item.get("nasa_id")
-            if not nasa_id or nasa_id in seen:
-                continue
-            seen.add(nasa_id)
-            title = item.get("title") or nasa_id
+            title = video.get("snippet", {}).get("title") or video["id"]
             if any(word in title.lower() for word in NOT_TALK):
-                rejected.append({"id": nasa_id, "title": title, "why": "title says it is footage, not talk"})
+                rejected.append({"id": video["id"], "title": title, "why": "title says it is not a talk (music, trailer, footage)"})
                 continue
-            if known(database, "nasa", nasa_id):
+            if problem := youtube.problem(video, cfg):
+                rejected.append({"id": video["id"], "title": title, "why": problem})
                 continue
+            source = youtube.to_source(video, niche_id, trusted, today)
+            approved = source["rights_status"] == "approved"
+            if not approved and len(held) >= cfg.get("max_held_per_niche_per_run", 3):
+                continue  # enough waiting for review from this run
             checked += 1
-            try:
-                link = nasa.links(nasa_id, fetch=fetch)
-                if not (link["media_url"] and link["captions_url"]):
-                    rejected.append({"id": nasa_id, "title": title, "why": "no captions file" if link["media_url"] else "no video file"})
-                    continue
-                meta = fetch(link["metadata_url"]) if link["metadata_url"] else {}
-            except (urllib.error.URLError, http.client.HTTPException, TimeoutError, ValueError) as exc:
-                rejected.append({"id": nasa_id, "title": title, "why": f"could not read the item: {exc}"[:200]})
-                continue
-            source = nasa.to_source(item, link, meta, niche_id)
-            if problem := rule_problem(source, cfg) or captions_problem(source, read_text):
-                rejected.append({"id": nasa_id, "title": title, "why": problem})
-                continue
-            keep, why = model_verdict(ask(*filter_prompt(niche, source, item.get("keywords"))))
+            keep, why = model_verdict(ask(*filter_prompt(niche, source, video.get("snippet", {}).get("tags"))))
             if not keep:
-                rejected.append({"id": nasa_id, "title": title, "why": why})
+                rejected.append({"id": video["id"], "title": title, "why": why})
                 continue
-            found.append({**source, "notes": "; ".join(n for n in (source.get("notes"), why) if n), "query": query})
-    return found, rejected
+            row = {**source, "notes": "; ".join(n for n in (source.get("notes"), why) if n), "query": query}
+            (found if approved else held).append(row)
+    return found, held, rejected
 
 
 def save(database: db.Database, sources: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -277,8 +273,15 @@ def configured_niches() -> dict[str, Any]:
     return settings().get("niches") or {}
 
 
+def youtube_key() -> str | None:
+    return env.get("YOUTUBE_API_KEY")
+
+
 def cmd_check(database: db.Database) -> dict[str, Any]:
     problems = []
+    uses_youtube = any("youtube_cc" in providers for providers in configured_niches().values())
+    if uses_youtube and not youtube_key():
+        problems.append("YOUTUBE_API_KEY is missing from .env: create an API key for the YouTube Data API v3 in Google Cloud")
     try:
         database.select("sources", columns="id", limit=1)
     except db.DatabaseError as exc:
@@ -310,21 +313,29 @@ def cmd_discover(database: db.Database, niche_id: str, do_save: bool) -> dict[st
     lib = pl.load_library()
     if niche_id not in lib.niches:
         return {"ok": False, "error": f"niche '{niche_id}' has no profile in clipper/prompts/niches/"}
-    found, rejected, unknown = [], [], []
+    found, held, rejected, unknown = [], [], [], []
     for provider, provider_cfg in providers.items():
-        if provider == "nasa":
-            more, out = discover_nasa(database, niche_id, lib.niches[niche_id], provider_cfg.get("queries") or [], settings())
+        if provider == "youtube_cc":
+            key = youtube_key()
+            if not key:
+                return {"ok": False, "kind": "setup", "stop_run": True, "error": "YOUTUBE_API_KEY is missing from .env"}
+            try:
+                more, wait, out = discover_youtube(database, niche_id, lib.niches[niche_id], provider_cfg or {}, settings(), key=key)
+            except youtube.QuotaError as exc:
+                return {"ok": False, "kind": "youtube_quota", "stop_run": True, "error": str(exc)}
             found += more
+            held += wait
             rejected += out
         else:
             unknown.append(provider)
-    saved = save(database, found) if do_save else []
+    saved = save(database, found + held) if do_save else []
     return {
         "ok": True,
         "niche": niche_id,
         "found": [
             {k: s.get(k) for k in ("platform_video_id", "title", "duration_seconds", "rights_status", "notes", "query")} for s in found
         ],
+        "held_for_review": [{k: s.get(k) for k in ("platform_video_id", "title", "creator", "notes")} for s in held],
         "saved": saved,
         "rejected": rejected[:40],
         "rejected_count": len(rejected),
@@ -338,11 +349,14 @@ def cmd_add(database: db.Database, args: argparse.Namespace) -> dict[str, Any]:
         return {"ok": False, "error": f"unknown niche '{args.niche}'"}
     if args.rights == "approved" and not args.rights_proof.strip():
         return {"ok": False, "error": "an approved source needs --rights-proof"}
+    on_youtube = streams.is_youtube_url(args.page_url)
+    if not on_youtube and not (args.media_url and args.captions_url):
+        return {"ok": False, "error": "--media-url and --captions-url are needed unless --page-url is a YouTube video"}
     parsed = urllib.parse.urlparse(args.page_url)
-    video_id = args.video_id or (parsed.netloc + parsed.path).rstrip("/")
+    video_id = args.video_id or (streams.video_id(args.page_url) if on_youtube else None) or (parsed.netloc + parsed.path).rstrip("/")
     row = {
         "url": args.page_url,
-        "platform": args.platform,
+        "platform": "youtube" if on_youtube else args.platform,
         "platform_video_id": video_id,
         "creator": args.creator,
         "niche": args.niche,
@@ -373,8 +387,8 @@ def main(argv: list[str] | None = None) -> int:
     discover.add_argument("--save", action="store_true", help="record them and queue the approved ones for clipping")
     add = sub.add_parser("add", help="add one video by its links")
     add.add_argument("--page-url", required=True, help="the public page of the video (used for the credit line)")
-    add.add_argument("--media-url", required=True, help="direct link to the video file")
-    add.add_argument("--captions-url", required=True, help="link to SRT or WebVTT captions")
+    add.add_argument("--media-url", help="direct link to the video file (not for a YouTube video)")
+    add.add_argument("--captions-url", help="link to SRT or WebVTT captions (not for a YouTube video)")
     add.add_argument("--title", required=True)
     add.add_argument("--creator", required=True)
     add.add_argument("--niche", required=True)
@@ -382,7 +396,7 @@ def main(argv: list[str] | None = None) -> int:
     add.add_argument("--campaign-id", help="campaigns.id when the right to clip comes from a clipping program")
     add.add_argument("--rights", choices=["approved", "pending"], required=True)
     add.add_argument("--rights-proof", default="", help="where the right to clip comes from")
-    add.add_argument("--platform", default="other", choices=["youtube", "vimeo", "archive_org", "nasa", "wikimedia", "other"])
+    add.add_argument("--platform", default="other", choices=["youtube", "vimeo", "archive_org", "wikimedia", "other"])
     add.add_argument("--video-id", help="the platform's video id (default: taken from the page link)")
     add.add_argument("--description", default="")
     finish = sub.add_parser("finish", help="close the run with a summary")
@@ -412,6 +426,9 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     except ScraperError as exc:
         emit({"ok": False, "kind": "local_model_down", "stop_run": True, "error": str(exc)[:600]})
+        return 1
+    except urllib.error.HTTPError as exc:
+        emit({"ok": False, "kind": "provider", "stop_run": False, "error": f"a provider refused the request: {exc}"[:600]})
         return 1
     except (urllib.error.URLError, TimeoutError) as exc:
         emit({"ok": False, "kind": "network", "stop_run": False, "error": f"a provider did not answer: {exc}"[:600]})

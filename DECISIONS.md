@@ -1,6 +1,6 @@
 # Clipping Engine: Project Decisions
 
-Phase 0, Step 1. Decided Nov 12, 2026. Updated Nov 21, 2026: the scraper and clipper agents, and clipping straight from links.
+Phase 0, Step 1. Decided Nov 12, 2026. Updated Nov 21, 2026: the scraper and clipper agents, clipping straight from links, and YouTube Creative Commons videos instead of NASA's library as the source.
 
 ## Goal
 An automated short-form clipping system for YouTube Shorts and Instagram Reels, built and run end to end with Claude Code. Five niches, each with one YouTube account and one Instagram account (10 accounts in total).
@@ -38,7 +38,7 @@ All tools are free. Each is the most widely used option in its area.
 ### Data
 - Database: Supabase (Postgres) on the free tier
 - File storage: Supabase Storage, used only for finished clips waiting to be posted; delete after posting
-- Long source videos: never saved. A source is a set of links (the direct video link and its captions); ffmpeg reads only the seconds it needs, and only the finished clip packages are written to the Mac
+- Long source videos: never saved. A source is a set of links: a direct video link and its captions, or for a YouTube video only its page link, which yt-dlp turns into stream and captions links right before clipping (those links expire after a few hours and only work from the Mac that asked for them). ffmpeg reads only the seconds it needs, and only the finished clip packages are written to the Mac
 - Job queue: a jobs table in Postgres that tracks the status of each stage (no extra services)
 - Database connection: the agents use Supabase's REST API with the secret key (the Supabase client, `agents/db.py`), which needs no extra package. Any direct Postgres connection (migrations, approved deletes) goes through the Supabase session pooler (aws-1-ap-south-1.pooler.supabase.com, port 5432, user postgres.<project-ref>), because the direct database address doesn't work on my network
 - Schema changes: numbered migrations in `db/migrations/`. 0003 adds each source's video and captions links, and each clip's judge card, edit and post text
@@ -73,18 +73,21 @@ All tools are free. Each is the most widely used option in its area.
 - Review: compare Llama's shortlists with Claude's final picks after the first two weeks, and adjust the split if Llama misses good moments.
 
 ### Phase 2: Source scraper
-- A usable source has a direct video link, a captions file and a recorded licence, because the clipper reads links and never downloads
-- Discovery, first provider: NASA's Image and Video Library (images-api.nasa.gov, no API key). A NASA-made video is approved as public domain with the item page as proof, unless its title, description or credits mention copyright, a courtesy credit or a news agency; then it is held as 'pending' for me to review
-- Checks before saving: 8 minutes to 3 hours long, English, the captions end with the video (not a longer broadcast's) and hold at least 40 spoken words a minute, the title isn't footage-only, and Llama rates niche fit at least 6/10 and clip potential at least 5/10
-- One new approved source per niche per run; niches and their search queries live in `agents/config.yaml`
-- Adding a video by hand: `uv run python -m scraper.agent add` with its links, licence and rights proof (for example a campaign video)
-- Later providers: YouTube Data API v3 for discovery; yt-dlp only to resolve a stream link and captions for approved sources, never to save the video (not installed yet); Playwright for clipping-program campaign and Creative Commons listing pages
+- A usable source has a recorded licence and links the clipper can read: a YouTube page, or a direct video link with a captions file
+- Discovery: YouTube videos marked Creative Commons (CC BY), found with the YouTube Data API v3 (`search.list` with `videoLicense=creativeCommon`, then `videos.list` for the licence, length, language and channel). It needs an API key (YOUTUBE_API_KEY in .env), and search is limited to 100 calls a day. NASA's Image and Video Library is no longer used
+- Rights: YouTube does not check that an uploader owns what they mark Creative Commons. So a Creative Commons video is approved only when its channel is on my trusted list (`agents/trusted_channels.yaml`) and its title and description show no sign of a re-upload. Every other one is held as 'pending' for my review with `python -m scraper.review`, which the agents cannot run. Clips credit the title, the channel, the link and the licence
+- Checks before saving: 8 minutes to 3 hours long, English, a public finished upload (not live), not music or a trailer, and Llama rates niche fit at least 6/10 and clip potential at least 5/10. At most one approved source and three held ones per niche per run; niches and their search queries live in `agents/config.yaml`
+- Captions are checked when the clipper reads them: the uploader's English captions first, then YouTube's automatic English captions; a track that doesn't match the video or holds almost no speech is skipped
+- yt-dlp, with Node as its JavaScript runtime, resolves the stream and captions links of approved sources only, once per source, right before clipping, and never saves the video. YouTube's terms forbid automated access except where YouTube allows it, and a Creative Commons licence does not change that: this is an accepted risk. yt-dlp runs only on the Mac's home connection, never in GitHub Actions, where YouTube blocks it
+- Instagram: Instagram has no Creative Commons licence, so an Instagram video is clipped only with a clipping-program campaign or written permission, added by hand. Instagram trend data (Hashtag Search, Business Discovery) works only through the Instagram API with Facebook Login and a Facebook Page, so it is not used for now
+- Adding a video by hand: `uv run python -m scraper.agent add` with its links (a YouTube page link is enough), licence and rights proof (for example a campaign video)
+- Later: Playwright for clipping-program campaign and Creative Commons listing pages
 
 ### Phase 3: Clipping agent
-- Transcription: the source's own captions (SRT or WebVTT), read into memory. mlx-whisper with word-level timestamps comes in for sources without usable captions once its model download is approved
+- Transcription: the source's own captions (SRT or WebVTT; for YouTube, the uploader's English captions or else YouTube's automatic ones), read into memory. mlx-whisper with word-level timestamps comes in for sources without usable captions once its model download is approved
 - Highlight picking: Llama proposes a first set of candidates, Claude screens and judges them against the platform rubric and keeps the best, then Claude writes the edit for the kept clips (see AI models). The prompt library, rubric and edit styles live in `clipper/prompts/`
 - Editing: every kept clip gets a hook, a story layer (context beats and a takeaway) and motion, so it is transformed rather than re-uploaded. Both platforms cut reach for unoriginal re-uploads
-- Cutting and encoding: ffmpeg, reading only the needed seconds from the source link
+- Cutting and encoding: ffmpeg, reading only the needed seconds from the source link (for YouTube, from the separate video and audio streams)
 - Reframing to 9:16: MediaPipe face detection with OpenCV, so the speaker stays centred
 - Burned-in captions: word-by-word animated subtitles as ASS files, rendered with ffmpeg
 

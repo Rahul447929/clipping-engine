@@ -2601,6 +2601,8 @@ def check_final_pick(
             problems.append(f"caption is over {limits['caption_max_chars']} characters")
         if "#" in clip["caption"] or "http" in clip["caption"].lower():
             problems.append("caption must not contain hashtags or links; the pipeline adds the credit and the hashtags")
+        if "?" not in clip["caption"]:
+            warnings.append(f"{tag}: the caption asks viewers no question (line 7: end on a specific question they can answer)")
         tags = clip["hashtags"]
         max_tags = limits["hashtags"]["max"] - niche_always
         if not limits["hashtags"]["min"] <= len(tags) <= max_tags:

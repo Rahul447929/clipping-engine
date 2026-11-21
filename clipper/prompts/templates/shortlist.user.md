@@ -14,6 +14,12 @@ Find the moments in this transcript that would make a great short clip.
 A great moment in this kind of video is:
 {{look_for}}
 
+Also great, in any kind of video:
+- The speaker names a problem many people have, then solves it.
+- A practical tip that most people do not know.
+- A short story with a surprise or a turn.
+- A number, a result or a real experience that proves the point.
+
 Do not choose:
 {{skip}}
 - Sponsor reads, intros, outros, or asking people to like and subscribe

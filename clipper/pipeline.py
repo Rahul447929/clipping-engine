@@ -4,6 +4,10 @@
         --title "..." --creator "..." --licence public-domain --rights approved \\
         --rights-proof "..." --niche science_space
 
+A YouTube page link works too (``--url https://www.youtube.com/watch?v=...``,
+no ``--captions``): yt-dlp resolves its stream and captions links right before
+use (see ``streams.py``).
+
 Steps: probe the link, read the captions into memory, classify the format
 (rules, then the local model if unclear) and the genre (local model), let the
 local model propose a first set of 10 or more candidate clips, screen them with
@@ -33,7 +37,7 @@ from typing import Any
 
 from clipper import judge as jd
 from clipper import prompt_library as pl
-from clipper import reframe, render, transcript
+from clipper import reframe, render, streams, transcript
 
 OLLAMA_URL = "http://localhost:11434/api/chat"
 LLAMA_MODEL = "llama3.2:3b"
@@ -119,7 +123,7 @@ def judge_candidates(
             answer = pl.parse_json(text)
         except ValueError as exc:
             return text, None, {"errors": [f"the answer is not valid JSON: {exc}"], "warnings": [], "cards": {}, "winners": []}
-        return text, answer, jd.check_judge(lib, judge, answer, lines, candidates, keep)
+        return text, answer, jd.check_judge(lib, judge, answer, lines, candidates, keep, c["genre"])
 
     text, answer, result = attempt(None)
     repaired = False
@@ -166,15 +170,64 @@ def shortlist(lib: pl.Library, source: dict[str, Any], lines: list[dict[str, Any
     return pl.merge_candidates(lib, moments, lines, c["genre"]) if moments else [], notes
 
 
+def media_info(url: str, audio_url: str | None = None) -> dict[str, Any]:
+    """Probe the video link; a separate sound stream (YouTube) counts as its audio."""
+    info = reframe.probe_video(url)
+    return {**info, "has_audio": True, "audio_link": audio_url} if audio_url else info
+
+
+def read_captions(
+    lib: pl.Library, captions: str | list[tuple[str, str]], video_seconds: float | None
+) -> tuple[list[dict[str, Any]], str, str]:
+    """The transcript lines from the first captions track that fits the video. Returns (lines, link, kind)."""
+    options = [("file", captions)] if isinstance(captions, str) else list(captions)
+    first_problem = None
+    for kind, link in options:
+        lines = pl.lines_from_segments(lib, transcript.parse_captions(transcript.read_text(link)))
+        problem = captions_problem(lines, video_seconds)
+        if problem is None:
+            return lines, link, kind
+        first_problem = first_problem or problem
+    raise PipelineError(first_problem or "the captions are empty")
+
+
+def fresh_media(summary: dict[str, Any]) -> tuple[str, dict[str, Any], str]:
+    """Video link, probe and captions link for a saved run. YouTube links expire, so they are resolved again."""
+    if summary.get("links_via") == "youtube":
+        links = streams.resolve_youtube(summary["page_url"])
+        kind = summary.get("captions_kind")
+        captions = next((link for k, link in links.captions if k == kind), links.captions_link)
+        return links.video, media_info(links.video, links.audio), captions
+    return summary["video_link"], media_info(summary["video_link"], summary.get("audio_link")), summary["lines_source"]
+
+
+def clip_excerpt(lines: list[dict[str, Any]] | None, clip: dict[str, Any]) -> str | None:
+    """The words of the clip as spoken, without dropped lines."""
+    if not lines:
+        return None
+    dropped = set(clip.get("drop_lines") or [])
+    text = " ".join(line["text"] for line in lines if clip["start_line"] <= line["n"] <= clip["end_line"] and line["n"] not in dropped)
+    return text[:2000] or None
+
+
 def clip_from_link(
     url: str,
     source: dict[str, Any],
-    captions: str,
+    captions: str | list[tuple[str, str]],
     out_dir: Path,
     niche_id: str | None = None,
     force_layout: str | None = None,
+    *,
+    audio_url: str | None = None,
+    links_via: str = "stored",
 ) -> dict[str, Any]:
-    """Run the whole pipeline on one link. Returns the run summary (also written to run.json)."""
+    """Run the whole pipeline on one link. Returns the run summary (also written to run.json).
+
+    ``captions`` is a captions link, or (kind, link) pairs to try in order.
+    ``audio_url`` is a separate sound stream. With ``links_via="youtube"`` the
+    stream and captions links expire: run.json keeps the page link instead,
+    and a retry resolves them again.
+    """
     lib = pl.load_library()
     if source.get("rights_status") != "approved" or not str(source.get("rights_proof") or "").strip():
         raise PermissionError("only sources with rights_status = approved and recorded rights proof may be clipped")
@@ -184,13 +237,18 @@ def clip_from_link(
     log: list[dict[str, Any]] = []
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    info = reframe.probe_video(url)
+    info = media_info(url, audio_url)
     source = {**source, "url": source.get("url") or url, "duration_seconds": info["duration"]}
-    lines = pl.lines_from_segments(lib, transcript.parse_captions(transcript.read_text(captions)))
-    if not lines:
-        raise PipelineError("the captions are empty")
-    if problem := captions_problem(lines, info["duration"]):
-        raise PipelineError(problem)
+    lines, captions_link, captions_kind = read_captions(lib, captions, info["duration"])
+    stored = links_via == "stored"
+    links = {
+        "links_via": links_via,
+        "page_url": source.get("url"),
+        "video_link": url if stored else None,  # YouTube stream links expire and name this Mac's address: never kept
+        "audio_link": audio_url if stored else None,
+        "lines_source": captions_link if stored else None,
+        "captions_kind": captions_kind,
+    }
     probe = reframe.visual_probe(url, info)
     c = classify(lib, source, lines, probe, niche_id, log)
     first_set, shortlist_notes = shortlist(lib, source, lines, c, niche_id, log)
@@ -218,7 +276,7 @@ def clip_from_link(
             "stage": "done",
             "finished_at": datetime.now(UTC).isoformat(timespec="seconds"),
             "seconds": round(time.time() - started, 1),
-            "video_link": url,
+            **links,
             "source_saved": False,
             "classification": c,
             "first_set": [
@@ -258,13 +316,12 @@ def clip_from_link(
         "source": {
             k: source.get(k) for k in ("title", "creator", "url", "license_type", "rights_status", "rights_proof", "duration_seconds")
         },
-        "video_link": url,
+        **links,
         "source_saved": False,
         "niche": niche_id,
         "probe": probe,
         "classification": c,
         "candidates_full": candidates,
-        "lines_source": captions,
         "first_set": [
             {k: v for k, v in cand.items() if k in ("id", "start_line", "end_line", "votes", "type", "about", "reserve")}
             for cand in first_set
@@ -285,7 +342,7 @@ def clip_from_link(
     }
     # Saved before rendering: if a render fails, a retry renders again from here without any model calls.
     (out_dir / "run.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
-    return render_all(lib, summary, result["clips"], lines, info, out_dir, started)
+    return render_all(lib, summary, result["clips"], lines, info, out_dir, started, url)
 
 
 def captions_problem(cues: list[dict[str, Any]], video_seconds: float | None) -> str | None:
@@ -320,9 +377,10 @@ def render_all(
     info: dict[str, Any],
     out_dir: Path,
     started: float,
+    url: str,
 ) -> dict[str, Any]:
-    """Render every checked clip of an edited run and write the finished run.json."""
-    c, niche_id, url = summary["classification"], summary.get("niche"), summary["video_link"]
+    """Render every checked clip of an edited run from ``url`` and write the finished run.json."""
+    c, niche_id = summary["classification"], summary.get("niche")
     source = {**summary["source"]}
     reports = []
     for index, clip in enumerate(clips, 1):
@@ -347,9 +405,10 @@ def render_all(
                 "rank": (r.get("judge") or {}).get("rank"),
                 "route": (r.get("judge") or {}).get("route"),
                 "totals": (r.get("judge") or {}).get("totals"),
+                "excerpt": clip_excerpt(lines, clip),
                 **{k: r[k] for k in ("output", "layout", "face_tracking", "notes", "problems")},
             }
-            for i, r in enumerate(reports, 1)
+            for i, (r, clip) in enumerate(zip(reports, clips, strict=True), 1)
         ],
     }
     (out_dir / "run.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
@@ -363,7 +422,8 @@ def resume(run_dir: Path) -> dict[str, Any]:
     summary = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
     if summary.get("stage") != "edited":
         raise PipelineError(f"{run_dir} is not waiting for a render (stage {summary.get('stage')})")
-    lines = pl.lines_from_segments(lib, transcript.parse_captions(transcript.read_text(summary["lines_source"])))
+    url, info, captions = fresh_media(summary)
+    lines = pl.lines_from_segments(lib, transcript.parse_captions(transcript.read_text(captions)))
     c = summary["classification"]
     result = pl.check_final_pick(
         lib, summary["answer"], lines, summary["candidates_full"], c["format"], c["genre"],
@@ -372,8 +432,7 @@ def resume(run_dir: Path) -> dict[str, Any]:
     )  # fmt: skip
     if result["errors"]:
         raise PipelineError("the saved edit no longer passes the check:\n" + "\n".join(result["errors"]))
-    info = reframe.probe_video(summary["video_link"])
-    return render_all(lib, summary, result["clips"], lines, info, run_dir, started)
+    return render_all(lib, summary, result["clips"], lines, info, run_dir, started, url)
 
 
 def rerender(run_dir: Path, force_layout: str | None = None) -> list[dict[str, Any]]:
@@ -381,7 +440,8 @@ def rerender(run_dir: Path, force_layout: str | None = None) -> list[dict[str, A
     lib = pl.load_library()
     run = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
     source = {**run["source"]}
-    lines = pl.lines_from_segments(lib, transcript.parse_captions(transcript.read_text(run["lines_source"])))
+    url, info, captions = fresh_media(run)
+    lines = pl.lines_from_segments(lib, transcript.parse_captions(transcript.read_text(captions)))
     c = run["classification"]
     candidates = run.get("candidates_full")
     if not candidates:  # runs saved before full candidates were kept: rebuild their context
@@ -394,11 +454,10 @@ def rerender(run_dir: Path, force_layout: str | None = None) -> list[dict[str, A
     )  # fmt: skip
     if result["errors"]:
         raise PipelineError("the saved answer no longer passes the check:\n" + "\n".join(result["errors"]))
-    info = reframe.probe_video(run["video_link"])
     return [
         render.render_clip(
             lib,
-            run["video_link"],
+            url,
             source,
             clip,
             lines,
@@ -415,8 +474,8 @@ def rerender(run_dir: Path, force_layout: str | None = None) -> list[dict[str, A
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m clipper.pipeline", description="Clip a video from its link, without storing it.")
-    parser.add_argument("--url", required=True, help="direct link to the video file")
-    parser.add_argument("--captions", required=True, help="link (or path) to SRT or WebVTT captions for the video")
+    parser.add_argument("--url", required=True, help="direct link to the video file, or a YouTube page link")
+    parser.add_argument("--captions", help="link (or path) to SRT or WebVTT captions (not needed for a YouTube page link)")
     parser.add_argument("--title", required=True)
     parser.add_argument("--creator", required=True)
     parser.add_argument("--page-url", help="the public page for the video, used in the credit line")
@@ -441,8 +500,17 @@ def main(argv: list[str] | None = None) -> int:
     }
     out_dir = Path(args.out) if args.out else render.OUT_ROOT / render.slug(args.title)
     try:
-        summary = clip_from_link(args.url, source, args.captions, out_dir, args.niche, args.layout)
-    except (PipelineError, PermissionError, render.RenderError) as exc:
+        if streams.is_youtube_url(args.url) and not args.captions:
+            source["url"] = args.page_url or args.url
+            links = streams.resolve_youtube(args.url)
+            summary = clip_from_link(
+                links.video, source, links.captions, out_dir, args.niche, args.layout, audio_url=links.audio, links_via="youtube"
+            )
+        elif not args.captions:
+            parser.error("--captions is needed unless --url is a YouTube page link")
+        else:
+            summary = clip_from_link(args.url, source, args.captions, out_dir, args.niche, args.layout)
+    except (PipelineError, PermissionError, render.RenderError, streams.LinkError) as exc:
         print(f"ERROR  {exc}", file=sys.stderr)
         return 1
     c = summary["classification"]

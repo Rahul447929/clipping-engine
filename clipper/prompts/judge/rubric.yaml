@@ -1,10 +1,25 @@
 # The judge: Claude scores every candidate clip the local model found and keeps the best few.
 #
-# Built from reports/Shorts and Reels clip ranking.md (November 2026). The
-# criteria and gates are evidenced there; every number (weights, anchors, the
-# length scores, the routing margin) is an inferred starting value, to be
-# re-fitted on the accounts' own results (see `recalibrate` at the end).
-# Weights live here so that re-fitting is a config change, not a code change.
+# Built on seven content lines the owner chose (an Instagram creator's "Claude
+# prompts for growth"), each checked against the evidence in
+# reports/Viral Shorts and Reels by niche.md and reports/Shorts and Reels clip
+# ranking.md:
+#   1. Share potential: ideas people send on (sends per reach, shares).
+#   2. Pain point into hook: the audience's real problem or question, in at most 10 words, direct, no cliche.
+#   3. Hook, short story, payoff in about 30 seconds, in short simple sentences.
+#   4. Social proof and curiosity: a credential, number or result the clip itself proves.
+#   5. Saves: a practical, little-known tip worth keeping.
+#   6. Repurposing: our edit must make the clip a new work, not a re-upload.
+#   7. A specific, curiosity-driven call to comment, never generic and never bait.
+# Each criterion names its line (`line`). Where the evidence limits a line, the
+# criterion says so: platforms demote clickbait, engagement bait ("comment YES",
+# "save this", "send this to") and popularity claims, so lines 2, 4 and 7 are
+# scored as truthful hooks, proof from the clip, and genuine questions.
+#
+# Every number (weights, anchors, length scores, margins, genre emphasis) is an
+# inferred starting value, to be re-fitted on the accounts' own results (see
+# `recalibrate` at the end). Weights live here so that re-fitting is a config
+# change, not a code change.
 
 keep: 5                 # most clips kept per source (fewer for short sources, see limits.min_source_s_per_clip)
 min_total: 60           # a kept clip needs at least this on its best platform (0-100)
@@ -17,24 +32,27 @@ run:
 # the clip's length, not scored by the judge.
 criteria:
   hook:
-    name: Hook (staying past the opening)
-    question: Would a stranger scrolling past stop and stay past the first three seconds?
+    line: 2
+    name: Hook (the pain point or the gap, in the first seconds)
+    question: Would a stranger scrolling past stop and stay past the first three seconds? Does the opening hit a pain point, desire or burning question this audience has, or open a specific gap, directly and without cliche?
     anchors:
       "0-2": "Opens on filler, a greeting, backstory, or a pronoun with nothing to point at."
-      "5": "Clear, but generic; nothing specific in the first sentence."
-      "8": "The speaker is on screen talking from the first frame, with a specific claim, number or conflict in the first sentence."
-      "10": "All of that, plus a surprise or a concrete gap, and hook text that adds context. Question openers and vague teasers lose points."
-    evidence: "YouTube 'stayed to watch'; Instagram 3-second skip rate and its <3 s / >3 s / >5 s / >11 s predictions; most skips happen in the first 5 s."
+      "5": "Clear, but generic: advice everyone has heard, or nothing specific in the first sentence."
+      "8": "The speaker is on screen from the first frame and the first sentence names a specific problem, claim, number or conflict the audience cares about; a hook card of 10 words or fewer could state it plainly."
+      "10": "All of that, plus a surprise or a provocation that stays true: the clip delivers exactly what the opening promises. Vague teasers, question openers and exaggeration lose points."
+    evidence: "YouTube 'stayed to watch'; Instagram's 3-second skip rate and its 3, 5 and 11 s watch predictions. Specific missing information raises curiosity more than sensational framing; each negative word in a headline added about 2.3 % clicks in 12,448 Upworthy tests. Both platforms demote clickbait the content does not deliver."
   payoff:
-    name: Payoff and completeness (holding to the end)
-    question: Does the gap the opening creates close inside the clip, and does it end right after?
+    line: 3
+    name: Story and payoff (holding to the end)
+    question: Is there a short story or argument with a turn, does the gap the opening creates close inside the clip, and does it end right after, in plain short sentences?
     anchors:
       "0-2": "Ends before the answer, the punchline or the reveal; or promises what it never delivers."
-      "5": "The point arrives, weakly or buried in the middle."
-      "8": "One idea, the payoff in the final third, ends within 1-4 s of it."
+      "5": "The point arrives, weakly or buried in the middle; or a list with no turn."
+      "8": "One idea told as a tiny story (setup, turn, payoff), the payoff in the final third, ending within 1-4 s of it."
       "10": "All of that with an emotional turn on the way and no dead air."
-    evidence: "Average percentage viewed among those who stayed; Instagram compares completion with reels of the same length."
+    evidence: "Average percentage viewed among those who stayed; Instagram compares completion with reels of the same length. Processing fluency: short plain sentences are easier to follow."
   emotion:
+    line: 1
     name: Emotional intensity
     question: How strongly will a viewer feel something high-arousal (awe, amusement, excitement, inspiration, tension)?
     anchors:
@@ -44,15 +62,39 @@ criteria:
       "10": "Peak moment: the room erupts, the reveal lands hard, goosebumps."
     evidence: "Berger and Milkman 2012: awe +30 %, anger +34 %, sadness -16 % chance of being widely shared per standard deviation; arousal drives sharing."
   shareability:
-    name: Shareability (sends)
+    line: 1
+    name: Share potential (sends)
     question: Who exactly would someone send this to, and why? Name the recipient.
     anchors:
       "0-2": "Nobody forwards it."
       "5": "Mildly interesting; maybe a like."
-      "8": "You can name the recipient and the reason (useful, says something about the sender, too good to keep)."
-      "10": "An instant send to a specific group chat, or a save to use later."
-    evidence: "Instagram: sends per reach count slightly more for non-followers; practical value +30 %, interest +25 %. Anger and attacks on groups add risk, not score."
+      "8": "You can name the recipient and the reason (useful, says something about the sender, 'this is so you', too good to keep)."
+      "10": "An instant send to a specific group chat."
+    evidence: "Instagram (Mosseri, Jan 2025): watch time, likes per reach and sends per reach are the top signals, sends slightly more for non-followers; YouTube counts shares. Practical value +30 % and interest +25 % in sharing (Berger and Milkman). No primary evidence that copying trend formats lifts reach; anger and attacks on groups add risk, not score."
+  practical_value:
+    line: 5
+    name: Practical value (saves)
+    question: Does the clip give a practical, little-known tip, rule, number or method a viewer could use today or would want to keep? Pure entertainment scores low here; that is fine, other criteria carry it.
+    anchors:
+      "0": "Nothing to use or keep."
+      "3": "A general idea; nothing a viewer would act on."
+      "6": "One concrete tip or rule, but well known."
+      "8": "A specific, little-known tip or method a viewer could use today, stated clearly enough to act on."
+      "10": "A tip so useful and specific people save it to come back to, and it holds up (not a hack that fails or harms)."
+    evidence: "Instagram ranks Explore on predicted saves (Mosseri, 2025: likes weigh more than saves because there are more of them); YouTube names no save signal for Shorts. Practical value is one of the strongest drivers of sharing (Berger and Milkman). Fake or dangerous hacks break YouTube's harmful-content rules."
+  proof:
+    line: 4
+    name: Proof and credibility
+    question: Does the clip itself carry checkable proof that makes a stranger trust it - the speaker's relevant credential or experience, a specific number or result, or a demonstration - that our on-screen text can state truthfully?
+    anchors:
+      "0": "No proof, or proof that is only a boast nobody can check."
+      "3": "The speaker seems credible, but nothing specific is said or shown."
+      "6": "A relevant credential or experience is stated in the clip or the source facts."
+      "8": "A specific number, result or first-hand experience, said in the clip, that backs the point."
+      "10": "The proof is shown, not just claimed: a demonstration, a before and after, a document or a result on screen."
+    evidence: "Thin, mixed evidence that on-screen credentials raise retention; firmer limits: Instagram's rules on misleading claims, YouTube's ban on misleading content, consumer law, and the FCA, ASIC and ESMA finfluencer rules. 56 % of finfluencers were 'antiskilled' yet had more followers, so income and popularity claims are not proof."
   standalone:
+    line: 3
     name: Standalone clarity
     question: Can a first-time viewer, watching muted with captions, tell who is speaking, what is at stake and what every term means?
     anchors:
@@ -62,7 +104,8 @@ criteria:
       "10": "Clear from the words alone."
     evidence: "Processing ease holds attention; content that needs context loses viewers early."
   added_value:
-    name: Added value (originality we can add)
+    line: 6
+    name: Added value (making it ours)
     question: How much genuine context, narrative and analysis can our story layer add to this moment, so the post is a new work and not a re-upload?
     anchors:
       "0": "Only captions and a crop would change; nothing true and specific to add."
@@ -70,8 +113,9 @@ criteria:
       "6": "Story beats and a takeaway can add real facts, stakes and analysis the speaker leaves out."
       "8": "A narrative edit around one thesis, built from this moment and its context, without inventing claims."
       "10": "Own-voice commentary or analysis (not possible in the current pipeline, so do not score above 8)."
-    evidence: "YouTube 1 Oct 2026 and Instagram 30 Apr 2026: re-uploads without significant changes lose reach; captions, reframing, credits and template edits do not count; commentary, context text, narrative and voiceover do."
+    evidence: "YouTube from 1 Oct 2026 and Instagram from 30 Apr 2026: re-uploads without significant changes lose reach; captions, reframing, credits and template edits do not count; commentary, context text, narrative and voiceover do. Instagram drops accounts with 10+ unoriginal posts in 30 days from recommendations."
   topic:
+    line: 1
     name: Topic clarity, search and follow intent
     question: Is the niche obvious within seconds, is the subject searchable (a named person, a question answered), and would a viewer want more from this account?
     anchors:
@@ -81,14 +125,17 @@ criteria:
       "10": "A named, searched-for subject squarely in the niche, and a reason to follow for more."
     evidence: "Shorts appear in search; Instagram predicts follows and lets viewers pick topics (Your Algorithm)."
   discussion:
-    name: Discussion potential
-    question: Will it get thoughtful replies (a moderate, debatable claim), without tipping into outrage?
+    line: 7
+    name: Comment potential (a genuine question)
+    question: Does the clip leave a specific question viewers can answer from their own life or opinion (a moderate, debatable claim), so a genuine question in the caption earns real replies, without tipping into outrage?
     anchors:
-      "0": "Nothing to discuss, or outrage bait."
-      "5": "People might share their own experience."
-      "10": "A fair debate people will take sides on."
-    evidence: "Chen and Berger 2013: moderate controversy maximises discussion; it falls off at the extremes."
+      "0": "Nothing to say back, or outrage bait."
+      "5": "People might share their own experience if asked."
+      "8": "A specific question that a viewer can answer from their own life ('Would you take the deal?')."
+      "10": "A fair debate people will take sides on, with no attack on any group."
+    evidence: "Chen and Berger 2013: moderate controversy maximises discussion; it falls off at the extremes. Instagram does not recommend posts that ask for a specific comment word, number or emoji; YouTube allows asking for comments but bans rewards for engagement. No evidence that calls to action raise reach."
   loop:
+    line: 3
     name: Loopability
     question: Does the last line flow into the first, or does the ending reframe the opening, at no cost to clarity?
     anchors:
@@ -97,11 +144,14 @@ criteria:
       "10": "Replaying is almost automatic."
     evidence: "Practitioner claims only; weighted lightly."
 
-# Platform weights (sum to 100). Hook leads on both; sends nearly double on
-# Instagram because new accounts reach almost only non-followers.
+# Platform weights (sum to 100). Hook leads on both; sends weigh more on
+# Instagram because new accounts reach almost only non-followers; saves
+# (practical value) count a little more there too. Each genre lens in
+# lenses.yaml may shift these with `emphasis`; the totals are rescaled to 100.
 weights:
-  youtube:   {hook: 25, payoff: 20, emotion: 12, shareability: 10, standalone: 8, added_value: 10, topic: 6, discussion: 3, length_fit: 4, loop: 2}
-  instagram: {hook: 22, payoff: 17, emotion: 12, shareability: 18, standalone: 7, added_value: 12, topic: 6, discussion: 3, length_fit: 1, loop: 2}
+  youtube:   {hook: 23, payoff: 19, emotion: 10, shareability: 8, practical_value: 6, proof: 3, standalone: 8, added_value: 10, topic: 5, discussion: 3, length_fit: 3, loop: 2}
+  instagram: {hook: 21, payoff: 16, emotion: 10, shareability: 14, practical_value: 8, proof: 3, standalone: 7, added_value: 11, topic: 5, discussion: 3, length_fit: 1, loop: 1}
+min_clip_s: 10          # shorter clips are gated (too_short): talk clips under 10-15 s fall below baseline
 
 # Length fit is computed from the clip's length: [from_s, to_s, score].
 length_fit:
@@ -135,6 +185,12 @@ gates:
   sponsor_or_promo:
     applies: both
     rule: "A sponsor read, an advert, a plug for the show or a product, or a call to like and subscribe."
+  unverifiable_claim:
+    applies: both
+    rule: "The clip's main point rests on an income, results or health claim nobody can check ('I made $50k in a month', 'this cured my anxiety'), presented as fact. UK FCA and Australian ASIC rules, Instagram's misleading-claims rule."
+  too_short:
+    applies: both
+    rule: "Shorter than min_clip_s. The pipeline applies it from the length."
   third_party_marks:
     applies: instagram
     rule: "The transcript or source facts show the footage carries another account's watermark, a broadcaster logo or another clipper's edit."
@@ -149,25 +205,35 @@ failure_codes:
   two_ideas: "Two separate points in one clip."
   inside_joke: "Only funny or clear to people who know the show."
   weak_moment: "Complete, but ordinary; nothing a stranger stops for."
+  generic: "Advice or a take everyone has heard; nothing specific or little-known."
   duplicate: "Makes the same point as a better candidate."
   risky: "Hits a gate (advice, harm, politics, promo, rights)."
   not_ours: "Too little we can add; it would be a plain re-upload."
 
-# Questions the judge must answer in writing for each kept clip, so every
-# score can be checked by the person who approves it.
+# Questions the judge must answer in writing for each candidate, so every
+# score can be checked by the person who approves it, and so the editor can
+# build the hook card, the proof text and the caption question from them.
+# first_line and payoff_line are copied exactly from the transcript. For a
+# rejected candidate, the fields after recipient may be "-".
 evidence_fields:
   first_line: "The first spoken words of the clip, copied from the transcript."
   payoff_line: "The words where the payoff lands, copied from the transcript."
-  recipient: "Who would be sent this, and why (for shareability)."
-  added_value_plan: "What our story layer will add: the context, stakes or analysis, in one sentence."
+  recipient: "Who would be sent this, and why (line 1, for shareability)."
+  pain_point: "The audience's pain point, desire or burning question this clip speaks to, in the viewer's own words, at most 12 words (line 2; the editor builds the hook card from it)."
+  proof: "The checkable proof in the clip: a credential, number, result or demonstration, with where it is said; or 'none' (line 4)."
+  save_reason: "What a viewer would keep this for, or 'none' (line 5)."
+  comment_question: "One specific question this clip invites viewers to answer from their own life or opinion, at most 15 words; never 'thoughts?' or 'comment below' (line 7)."
+  added_value_plan: "What our story layer will add: the context, stakes or analysis, in one sentence (line 6)."
 
 # After posting: which result checks which criterion (see the report's last section).
 recalibrate:
   - {criterion: hook, youtube: "stayed to watch % (viewed vs swiped away)", instagram: "3-second skip rate"}
   - {criterion: payoff, youtube: "average percentage viewed among those who stayed", instagram: "average watch time, compared within the same length bucket"}
-  - {criterion: shareability, youtube: "shares per engaged view", instagram: "sends per reach, saves"}
+  - {criterion: shareability, youtube: "shares per engaged view", instagram: "sends per reach"}
+  - {criterion: practical_value, youtube: "shares per engaged view", instagram: "saves per reach"}
+  - {criterion: proof, youtube: "average percentage viewed", instagram: "3-second skip rate, follows"}
   - {criterion: emotion, youtube: "likes per engaged view", instagram: "likes per reach"}
-  - {criterion: discussion, youtube: "comments per engaged view", instagram: "comments per reach"}
+  - {criterion: discussion, youtube: "comments per engaged view", instagram: "comments per reach (answers to the caption question)"}
   - {criterion: topic, youtube: "subscribers gained, search traffic share", instagram: "follows, profile visits"}
   - {criterion: added_value, youtube: "non-subscriber reach, monetisation flags", instagram: "non-follower reach, Account Status"}
   - {rule: "Never use the public Shorts view count: it counts every start and replay. Use engaged views."}

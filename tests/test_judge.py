@@ -130,3 +130,31 @@ def test_low_totals_and_overlaps_are_dropped(lib, judge, lines, candidates, answ
     result = jd.check_judge(lib, judge, answer, lines, candidates, 5)
     assert weak["candidate_id"] not in [w["id"] for w in result["winners"]]
     assert any("under the bar" in w for w in result["warnings"])
+
+
+def test_every_criterion_serves_one_of_the_seven_lines(judge):
+    lines = {crit["line"] for crit in judge.rubric["criteria"].values()}
+    assert lines == {1, 2, 3, 4, 5, 6, 7}
+    assert {"pain_point", "proof", "save_reason", "comment_question"} <= set(judge.evidence_keys)
+
+
+def test_genre_emphasis_shifts_weights_and_keeps_100(judge):
+    judge = copy.deepcopy(judge)
+    judge.lenses["comedy"] = {**judge.lenses.get("comedy", judge.lenses["default"]), "emphasis": {"practical_value": 0.25, "emotion": 1.5}}
+    for platform in jd.PLATFORMS:
+        base, comedy = jd.weights_for(judge, platform), jd.weights_for(judge, platform, "comedy")
+        assert abs(sum(comedy.values()) - 100) < 0.1
+        assert comedy["practical_value"] < base["practical_value"] and comedy["emotion"] > base["emotion"]
+    assert jd.weights_for(judge, "youtube", "no_such_genre") == jd.weights_for(judge, "youtube")
+
+
+def test_short_clips_are_gated_and_the_editor_gets_the_seven_line_notes(lib, judge, lines, candidates, answer):
+    entry = next(e for e in answer["candidates"] if e["candidate_id"] == "c01")
+    entry["end_line"] = entry["start_line"]
+    entry["payoff_line"] = entry["first_line"]
+    result = jd.check_judge(lib, judge, answer, lines, candidates, 5, "business_money")
+    assert "too_short" in result["cards"]["c01"]["gates"] and "c01" not in [w["id"] for w in result["winners"]]
+    note = jd.for_final_pick(jd.check_judge(lib, judge, copy.deepcopy(json.loads((RECORDED / "judge_podcast.json").read_text())["answer"]),
+                                            lines, candidates, 5)["winners"])[0]["judge_note"]  # fmt: skip
+    assert "Pain point for the hook card:" in note and "Question for the caption:" in note
+    assert "Worth saving for: none" not in note  # 'none' fields are left out
