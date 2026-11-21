@@ -170,3 +170,46 @@ def test_check_reports_problems_in_plain_words(setup, monkeypatch):
     monkeypatch.setattr(agent, "_ollama_problem", lambda: "Ollama is not running (start the Ollama app)")
     out = agent.cmd_check(database)
     assert not out["ready"] and out["problems"] == ["Ollama is not running (start the Ollama app)"] and out["queued_jobs"] == 1
+
+
+def test_failed_jobs_are_retried_at_the_next_check_not_in_the_same_run(setup, monkeypatch):
+    database, _, job, _ = setup
+    monkeypatch.setattr(pipeline, "clip_from_link", lambda *a, **k: (_ for _ in ()).throw(render.RenderError("ffmpeg failed")))
+    monkeypatch.setattr(agent, "_ollama_problem", lambda: None)
+    agent.cmd_claim(database)
+    assert agent.cmd_clip(database, job["id"])["kind"] == "render"
+    assert agent.cmd_claim(database)["job"] is None  # not picked up again in this run
+    assert agent.cmd_check(database)["retrying"] == [job["id"]]
+    assert agent.cmd_claim(database)["job"]["attempts"] == 2
+
+
+def test_a_permanent_failure_is_not_retried(setup, monkeypatch):
+    database, source, job, _ = setup
+    mismatch = pipeline.captions_mismatch(2162, 1165.6)
+    assert "do not match" in mismatch
+    assert pipeline.captions_mismatch(1180, 1165.6) is None  # a few seconds over is fine
+    monkeypatch.setattr(pipeline, "clip_from_link", lambda *a, **k: (_ for _ in ()).throw(pipeline.PipelineError(mismatch)))
+    agent.cmd_claim(database)
+    out = agent.cmd_clip(database, job["id"])
+    assert out["kind"] == "no_material" and not out["retryable"]
+    assert db.get_row(database, "sources", source["id"])["status"] == "skipped"
+    assert agent.requeue_retryable(database, 3) == []
+
+
+def test_a_saved_edit_is_rendered_again_without_model_calls(setup, monkeypatch):
+    database, source, job, run_dir = setup
+    assert agent.out_dir_for(source).name.endswith(source["id"][:8])
+    finished = json.loads((run_dir / "run.json").read_text())
+    (run_dir / "run.json").write_text(json.dumps({**finished, "stage": "edited", "clips": []}))
+    monkeypatch.setattr(agent, "out_dir_for", lambda s: run_dir)
+    calls = []
+
+    def fake_resume(folder):
+        calls.append(folder)
+        return finished
+
+    monkeypatch.setattr(pipeline, "resume", fake_resume)
+    monkeypatch.setattr(pipeline, "clip_from_link", lambda *a, **k: pytest.fail("the models were called again"))
+    agent.cmd_claim(database)
+    out = agent.cmd_clip(database, job["id"])
+    assert calls == [run_dir] and out["how"].startswith("rendered a saved edit") and out["clips"] == 1

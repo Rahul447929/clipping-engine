@@ -26,8 +26,9 @@ Run these exactly as written, from the repository root. Each prints one JSON obj
 - `uv run python -m clipper.agent start`
 - `uv run python -m clipper.agent claim`
 - `uv run python -m clipper.agent clip JOB_ID`
-- `uv run python -m clipper.agent requeue JOB_ID`
 - `uv run python -m clipper.agent finish RUN_ID --status done|stopped|failed --summary "..." --counts '{...}'`
+
+Always run commands in the foreground and wait for them to finish. Never run them in the background. `clip` takes 10 to 25 minutes, so give it a timeout of 7200000 ms.
 
 You may read files under `data/` (for example a run's `run.json`) if an error needs a closer look. Never print or read `.env`.
 
@@ -42,16 +43,20 @@ You may read files under `data/` (for example a run's `run.json`) if an error ne
    1. Run `claim`.
       - If `job` is null, the queue is empty: leave the loop.
       - If the result has `skipped`, the source failed a rights or link check and the job is already marked failed. Note it and claim the next one.
-   2. Run `clip JOB_ID`. It can take 10 to 20 minutes; wait for it.
+   2. Run `clip JOB_ID` and wait for it.
    3. If `ok` is true, note the clip count and titles.
-   4. If `ok` is false, read `kind`, `retryable` and `stop_run`:
-      - If `stop_run` is true, the problem will hit every job: Ollama is down, Claude's usage limit was reached, or the database failed. If `retryable` is true, run `requeue JOB_ID` once so the job waits for the next run. Then leave the loop.
-      - If `retryable` is true and `attempts` is below `max_attempts`, run `requeue JOB_ID` and go on to the next job. Do not clip the same job again in this run.
-      - Otherwise the job stays failed. Note why.
+   4. If `ok` is false, note `kind` and `error`.
+      - If `stop_run` is true, leave the loop: the problem will hit every job. Ollama may be down, Claude's usage limit may be reached, or the database may have failed.
+      - Otherwise go on to the next job.
+      - Never retry a job yourself. `check` puts retryable failed jobs back in the queue at the start of the next run (it reports them as `retrying`), up to `max_attempts`.
 3. Call `finish`:
    - `--status done` when every claimed job was handled. Use `stopped` when you left early because of `stop_run`, and `failed` only if your own steps broke.
-   - `--summary`: two to four plain sentences for the person. Say how many sources were clipped, how many clips now wait for approval and their titles, what failed and why, and anything they must fix (start Ollama, wait for the Claude limit to reset, restore the paused Supabase project).
-   - `--counts`: a JSON object like `{"claimed": 2, "clipped": 1, "clips": 5, "failed": 1, "requeued": 1}`.
+   - `--summary`: two to four plain sentences for the person. Say:
+     - how many sources were clipped;
+     - how many clips now wait for approval, and their titles;
+     - what failed and why, and whether it will be retried;
+     - anything they must fix (start Ollama, wait for the Claude limit to reset, restore the paused Supabase project).
+   - `--counts`: a JSON object like `{"claimed": 2, "clipped": 1, "clips": 5, "failed": 1, "retrying": 1}`.
 
 ## Rules you never break
 

@@ -40,6 +40,10 @@ def fake_fetch(url: str):
     raise AssertionError(f"unexpected fetch {url}")
 
 
+def short_captions(url):
+    return "1\n00:00:01,000 --> 00:00:09,000\nHello from the station.\n"
+
+
 def keep_all(system, user):
     return {"keep": True, "language": "en", "niche_fit": 8, "clip_potential": 7, "reason": "Experts answer questions live."}
 
@@ -83,7 +87,9 @@ def test_a_nasa_video_becomes_an_approved_source_with_proof():
 
 def test_discover_keeps_talks_and_drops_footage(niche, cfg):
     database = db.LocalDB()
-    found, rejected = agent.discover_nasa(database, "science_space", niche, ["NASA Science Live"], cfg, fetch=fake_fetch, ask=keep_all)
+    found, rejected = agent.discover_nasa(
+        database, "science_space", niche, ["NASA Science Live"], cfg, fetch=fake_fetch, ask=keep_all, read_text=short_captions
+    )
     assert [s["platform_video_id"] for s in found] == [EP58, PANEL]
     assert any("footage" in r["why"] for r in rejected)  # the animations
     panel = found[1]
@@ -94,10 +100,12 @@ def test_discover_keeps_talks_and_drops_footage(niche, cfg):
 def test_discover_respects_the_quota_and_known_sources(niche, cfg):
     database = db.LocalDB()
     one = {**cfg, "per_niche_per_run": 1}
-    found, _ = agent.discover_nasa(database, "science_space", niche, ["q"], one, fetch=fake_fetch, ask=keep_all)
+    found, _ = agent.discover_nasa(database, "science_space", niche, ["q"], one, fetch=fake_fetch, ask=keep_all, read_text=short_captions)
     assert len(found) == 1
     agent.save(database, found)
-    found_again, _ = agent.discover_nasa(database, "science_space", niche, ["q"], one, fetch=fake_fetch, ask=keep_all)
+    found_again, _ = agent.discover_nasa(
+        database, "science_space", niche, ["q"], one, fetch=fake_fetch, ask=keep_all, read_text=short_captions
+    )
     assert [s["platform_video_id"] for s in found_again] == [PANEL]  # EP58 is already known
 
 
@@ -106,7 +114,9 @@ def test_the_local_model_can_reject(niche, cfg):
         assert "Science and space" in system and "Title: " in user
         return {"keep": True, "language": "en", "niche_fit": 4, "clip_potential": 8, "reason": "Mostly launch logistics."}
 
-    found, rejected = agent.discover_nasa(db.LocalDB(), "science_space", niche, ["q"], cfg, fetch=fake_fetch, ask=reject)
+    found, rejected = agent.discover_nasa(
+        db.LocalDB(), "science_space", niche, ["q"], cfg, fetch=fake_fetch, ask=reject, read_text=short_captions
+    )
     assert found == [] and any("niche fit 4/10" in r["why"] for r in rejected)
 
 
@@ -120,7 +130,7 @@ def test_rules_check_length_language_and_captions(cfg):
 
 def test_save_queues_only_approved_sources(niche, cfg):
     database = db.LocalDB()
-    found, _ = agent.discover_nasa(database, "science_space", niche, ["q"], cfg, fetch=fake_fetch, ask=keep_all)
+    found, _ = agent.discover_nasa(database, "science_space", niche, ["q"], cfg, fetch=fake_fetch, ask=keep_all, read_text=short_captions)
     saved = agent.save(database, found)
     assert [(s["rights_status"], s["queued_for_clipping"]) for s in saved] == [("approved", True), ("pending", False)]
     jobs = database.select("jobs")
@@ -152,3 +162,13 @@ def test_adding_a_pasted_link(niche):
     assert out["ok"] and out["queued_for_clipping"]
     assert database.select("sources")[0]["platform_video_id"] == "example.org/talks/42"
     assert "already" in agent.cmd_add(database, args)["error"]
+
+
+def test_captions_from_another_cut_are_rejected(niche, cfg):
+    def long_captions(url):
+        return "1\n02:10:00,000 --> 02:10:05,000\nThank you.\n"  # 2 h 10 min, for videos of 32 and 60 min
+
+    found, rejected = agent.discover_nasa(
+        db.LocalDB(), "science_space", niche, ["q"], cfg, fetch=fake_fetch, ask=keep_all, read_text=long_captions
+    )
+    assert found == [] and sum("do not match the video" in r["why"] for r in rejected) == 2

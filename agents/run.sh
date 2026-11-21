@@ -16,6 +16,8 @@ case "$agent" in
 esac
 
 export PATH="/opt/homebrew/bin:$HOME/.local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+# Clipping one source takes 15-25 minutes; Claude Code's Bash tool stops commands after 2 (at most 10) by default.
+export BASH_DEFAULT_TIMEOUT_MS=7200000 BASH_MAX_TIMEOUT_MS=7200000
 mkdir -p data/logs
 log="data/logs/${agent}-$(date +%Y%m%d-%H%M%S).json"
 

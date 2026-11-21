@@ -111,7 +111,7 @@ def classify_error(exc: BaseException) -> dict[str, Any]:
             return verdict("claude_limit", True, stop_run=True)
         if "claude failed" in text:
             return verdict("claude_error", True)
-        if "captions are empty" in text or "found no candidate" in text:
+        if "captions are empty" in text or "found no candidate" in text or "do not match" in text:
             return verdict("no_material", False, skip_source=True)
         if "still fails the check" in text:
             return verdict("bad_answer", True)
@@ -119,6 +119,8 @@ def classify_error(exc: BaseException) -> dict[str, Any]:
             return verdict("prompt_too_long", False)
         return verdict("pipeline", True)
     if isinstance(exc, render.RenderError):
+        if "do not match" in text:
+            return verdict("no_material", False, skip_source=True)
         return verdict("render", True)
     if isinstance(exc, (urllib.error.URLError, ConnectionError, TimeoutError)):
         return verdict("network", True)
@@ -231,9 +233,10 @@ def _ollama_problem() -> str | None:
 
 
 def cmd_check(database: db.Database) -> dict[str, Any]:
-    problems, queued, requeued = [], None, []
+    problems, queued, requeued, retried = [], None, [], []
     try:
         requeued = db.requeue_stale(database, "clip", limits()["stale_after_minutes"])
+        retried = requeue_retryable(database, limits()["max_attempts"])
         queued = len(database.select("jobs", {"type": "clip", "status": "queued"}, columns="id"))
     except db.DatabaseError as exc:
         problems.append(str(exc))
@@ -253,6 +256,7 @@ def cmd_check(database: db.Database) -> dict[str, Any]:
         "problems": problems,
         "queued_jobs": queued,
         "requeued_stale": requeued,
+        "retrying": retried,
         "max_jobs_per_run": limits()["max_jobs_per_run"],
     }
 
@@ -282,18 +286,24 @@ def cmd_clip(database: db.Database, job_id: str, replay: str | None = None) -> d
         db.finish_job(database, job_id, "failed", error=f"source: {problem}")
         return {"ok": False, "job": job_id, "kind": "source", "retryable": False, "stop_run": False, "error": problem}
     out_dir = Path(replay) if replay else out_dir_for(source)
+    saved = _read_json(out_dir / "run.json")
     try:
-        if replay:
-            summary = json.loads((out_dir / "run.json").read_text(encoding="utf-8"))
+        if replay and not saved:
+            raise FileNotFoundError(f"no run.json in {out_dir}")
+        if saved and saved.get("stage", "done") == "done":
+            summary, how = saved, "recorded a finished run"
+        elif saved.get("stage") == "edited":
+            summary, how = pipeline.resume(out_dir), "rendered a saved edit again (no model calls)"
         else:
             summary = pipeline.clip_from_link(
                 source["media_url"], pipeline_source(source), source["captions_url"], out_dir, niche_for(source)
             )
+            how = "clipped from the link"
         done = record(database, job, source, summary, out_dir)
     except Exception as exc:  # noqa: BLE001 - the agent gets a verdict for every failure, never a traceback
         info = classify_error(exc)
         message = str(exc)[:1500]
-        db.finish_job(database, job_id, "failed", error=f"{info['kind']}: {message}")
+        db.finish_job(database, job_id, "failed", error=f"{info['kind']}: {message}", result={k: info[k] for k in ("kind", "retryable")})
         if info["skip_source"]:
             database.update("sources", {"id": source["id"]}, {"status": "skipped", "notes": message[:500]})
         return {
@@ -304,7 +314,16 @@ def cmd_clip(database: db.Database, job_id: str, replay: str | None = None) -> d
             **info,
             "error": message[:600],
         }
-    return {"ok": True, "job": job_id, **done}
+    return {"ok": True, "job": job_id, "how": how, **done}
+
+
+def requeue_retryable(database: db.Database, max_attempts: int) -> list[str]:
+    """At the start of a run, failed clip jobs that a retry can help go back in the queue (never twice in one run)."""
+    requeued = []
+    for job in database.select("jobs", {"type": "clip", "status": "failed"}, order="updated_at", limit=50):
+        if (job.get("result") or {}).get("retryable") and db.requeue_job(database, job, max_attempts):
+            requeued.append(job["id"])
+    return requeued
 
 
 def cmd_requeue(database: db.Database, job_id: str) -> dict[str, Any]:

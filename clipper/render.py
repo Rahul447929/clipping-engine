@@ -295,6 +295,11 @@ def render_clip(
 
     in_start = max(0.0, min(s.src_start for s in timeline.segments) - 1.0)
     in_end = min(info["duration"] or float("inf"), max(s.src_end for s in timeline.segments) + 0.5)
+    if in_end - in_start < 0.5:
+        raise RenderError(
+            f"the clip ({in_start + 1.0:.1f}-{max(s.src_end for s in timeline.segments):.1f} s) lies outside the video "
+            f"({info['duration']:.1f} s long): the captions do not match this video file"
+        )
     graph = build_filtergraph(timeline, in_start, layout, info, fps, info["has_audio"], crop_path, punch, True)
     (out_dir / "filtergraph.txt").write_text(graph, encoding="utf-8")
     ffmpeg = reframe.ffmpeg_path()

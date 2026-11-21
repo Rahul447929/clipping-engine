@@ -37,6 +37,7 @@ from clipper import reframe, render, transcript
 
 OLLAMA_URL = "http://localhost:11434/api/chat"
 LLAMA_MODEL = "llama3.2:3b"
+CAPTIONS_SLACK_S = 30  # captions may end a little after the picture; more than this means they belong to another cut
 
 
 class PipelineError(RuntimeError):
@@ -187,6 +188,8 @@ def clip_from_link(
     lines = pl.lines_from_segments(lib, transcript.parse_captions(transcript.read_text(captions)))
     if not lines:
         raise PipelineError("the captions are empty")
+    if problem := captions_mismatch(lines[-1]["end"], info["duration"]):
+        raise PipelineError(problem)
     probe = reframe.visual_probe(url, info)
     c = classify(lib, source, lines, probe, niche_id, log)
     first_set, shortlist_notes = shortlist(lib, source, lines, c, niche_id, log)
@@ -211,6 +214,7 @@ def clip_from_link(
     vertical = pl.is_vertical(lib, probe)
     if not winners:
         summary = {
+            "stage": "done",
             "finished_at": datetime.now(UTC).isoformat(timespec="seconds"),
             "seconds": round(time.time() - started, 1),
             "video_link": url,
@@ -247,18 +251,8 @@ def clip_from_link(
     if result["errors"]:
         raise PipelineError("Claude's answer still fails the check:\n" + "\n".join(result["errors"]))
 
-    reports = []
-    by_winner = {w["id"]: w["judge"] for w in winners}
-    for index, clip in enumerate(result["clips"], 1):
-        clip_dir = out_dir / f"clip_{index:02d}"
-        reports.append(render.render_clip(lib, url, source, clip, lines, c["format"], c["genre"], clip_dir, niche_id, force_layout, info))
-        card = by_winner.get(clip["candidate_id"], {})
-        verdict = {"niche": niche_id, "approval_status": "pending", "assigned_channel": None, **card}
-        (clip_dir / "judge.json").write_text(json.dumps(verdict, indent=2, ensure_ascii=False), encoding="utf-8")
-        reports[-1]["judge"] = card
-
     summary = {
-        "finished_at": datetime.now(UTC).isoformat(timespec="seconds"),
+        "stage": "edited",
         "seconds": round(time.time() - started, 1),
         "source": {
             k: source.get(k) for k in ("title", "creator", "url", "license_type", "rights_status", "rights_proof", "duration_seconds")
@@ -283,6 +277,55 @@ def clip_from_link(
         "answer": answer,
         "repaired": repaired,
         "check_warnings": result["warnings"],
+        "winner_cards": {w["id"]: w["judge"] for w in winners},
+        "force_layout": force_layout,
+        "clips": [],
+        "model_calls": log,
+    }
+    # Saved before rendering: if a render fails, a retry renders again from here without any model calls.
+    (out_dir / "run.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
+    return render_all(lib, summary, result["clips"], lines, info, out_dir, started)
+
+
+def captions_mismatch(captions_end: float, video_seconds: float | None) -> str | None:
+    """Captions that run well past the end of the video belong to another cut of it: timings would point at the wrong moments."""
+    if video_seconds and captions_end > video_seconds + CAPTIONS_SLACK_S:
+        return (
+            f"the captions do not match the video: they run to {captions_end / 60:.1f} min, "
+            f"but the video is {video_seconds / 60:.1f} min long"
+        )
+    return None
+
+
+def render_all(
+    lib: pl.Library,
+    summary: dict[str, Any],
+    clips: list[dict[str, Any]],
+    lines: list[dict[str, Any]],
+    info: dict[str, Any],
+    out_dir: Path,
+    started: float,
+) -> dict[str, Any]:
+    """Render every checked clip of an edited run and write the finished run.json."""
+    c, niche_id, url = summary["classification"], summary.get("niche"), summary["video_link"]
+    source = {**summary["source"]}
+    reports = []
+    for index, clip in enumerate(clips, 1):
+        clip_dir = out_dir / f"clip_{index:02d}"
+        reports.append(
+            render.render_clip(
+                lib, url, source, clip, lines, c["format"], c["genre"], clip_dir, niche_id, summary.get("force_layout"), info
+            )
+        )
+        card = summary.get("winner_cards", {}).get(clip["candidate_id"], {})
+        verdict = {"niche": niche_id, "approval_status": "pending", "assigned_channel": None, **card}
+        (clip_dir / "judge.json").write_text(json.dumps(verdict, indent=2, ensure_ascii=False), encoding="utf-8")
+        reports[-1]["judge"] = card
+    summary = {
+        **summary,
+        "stage": "done",
+        "finished_at": datetime.now(UTC).isoformat(timespec="seconds"),
+        "seconds": round(time.time() - started, 1),
         "clips": [
             {
                 "folder": f"clip_{i:02d}",
@@ -293,10 +336,29 @@ def clip_from_link(
             }
             for i, r in enumerate(reports, 1)
         ],
-        "model_calls": log,
     }
     (out_dir / "run.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
     return summary
+
+
+def resume(run_dir: Path) -> dict[str, Any]:
+    """Finish a run whose edit was saved but whose render failed, with no model calls."""
+    lib = pl.load_library()
+    started = time.time()
+    summary = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
+    if summary.get("stage") != "edited":
+        raise PipelineError(f"{run_dir} is not waiting for a render (stage {summary.get('stage')})")
+    lines = pl.lines_from_segments(lib, transcript.parse_captions(transcript.read_text(summary["lines_source"])))
+    c = summary["classification"]
+    result = pl.check_final_pick(
+        lib, summary["answer"], lines, summary["candidates_full"], c["format"], c["genre"],
+        second_genre_id=c.get("second_genre"), niche_id=summary.get("niche"), vertical=pl.is_vertical(lib, summary.get("probe")),
+        max_clips=len(summary.get("winner_cards") or {}) or None,
+    )  # fmt: skip
+    if result["errors"]:
+        raise PipelineError("the saved edit no longer passes the check:\n" + "\n".join(result["errors"]))
+    info = reframe.probe_video(summary["video_link"])
+    return render_all(lib, summary, result["clips"], lines, info, run_dir, started)
 
 
 def rerender(run_dir: Path, force_layout: str | None = None) -> list[dict[str, Any]]:

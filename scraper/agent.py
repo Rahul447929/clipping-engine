@@ -31,7 +31,7 @@ from pathlib import Path
 from typing import Any
 
 from agents import config, db
-from clipper import pipeline
+from clipper import pipeline, transcript
 from clipper import prompt_library as pl
 from scraper import nasa
 
@@ -167,6 +167,17 @@ def rule_problem(source: dict[str, Any], cfg: dict[str, Any]) -> str | None:
     return None
 
 
+def captions_problem(source: dict[str, Any], read_text=transcript.read_text) -> str | None:
+    """Read the captions (into memory) and make sure they belong to this cut of the video."""
+    try:
+        cues = transcript.parse_captions(read_text(source["captions_url"]))
+    except (urllib.error.URLError, http.client.HTTPException, TimeoutError, ValueError, UnicodeDecodeError) as exc:
+        return f"could not read the captions: {exc}"[:200]
+    if not cues:
+        return "the captions file is empty"
+    return pipeline.captions_mismatch(max(float(c["end"]) for c in cues), source.get("duration_seconds"))
+
+
 def rotated(queries: list[str], today: dt.date | None = None) -> list[str]:
     """Start at a different query each day, so runs do not keep re-reading the same results."""
     if not queries:
@@ -188,6 +199,7 @@ def discover_nasa(
     *,
     fetch: nasa.FetchJson = nasa.fetch_json,
     ask=ask_local_model,
+    read_text=transcript.read_text,
     today: dt.date | None = None,
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     found: list[dict[str, Any]] = []
@@ -221,7 +233,7 @@ def discover_nasa(
                 rejected.append({"id": nasa_id, "title": title, "why": f"could not read the item: {exc}"[:200]})
                 continue
             source = nasa.to_source(item, link, meta, niche_id)
-            if problem := rule_problem(source, cfg):
+            if problem := rule_problem(source, cfg) or captions_problem(source, read_text):
                 rejected.append({"id": nasa_id, "title": title, "why": problem})
                 continue
             keep, why = model_verdict(ask(*filter_prompt(niche, source, item.get("keywords"))))
