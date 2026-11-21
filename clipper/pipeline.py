@@ -5,10 +5,12 @@
         --rights-proof "..." --niche science_space
 
 Steps: probe the link, read the captions into memory, classify the format
-(rules, then the local model if unclear) and the genre (local model), find
-moments with the local model, screen them with Claude if there are many, let
-Claude pick and specify the clips, check (and repair once), then render each
-clip by reading only the needed seconds from the link.
+(rules, then the local model if unclear) and the genre (local model), let the
+local model propose a first set of 10 or more candidate clips, screen them with
+Claude if there are very many, let Claude judge every candidate against the
+platform rubric and keep the best (up to 5), let Claude write the edit and the
+story layer for the winners, check (and repair once), then render each clip by
+reading only the needed seconds from the link.
 
 Only the finished clip packages are written. The source video is never saved.
 Every clip is ``pending``: nothing is posted.
@@ -29,6 +31,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from clipper import judge as jd
 from clipper import prompt_library as pl
 from clipper import reframe, render, transcript
 
@@ -70,19 +73,60 @@ def ask_llama(lib: pl.Library, prompt: pl.Prompt, log: list[dict[str, Any]], max
     return pl.parse_json(out["message"]["content"])
 
 
-def ask_claude(prompt: pl.Prompt, user: str | None, log: list[dict[str, Any]]) -> str:
+def ask_claude(prompt: pl.Prompt, user: str | None, log: list[dict[str, Any]], effort: str | None = None, timeout: int = 900) -> str:
     """One call to Claude Code headless, no tools. Returns the answer text."""
     cmd = ["claude", "-p", "--system-prompt", prompt.system, "--tools", "", "--no-session-persistence", "--output-format", "json"]
+    if effort:
+        cmd += ["--effort", effort]
     started = time.time()
-    run = subprocess.run(cmd, input=user or prompt.user, capture_output=True, text=True, timeout=900, check=False)
+    run = subprocess.run(cmd, input=user or prompt.user, capture_output=True, text=True, timeout=timeout, check=False)
     if run.returncode != 0:
         raise PipelineError(f"claude failed: {run.stderr.strip()[:400]}")
     envelope = json.loads(run.stdout)
     usage = envelope.get("usage", {})
     log.append(
-        {"stage": prompt.stage, "model": "claude", "seconds": round(time.time() - started, 1), "output_tokens": usage.get("output_tokens")}
+        {
+            "stage": prompt.stage,
+            "model": "claude",
+            "effort": effort or "default",
+            "seconds": round(time.time() - started, 1),
+            "output_tokens": usage.get("output_tokens"),
+        }
     )
     return envelope.get("result", "")
+
+
+def judge_candidates(
+    lib: pl.Library,
+    source: dict[str, Any],
+    lines: list[dict[str, Any]],
+    candidates: list[dict[str, Any]],
+    c: dict[str, Any],
+    niche_id: str | None,
+    log: list,
+) -> tuple[dict[str, Any], Any, bool]:
+    """Claude judges every candidate and keeps the best. Returns (result, answer, repaired)."""
+    judge = jd.load_judge()
+    keep = min(judge.rubric["keep"], pl.max_clips_for(lib, source))
+    prompt = jd.build_judge(lib, judge, c["format"], c["genre"], source, lines, candidates, niche_id=niche_id, keep=keep)
+    run = judge.rubric["run"]
+
+    def attempt(user: str | None) -> tuple[str, Any, dict[str, Any]]:
+        text = ask_claude(prompt, user, log, effort=run["effort"], timeout=run["timeout_s"])
+        try:
+            answer = pl.parse_json(text)
+        except ValueError as exc:
+            return text, None, {"errors": [f"the answer is not valid JSON: {exc}"], "warnings": [], "cards": {}, "winners": []}
+        return text, answer, jd.check_judge(lib, judge, answer, lines, candidates, keep)
+
+    text, answer, result = attempt(None)
+    repaired = False
+    if result["errors"]:
+        text, answer, result = attempt(prompt.user + "\n\n" + pl.build_repair(lib, result["errors"], text))
+        repaired = True
+    if result["errors"]:
+        raise PipelineError("the judge's answer still fails the check:\n" + "\n".join(result["errors"]))
+    return result, answer, repaired
 
 
 def classify(
@@ -145,16 +189,45 @@ def clip_from_link(
         raise PipelineError("the captions are empty")
     probe = reframe.visual_probe(url, info)
     c = classify(lib, source, lines, probe, niche_id, log)
-    candidates, shortlist_notes = shortlist(lib, source, lines, c, niche_id, log)
-    if not candidates:
+    first_set, shortlist_notes = shortlist(lib, source, lines, c, niche_id, log)
+    if not first_set:
         raise PipelineError("the local model found no candidate moments")
-    screen_notes: list[str] = []
+    reserve = sum(1 for cand in first_set if cand.get("reserve"))
+    shortlist_notes.insert(0, f"first set: {len(first_set)} candidate clips ({reserve} from the reserve)")
+    candidates, screen_notes = first_set, []
     if pl.needs_screening(lib, candidates):
         screen = pl.build_screen(lib, c["genre"], source, lines, candidates)
         candidates, screen_notes = pl.apply_screen(lib, pl.parse_json(ask_claude(screen, None, log)), candidates)
 
+    judged, judge_answer, judge_repaired = judge_candidates(lib, source, lines, candidates, c, niche_id, log)
+    winners = jd.for_final_pick(judged["winners"])
+    judge_summary = {
+        "kept": [w["id"] for w in winners],
+        "cards": judged["cards"],
+        "comparison": (judge_answer or {}).get("comparison", ""),
+        "warnings": judged["warnings"],
+        "repaired": judge_repaired,
+    }
     vertical = pl.is_vertical(lib, probe)
-    max_clips = pl.max_clips_for(lib, source)
+    if not winners:
+        summary = {
+            "finished_at": datetime.now(UTC).isoformat(timespec="seconds"),
+            "seconds": round(time.time() - started, 1),
+            "video_link": url,
+            "source_saved": False,
+            "classification": c,
+            "first_set": [
+                {k: v for k, v in cand.items() if k in ("id", "start_line", "end_line", "votes", "type", "about", "reserve")}
+                for cand in first_set
+            ],
+            "judge": judge_summary,
+            "clips": [],
+            "model_calls": log,
+        }
+        (out_dir / "run.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
+        return summary
+    candidates = winners
+    max_clips = len(winners)
     prompt = pl.build_final_pick(
         lib, c["format"], c["genre"], source, lines, candidates, classification=c, niche_id=niche_id, vertical=vertical, max_clips=max_clips
     )
@@ -175,9 +248,14 @@ def clip_from_link(
         raise PipelineError("Claude's answer still fails the check:\n" + "\n".join(result["errors"]))
 
     reports = []
+    by_winner = {w["id"]: w["judge"] for w in winners}
     for index, clip in enumerate(result["clips"], 1):
         clip_dir = out_dir / f"clip_{index:02d}"
         reports.append(render.render_clip(lib, url, source, clip, lines, c["format"], c["genre"], clip_dir, niche_id, force_layout, info))
+        card = by_winner.get(clip["candidate_id"], {})
+        verdict = {"niche": niche_id, "approval_status": "pending", "assigned_channel": None, **card}
+        (clip_dir / "judge.json").write_text(json.dumps(verdict, indent=2, ensure_ascii=False), encoding="utf-8")
+        reports[-1]["judge"] = card
 
     summary = {
         "finished_at": datetime.now(UTC).isoformat(timespec="seconds"),
@@ -192,16 +270,27 @@ def clip_from_link(
         "classification": c,
         "candidates_full": candidates,
         "lines_source": captions,
+        "first_set": [
+            {k: v for k, v in cand.items() if k in ("id", "start_line", "end_line", "votes", "type", "about", "reserve")}
+            for cand in first_set
+        ],
         "candidates": [
             {k: v for k, v in cand.items() if k in ("id", "start_line", "end_line", "votes", "type", "about")} for cand in candidates
         ],
+        "judge": judge_summary,
         "shortlist_notes": shortlist_notes,
         "screen_notes": screen_notes,
         "answer": answer,
         "repaired": repaired,
         "check_warnings": result["warnings"],
         "clips": [
-            {"folder": f"clip_{i:02d}", **{k: r[k] for k in ("output", "layout", "face_tracking", "notes", "problems")}}
+            {
+                "folder": f"clip_{i:02d}",
+                "rank": (r.get("judge") or {}).get("rank"),
+                "route": (r.get("judge") or {}).get("route"),
+                "totals": (r.get("judge") or {}).get("totals"),
+                **{k: r[k] for k in ("output", "layout", "face_tracking", "notes", "problems")},
+            }
             for i, r in enumerate(reports, 1)
         ],
         "model_calls": log,
@@ -281,10 +370,14 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     c = summary["classification"]
     print(f"classified: {c['format']} ({c['format_confidence']}), {c['genre']} ({c['genre_confidence']})")
-    print(f"candidates: {len(summary['candidates'])}, clips: {len(summary['clips'])}, total {summary['seconds']} s")
+    print(f"first set: {len(summary['first_set'])}, judged: {len(summary['judge']['cards'])}, kept: {len(summary['judge']['kept'])}, "
+          f"clips: {len(summary['clips'])}, total {summary['seconds']} s")  # fmt: skip
     for clip in summary["clips"]:
+        totals = clip.get("totals") or {}
         print(
-            f"  {clip['folder']}: {clip['output']['duration_s']:.1f} s, layout {clip['layout']['used']}, problems: {clip['problems'] or 'none'}"
+            f"  {clip['folder']}: rank {clip.get('rank')}, YouTube {totals.get('youtube')}, Instagram {totals.get('instagram')}, "
+            f"post to {' and '.join(clip.get('route') or [])}; {clip['output']['duration_s']:.1f} s, layout {clip['layout']['used']}, "
+            f"problems: {clip['problems'] or 'none'}"
         )
         for note in clip["notes"]:
             print(f"     note: {note}")

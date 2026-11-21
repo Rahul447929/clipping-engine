@@ -111,6 +111,72 @@ def punch_intervals(clip: dict[str, Any], timeline: Timeline) -> list[tuple[floa
     return merged
 
 
+GRADES = {
+    "none": "",
+    "clean": "eq=contrast=1.05:saturation=1.08",
+    "warm": "eq=contrast=1.05:saturation=1.06,colorbalance=rm=0.04:gm=0.01:bm=-0.04:rh=0.03:bh=-0.03",
+    "cool": "eq=contrast=1.05:saturation=1.02,colorbalance=rm=-0.03:bm=0.04:bs=0.03",
+    "cinematic": "eq=contrast=1.10:saturation=0.92,colorbalance=rs=-0.02:bs=0.05:rh=0.03:bh=-0.02,vignette=angle=PI/5,noise=alls=4:allf=t",
+    "punchy": "eq=contrast=1.12:saturation=1.22,unsharp=5:5:0.5",
+}
+PUSH_IN = 0.06  # push_in grows the frame by this share over the whole clip
+ZOOM_CUT = 0.08  # zoom_cuts: every other jump-cut piece is this much larger
+SHAKE_S, SHAKE_PX, SHAKE_ROOM = 0.35, 12, 0.04  # a shake lasts SHAKE_S, moves SHAKE_PX, needs SHAKE_ROOM of extra zoom
+
+
+def _on(intervals: list[tuple[float, float]]) -> str:
+    return "+".join(f"between(t,{a:.3f},{b:.3f})" for a, b in intervals)
+
+
+def motion_filter(lib: pl.Library, clip: dict[str, Any], timeline: Timeline, defaults: dict[str, Any]) -> str:
+    """Grade, camera motion and impacts as one filter chain on the 1080x1920 frame (before the captions).
+
+    The zoom at time t is the push-in times the largest of the zoom-cut,
+    punch-in and impact zooms that are on, times a little extra room while a
+    shake runs; the frame is scaled by it and cropped back to 1080x1920.
+    """
+    transform = defaults.get("transform") or {}
+    motion = {"camera": transform.get("camera", "static"), "impact": [], "impact_lines": [], "text": transform.get("text", "fade")}
+    motion.update(clip.get("motion") or {})
+    grade = GRADES.get(motion.get("grade") or transform.get("grade", "none"), "")
+    duration = max(timeline.duration, 0.1)
+    base = f"(1+{PUSH_IN}*t/{duration:.3f})" if motion["camera"] == "push_in" else "1"
+
+    steps = []
+    if motion["camera"] == "zoom_cuts":
+        mains = [seg for seg in timeline.segments if seg.kind == "main"]
+        spans = [(seg.out_start, seg.out_end) for i, seg in enumerate(mains) if i % 2 == 1]
+        if spans:
+            steps.append(f"(1+{ZOOM_CUT}*gt({_on(spans)},0))")
+    if defaults["punch_in"]["enabled"]:
+        spans = punch_intervals(clip, timeline)
+        if spans:
+            steps.append(f"(1+{defaults['punch_in'].get('scale', 1.15) - 1:.3f}*gt({_on(spans)},0))")
+    impact_spans = [span for n in motion["impact_lines"] if (span := timeline.main_play(n))]
+    if "zoom" in motion["impact"] and impact_spans:
+        steps.append(f"(1+0.150*gt({_on(impact_spans)},0))")
+    shakes = [(a, min(a + SHAKE_S, duration)) for a, _ in impact_spans] if "shake" in motion["impact"] else []
+    if motion["text"] == "slam":
+        shakes.append((0.14, 0.14 + SHAKE_S))
+    zoom = steps[0] if steps else "1"
+    for step in steps[1:]:
+        zoom = f"max({zoom},{step})"
+    zoom = f"{base}*{zoom}"
+    x, y = f"(iw-{OUT_W})/2", f"(ih-{OUT_H})/2"
+    if shakes:
+        on = _on(shakes)
+        zoom += f"*(1+{SHAKE_ROOM}*gt({on},0))"
+        x += f"+gt({on},0)*{SHAKE_PX}*sin(t*71)"
+        y += f"+gt({on},0)*{SHAKE_PX}*cos(t*53)"
+    parts = [grade] if grade else []
+    if zoom != "1*1":
+        parts.append(
+            f"scale=w='trunc({OUT_W}*{zoom}/2)*2':h='trunc({OUT_H}*{zoom}/2)*2':eval=frame:flags=bicubic,"
+            f"crop={OUT_W}:{OUT_H}:x='{x}':y='{y}'"
+        )
+    return ",".join(parts)
+
+
 def build_filtergraph(
     timeline: Timeline,
     in_start: float,
@@ -224,9 +290,7 @@ def render_clip(
     notes += caption_notes
     (out_dir / "captions.ass").write_text(ass, encoding="utf-8")
 
-    punch = ""
-    if defaults["punch_in"]["enabled"]:
-        punch = punch_filter(punch_intervals(clip, timeline), defaults["punch_in"].get("scale", 1.15))
+    punch = motion_filter(lib, clip, timeline, defaults)
     fps = 60 if (format_id in HIGH_FPS_FORMATS and info["fps"] >= 50) else 30
 
     in_start = max(0.0, min(s.src_start for s in timeline.segments) - 1.0)
@@ -273,6 +337,8 @@ def render_clip(
             else None
         ),
         "caption_style": caption_style,
+        "story": clip.get("story"),
+        "motion": clip.get("motion"),
         "fps": fps,
         "timeline": timeline.as_dict(),
         "output": {"width": result["width"], "height": result["height"], "duration_s": round(result["duration"], 3), "fps": fps},

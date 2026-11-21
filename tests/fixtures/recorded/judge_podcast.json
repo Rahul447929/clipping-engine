@@ -1,0 +1,118 @@
+{
+  "note": "Real judge answer (Claude, effort max, 458 s) for the recorded podcast candidates, niche business_podcasts.",
+  "format": "multi_speaker_seated",
+  "genre": "business_money",
+  "niche": "business_podcasts",
+  "answer": {
+    "candidates": [
+      {
+        "candidate_id": "c01",
+        "start_line": 17,
+        "end_line": 29,
+        "first_line": "We lost forty lakh rupees in one month.",
+        "payoff_line": "profit is an opinion and cash is a fact.",
+        "recipient": "A co-founder about to stock up for the holiday rush or give wholesale buyers 60-day terms: proof that a record sales month can still leave you unable to pay salaries.",
+        "added_value_plan": "Hook card framing it as running out of cash in her best-ever month, labels naming Meera Nair of Kettle & Clay and converting ₹40 lakh and ₹11,000 to dollars, a beat explaining Diwali as India's peak shopping season, a beat drawing the 15-day versus 60-day payment gap, and a takeaway to compare when cash goes out with when it comes in before taking a bulk discount.",
+        "claim_risk": false,
+        "gates": [],
+        "scores": {
+          "hook": 9,
+          "payoff": 9,
+          "emotion": 7,
+          "shareability": 8,
+          "standalone": 8,
+          "added_value": 7,
+          "topic": 8,
+          "discussion": 6,
+          "loop": 4
+        },
+        "verdict": "keep",
+        "failure": null,
+        "reason": "Opens on a hard number and a paradox in her own words (₹40 lakh gone in her best sales month ever), raises the stakes until she borrows from her father to pay eight salaries, and ends right on a quotable rule; trimmed from the suggested 15-33 to 17-29 (about 49 s) to drop the host's setup and the repeat after the payoff."
+      },
+      {
+        "candidate_id": "c02",
+        "start_line": 47,
+        "end_line": 58,
+        "first_line": "A discount is the most expensive marketing you will ever buy.",
+        "payoff_line": "We add, we never subtract.",
+        "recipient": "A D2C founder planning a Black Friday or festival sale: the maths shows a 20% discount on a 30% margin wipes out two-thirds of the profit, while a free add-on barely dents it.",
+        "added_value_plan": "Hook card with the claim, an on-screen table turning price 100, cost 70, profit 30 into price 80, profit 10 (two-thirds of the profit gone, three times the boxes needed), a label comparing her festival sales to Black Friday, and a closing takeaway on adding value instead of cutting price, using her ₹19 cup.",
+        "claim_risk": false,
+        "gates": [],
+        "scores": {
+          "hook": 8,
+          "payoff": 8,
+          "emotion": 5,
+          "shareability": 8,
+          "standalone": 8,
+          "added_value": 7,
+          "topic": 7,
+          "discussion": 7,
+          "loop": 3
+        },
+        "verdict": "keep",
+        "failure": null,
+        "reason": "The suggested 45-48 cut stops at 'Think about it' with no answer, but 47-58 (about 52 s) opens on a contrarian claim, proves it with maths that checks out and ends on a cheaper, concrete alternative, though it stays more informative than emotional."
+      },
+      {
+        "candidate_id": "c03",
+        "start_line": 67,
+        "end_line": 77,
+        "first_line": "I did not spend a single rupee on ads",
+        "payoff_line": "they come from trust plus a deadline.",
+        "recipient": "A friend launching a home bakery or side business with no ad budget: a copyable, zero-cost way to land the first 100 customers.",
+        "added_value_plan": "Hook card stating the result (first 100 customers, ₹0 on ads), her Saturday message shown as an on-screen template, beats for the 11 groups, the 30-box cap and the four-minute replies, and a closing beat that explains 'trust plus a deadline' as neighbours plus a sell-out limit.",
+        "claim_risk": false,
+        "gates": [],
+        "scores": {
+          "hook": 7,
+          "payoff": 8,
+          "emotion": 5,
+          "shareability": 8,
+          "standalone": 7,
+          "added_value": 6,
+          "topic": 9,
+          "discussion": 6,
+          "loop": 4
+        },
+        "verdict": "keep",
+        "failure": null,
+        "reason": "A specific zero-budget tactic anyone can copy (11 WhatsApp groups, a 30-box Saturday drop, replies in four minutes, a waiting list by week six) answers one of the most-searched founder questions and ends on a crisp rule, but its first line leaves out 'customers' and needs the hook card, and the apartment-group setting is very Indian, so it ranks last."
+      },
+      {
+        "candidate_id": "c04",
+        "start_line": 91,
+        "end_line": 103,
+        "first_line": "Take a hundred and eighty rupee cup.",
+        "payoff_line": "A cafe is a real estate company that happens to serve tea.",
+        "recipient": "The friend who keeps saying they want to open a café one day: a ₹180 cup leaves the owner about ₹18, and the real business is the seat, not the tea.",
+        "added_value_plan": "Hook card asking what the owner keeps from a ₹180 cup, a running cost stack showing each item as a share of the price (ingredients 8%, rent 29%, staff 23%, owner 10%), a label crediting her figures to 40 cafés, and the real-estate thesis as the closing takeaway.",
+        "claim_risk": false,
+        "gates": [],
+        "scores": {
+          "hook": 8,
+          "payoff": 9,
+          "emotion": 6,
+          "shareability": 9,
+          "standalone": 9,
+          "added_value": 8,
+          "topic": 8,
+          "discussion": 7,
+          "loop": 5
+        },
+        "verdict": "keep",
+        "failure": null,
+        "reason": "A running cost tally keeps viewers watching to the reveal (₹18 left from a ₹180 cup, and her figures add up exactly) and closes on a quotable thesis with the widest audience to send it to of the four; starting at line 91 removes 18 s of host setup and leaves about 43 s."
+      }
+    ],
+    "ranking": [
+      "c01",
+      "c04",
+      "c02",
+      "c03"
+    ],
+    "comparison": "c01 edges c04 because its first three seconds give a number and a paradox in the speaker's own words, plus real emotional stakes, while c04's spoken gap ('wow, what a margin') only comes about 6 seconds in unless the hook card states it; it is close to a tie, and c04 wins on sends and on how much our story layer can add. c04 beats c02 because its reveal and thesis land harder and reach beyond founders, and c02 beats c03 with a sharper contrarian hook and more room for debate. Nothing is rejected: once re-cut, all four should clear 60 on both platforms and teach four separate lessons (cash flow, discounting, first customers, café economics) with no shared lines, so c03, the last kept, has no rejected rival to beat.",
+    "notes": "The episode contains a like-and-subscribe ask (line 2), a LedgerLoop sponsor read with a promo code (lines 40-43) and an outro plug and share ask (lines 108-112); every chosen cut avoids them, so no cut may be extended into those lines. All money is in rupees, including 'lakh', so each clip needs currency labels for US, UK, AU and EU viewers, and the CC BY licence requires crediting Second Shift Podcast."
+  }
+}

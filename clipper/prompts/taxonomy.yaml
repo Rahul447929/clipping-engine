@@ -118,11 +118,12 @@ shortlist:
   window_s: 120
   overlap_s: 60
   window_max_words: 500
-  max_per_window: 2
-  min_score: 7              # moments the small model scores lower are dropped
-  target_total: 15          # candidates passed to the final pick
-  max_total: 20             # ... when more than target_total of them are top-tier
-  screen_above: 15          # with more distinct candidates than this, Claude screens them first
+  max_per_window: 3         # up to three moments per window, so a 10-minute video yields 10+ candidates
+  min_score: 7              # moments the small model scores this or higher are candidates straight away
+  reserve_min_score: 5      # moments scored 5-6 wait in reserve and only fill the set up to min_candidates
+  min_candidates: 10        # the small model's first set: at least this many candidate clips when the video holds them
+  target_total: 15          # candidates kept when Claude screens a large pool
+  screen_above: 20          # with more distinct candidates than this, Claude screens them before judging
   screen_pool_max: 80       # most candidates shown to the screening call
   join_gap_lines: 2         # candidates this close together become one candidate
   context_pad_s: 20         # transcript shown to the final-pick model around each candidate:

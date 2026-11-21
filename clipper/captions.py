@@ -8,6 +8,7 @@ the niche's brand colours, and the safe zones in the platform rules.
 from __future__ import annotations
 
 import itertools
+import math
 import re
 import unicodedata
 from dataclasses import dataclass
@@ -251,9 +252,81 @@ def caption_events(
     return events
 
 
-def _card_lines(text: str, max_chars: int) -> list[str]:
+def story_events(
+    clip: dict[str, Any],
+    timeline: Timeline,
+    motion: dict[str, Any],
+    hook: dict[str, Any],
+    hook_end: float,
+    top_title_bottom: int,
+    notes: list[str],
+) -> list[str]:
+    """The story layer: each beat in the story band while its line plays, the takeaway over the last seconds.
+
+    Beats wait until a short hook card has gone, never overlap each other and
+    end before the takeaway starts. A reveal beat and the takeaway use the
+    accent box; the others a dark box.
+    """
+    story = clip.get("story") or {}
+    duration = timeline.duration
+    band_y = top_title_bottom + STORY_GAP if top_title_bottom else STORY_Y
+    text_motion = motion["text"]
+    calm = text_motion in ("fade", "rise", "type")
+    events: list[str] = []
+
+    takeaway = story.get("takeaway") or {}
+    takeaway_start = duration
+    if str(takeaway.get("text", "")).strip():
+        takeaway_start = max(hook_end + 0.3, duration - TAKEAWAY_S)
+        if duration - takeaway_start < 1.2:
+            notes.append("takeaway skipped: the clip is too short to show it after the hook")
+            takeaway_start = duration
+
+    planned = []
+    hook_whole_clip = clip.get("keep_hook_card") or hook.get("seconds") == "whole"
+    for beat in sorted(story.get("beats") or [], key=lambda b: b["line"]):
+        span = timeline.main_play(beat["line"])
+        if not span:
+            notes.append(f"beat on line {beat['line']} has no playing time; skipped")
+            continue
+        start = span[0] if hook_whole_clip else max(span[0], hook_end)
+        read = min(BEAT_MAX_S, max(BEAT_MIN_S + 0.8, 0.32 * len(beat["text"].split()) + 1.2))
+        planned.append([start, min(start + read, takeaway_start - 0.1, duration), beat])
+    for a, b in itertools.pairwise(planned):
+        a[1] = min(a[1], b[0] - 0.05)
+    if planned and takeaway_start < duration and planned[-1][1] - planned[-1][0] < BEAT_MIN_S:
+        later = min(duration - 1.6, planned[-1][0] + BEAT_MIN_S + 0.3)  # let the last beat land, then the takeaway
+        if later - planned[-1][0] >= BEAT_MIN_S + 0.1:
+            takeaway_start = later
+            planned[-1][1] = later - 0.1
+    for start, end, beat in planned:
+        if end - start < BEAT_MIN_S:
+            notes.append(f"beat '{beat['text']}' had under {BEAT_MIN_S} s on screen; skipped")
+            continue
+        reveal = beat.get("kind") == "reveal"
+        beat_motion = text_motion if calm or (reveal and text_motion == "slam") else ("stamp" if reveal else "pop")
+        lines, size = _fitted(beat["text"], 22 if not reveal else 18, 70 if reveal else 62)
+        font = size + (f"\\fn{resolve_font('Noto Sans Devanagari Bold').name}" if has_devanagari(beat["text"]) else "")
+        events += text_events(4, start, end, "Reveal" if reveal else "Beat", WIDTH // 2, band_y, lines, beat_motion, "\\an8" + font)
+    if takeaway_start < duration:
+        lines, size = _fitted(takeaway["text"].upper(), 16, 76)
+        font = size + (f"\\fn{resolve_font('Noto Sans Devanagari Bold').name}" if has_devanagari(takeaway["text"]) else "")
+        events += text_events(
+            4, takeaway_start, duration, "Takeaway", WIDTH // 2, band_y, lines, text_motion if calm else "stamp", "\\an8" + font
+        )
+    return events
+
+
+def _card_lines(text: str, max_chars: int, max_lines: int = 2) -> list[str]:
     words = text.split()
-    return [" ".join(words[j] for j in line) for line in wrap(words, max_chars, 2)]
+    return [" ".join(words[j] for j in line) for line in wrap(words, max_chars, max_lines)]
+
+
+def _fitted(text: str, max_chars: int, size: int) -> tuple[list[str], str]:
+    """Story-band text in up to three lines, with a smaller font size when a line is still too long."""
+    lines = _card_lines(text, max_chars, 3)
+    longest = max((len(line) for line in lines), default=0)
+    return lines, (f"\\fs{max(int(size * 0.6), int(size * max_chars / longest))}" if longest > max_chars else "")
 
 
 HOOK_BOX_Y = 1150  # centre of a box hook card: chest height, under the face
@@ -263,6 +336,86 @@ KICKER_LINE = 62  # height of the kicker line
 TOP_TITLE_Y = 270  # top of a title_top card, just under the app's top bar
 NAME_TAG = (940, 600)  # right edge and middle of a guest's name tag, beside the head
 CALLOUT_Y = 1000  # centre of a number callout, between the face and the captions
+STORY_Y = 290  # top of the story band (beats and the takeaway), just under the app's top bar
+STORY_GAP = 24  # space between a top title and the story band under it
+BEAT_MIN_S, BEAT_MAX_S = 1.4, 4.2  # how long a beat stays on screen
+TAKEAWAY_S = 2.8  # the takeaway covers the last seconds of the clip
+TYPE_CPS = 30  # letters per second for the typewriter motion
+TYPE_MAX_STEPS = 24
+FLASH_MS = 120
+PROGRESS_PX = 12
+
+
+def _place(motion: str, x: int, y: int) -> str:
+    """Override tags that put a text at (x, y) and bring it on screen with the chosen motion."""
+    if motion == "rise":
+        return f"\\move({x},{y + 40},{x},{y},0,300)\\fad(300,150)"
+    if motion == "settle":  # solid from the first frame, drifts 24 px into place
+        return f"\\move({x},{y + 24},{x},{y},0,250)\\fad(0,150)"
+    pos = f"\\pos({x},{y})"
+    if motion == "pop":
+        return pos + "\\fad(0,150)\\fscx85\\fscy85\\t(0,120,\\fscx105\\fscy105)\\t(120,220,\\fscx100\\fscy100)"
+    if motion == "stamp":
+        return pos + f"\\org({x},{y})\\fad(0,150)\\fscx130\\fscy130\\frz4\\t(0,180,\\fscx100\\fscy100\\frz0)"
+    if motion == "slam":
+        return pos + "\\fad(0,150)\\fscx160\\fscy160\\alpha&H80&\\t(0,140,\\fscx100\\fscy100\\alpha&H00&)"
+    return pos + "\\fad(250,150)"  # fade, and the final frame of type
+
+
+def _typed(lines: list[str], shown: int) -> str:
+    """The first ``shown`` letters visible, the rest invisible but still taking their place."""
+    out = []
+    for line in lines:
+        visible, hidden = line[: max(shown, 0)], line[max(shown, 0) :]
+        shown -= len(line)
+        text = ass_text(visible)
+        if hidden:
+            text += "{\\alpha&HFF&}" + ass_text(hidden) + "{\\alpha&H00&}"
+        out.append(text)
+    return "\\N".join(out)
+
+
+def text_events(
+    layer: int, start: float, end: float, style: str, x: int, y: int, lines: list[str], motion: str, prefix: str = ""
+) -> list[str]:
+    """Dialogue lines that show ``lines`` at (x, y) from ``start`` to ``end`` with the chosen motion.
+    ``prefix`` holds extra override tags such as the alignment or a font switch."""
+    if end - start < 0.05 or not lines:
+        return []
+    head = f"Dialogue: {layer},{{}},{{}},{style},,0,0,0,,"
+    body = "\\N".join(ass_text(line) for line in lines)
+    if motion != "type":
+        return [head.format(ass_time(start), ass_time(end)) + "{" + prefix + _place(motion, x, y) + "}" + body]
+    total = sum(len(line) for line in lines)
+    step = max(1, math.ceil(total / TYPE_MAX_STEPS))
+    events, shown, t = [], step, start
+    while shown < total and t < end:
+        nxt = min(end, t + step / TYPE_CPS)
+        events.append(head.format(ass_time(t), ass_time(nxt)) + "{" + prefix + f"\\pos({x},{y})" + "}" + _typed(lines, shown))
+        shown, t = shown + step, nxt
+    if t < end:
+        events.append(head.format(ass_time(t), ass_time(end)) + "{" + prefix + f"\\pos({x},{y})\\fad(0,150)" + "}" + body)
+    return events
+
+
+def flash_event(at: float, duration: float, alpha: str = "60") -> str:
+    """A full-frame white flash that fades out in FLASH_MS. ``alpha`` is its starting transparency (00 = solid)."""
+    end = min(duration, at + FLASH_MS / 1000 + 0.02)
+    shape = f"m 0 0 l {WIDTH} 0 {WIDTH} {HEIGHT} 0 {HEIGHT}"
+    return (
+        f"Dialogue: 0,{ass_time(at)},{ass_time(end)},Shape,,0,0,0,,"
+        f"{{\\an7\\pos(0,0)\\p1\\1c&HFFFFFF&\\alpha&H{alpha}&\\t(0,{FLASH_MS},\\alpha&HFF&)}}{shape}{{\\p0}}"
+    )
+
+
+def progress_event(duration: float, colour: str) -> str:
+    """A thin bar along the top edge that fills as the clip plays."""
+    shape = f"m 0 0 l {WIDTH} 0 {WIDTH} {PROGRESS_PX} 0 {PROGRESS_PX}"
+    ms = round(duration * 1000)
+    return (
+        f"Dialogue: 0,{ass_time(0)},{ass_time(duration)},Shape,,0,0,0,,"
+        f"{{\\an7\\pos(0,0)\\p1\\1c{colour}\\fscx0\\t(0,{ms},\\fscx100)}}{shape}{{\\p0}}"
+    )
 
 
 def _style_line(name: str, font: Font, size: int, primary: str, outline: str, back: str, border_style: int,
@@ -329,6 +482,10 @@ def build_ass(
             0,
         ),
         _style_line("Callout", headline_font, 88, ass_color(accent), black, ass_color("00000099"), 1, 6, 3, 5, 0),
+        _style_line("Beat", note_font, 62, ass_color("FFFFFF"), ass_color("000000D9"), black, 3, 20, 0, 8, 0),
+        _style_line("Reveal", headline_font, 70, ass_color("000000"), ass_color(accent), black, 3, 20, 0, 8, 0),
+        _style_line("Takeaway", headline_font, 76, ass_color("000000"), ass_color(accent), black, 3, 22, 0, 8, 0),
+        _style_line("Shape", note_font, 20, ass_color("FFFFFF"), black, black, 1, 0, 0, 7, 0),
     ]
     if look:
         st = look.style
@@ -351,6 +508,17 @@ def build_ass(
 
     events: list[str] = []
     duration = timeline.duration
+    transform = defaults.get("transform") or {}
+    motion = {
+        "text": transform.get("text", "fade"),
+        "camera": transform.get("camera", "static"),
+        "impact": list(transform.get("impact", [])),
+        "impact_lines": [],
+        "progress_bar": False,
+        **(clip.get("motion") or {}),
+    }
+    text_motion = motion["text"]
+    hook_motion = text_motion if text_motion in ("pop", "stamp", "slam") else "settle"  # frame one must show the hook
     text = clip["hook_card"].strip()
     deva = f"{{\\fn{resolve_font('Noto Sans Devanagari Bold').name}}}" if has_devanagari(text) else ""
     seconds = duration if hook.get("seconds") == "whole" else float(hook.get("seconds", hook_cfg["show_until_s"]))
@@ -360,25 +528,20 @@ def build_ass(
     if hook["type"] == "kicker_title":
         kicker, _, headline = text.partition("|") if "|" in text else ("", "", text)
         head_lines = _card_lines(headline.strip().upper(), 16)
-        head = "\\N".join(ass_text(line) for line in head_lines)
         headline_top = HOOK_BOTTOM - len(head_lines) * HEADLINE_LINE
         top = headline_top
         if kicker.strip():
             top = headline_top - KICKER_LINE
-            events.append(
-                f"Dialogue: 3,{ass_time(0)},{ass_time(hook_end)},Kicker,,0,0,0,,{{\\pos({WIDTH // 2},{headline_top - 4})}}{deva}{ass_text(kicker.strip().upper())}"
-            )
-        events.append(f"Dialogue: 3,{ass_time(0)},{ass_time(hook_end)},Headline,,0,0,0,,{{\\pos({WIDTH // 2},{headline_top})}}{deva}{head}")
+            events += text_events(3, 0, hook_end, "Kicker", WIDTH // 2, headline_top - 4, [kicker.strip().upper()], "settle", deva)
+        events += text_events(3, 0, hook_end, "Headline", WIDTH // 2, headline_top, head_lines, hook_motion, deva)
         hook_band = (top, HOOK_BOTTOM)
     elif hook["type"] == "title_top":
         lines = _card_lines(text.replace("|", " "), 30)
         top_title_bottom = TOP_TITLE_Y + len(lines) * 66
-        body = "\\N".join(ass_text(line) for line in lines)
-        events.append(f"Dialogue: 3,{ass_time(0)},{ass_time(hook_end)},TopTitle,,0,0,0,,{{\\pos({WIDTH // 2},{TOP_TITLE_Y})}}{deva}{body}")
+        events += text_events(3, 0, hook_end, "TopTitle", WIDTH // 2, TOP_TITLE_Y, lines, hook_motion, deva)
     else:
         box_lines = _card_lines(text.replace("|", " "), 20)
-        body = "\\N".join(ass_text(line) for line in box_lines)
-        events.append(f"Dialogue: 3,{ass_time(0)},{ass_time(hook_end)},Hook,,0,0,0,,{{\\pos({WIDTH // 2},{HOOK_BOX_Y})}}{deva}{body}")
+        events += text_events(3, 0, hook_end, "Hook", WIDTH // 2, HOOK_BOX_Y, box_lines, hook_motion, deva)
         half = (len(box_lines) * int(hook_cfg["size_px"] * 1.25) + 2 * hook_cfg["box_padding_px"]) // 2
         hook_band = (HOOK_BOX_Y - half, HOOK_BOX_Y + half)
 
@@ -422,6 +585,17 @@ def build_ass(
         else:
             body = "\\N".join(ass_text(line) for line in _card_lines(note_text, 30))
             events.append(f"{when},Note,,0,0,0,,{{\\an2\\pos({WIDTH // 2},{note_bottom})}}{body}")
+
+    events += story_events(clip, timeline, motion, hook, hook_end, top_title_bottom, notes)
+    if "flash" in motion["impact"]:
+        for n in motion["impact_lines"]:
+            span = timeline.main_play(n)
+            if span:
+                events.append(flash_event(span[0], duration))
+    if text_motion == "slam":
+        events.append(flash_event(0.14, duration, "80"))  # as the hook lands, light enough to keep frame one readable
+    if motion.get("progress_bar"):
+        events.append(progress_event(duration, ass_color(accent)))
 
     if look:
         lift = None

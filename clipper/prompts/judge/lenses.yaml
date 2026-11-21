@@ -1,0 +1,136 @@
+# How the judge adjusts for each genre: where a strong clip starts and ends,
+# and what to reject. From the report's genre table; rows marked `inferred`
+# have no genre-specific source and follow the general evidence.
+
+default:
+  evidence: inferred
+  in_point: "The most specific line: a claim, a number, a conflict or a sharp question."
+  out_point: "The line that lands the point, then cut."
+  prefer: ["One complete idea", "A turn or surprise in the middle"]
+  reject: ["Backstory openings", "Endings that trail into the next topic"]
+
+business_money:
+  evidence: vendor and regulator
+  in_point: "A specific number or result, a contrarian claim, or the proof first."
+  out_point: "A concrete takeaway or rule of thumb."
+  prefer: ["Specific figures", "Inside knowledge a co-founder would forward", "Mistakes that cost money"]
+  reject: ["Buy or sell calls on a named share, coin or fund (gate financial_advice)", "Income claims nobody can check", "Generic hustle advice"]
+
+tech_ai:
+  evidence: inferred
+  in_point: "The surprising capability, the number, or the bold prediction."
+  out_point: "What it means for the viewer, said plainly."
+  prefer: ["A demo or a concrete example", "A prediction with a date or a number"]
+  reject: ["Product launches read from a script", "Jargon nobody defines"]
+
+motivation_mindset:
+  evidence: inferred
+  in_point: "The most quotable line, first."
+  out_point: "A quotable closing line."
+  prefer: ["A personal story with a turn", "A line people would put in their bio"]
+  reject: ["Cliches and hype (UK viewers find American hype a little intense)", "Slow cinematic padding"]
+
+spirituality_wisdom:
+  evidence: inferred
+  in_point: "The teaching stated plainly, or the question a seeker asks."
+  out_point: "The one instruction or insight, then silence."
+  prefer: ["One instruction a viewer can use today", "Calm certainty"]
+  reject: ["Mocking other faiths (gate harmful)", "Health promises (gate not_recommendable_instagram)"]
+
+relationships_psychology:
+  evidence: inferred
+  in_point: "The behaviour everyone recognises, named."
+  out_point: "Why it happens, or what to do."
+  prefer: ["'This is so you' sends", "A named pattern with a clear example"]
+  reject: ["Diagnosing named people", "Gender-war bait (gate harmful)"]
+
+health_fitness:
+  evidence: inferred
+  in_point: "The myth, the number or the result."
+  out_point: "The practical rule."
+  prefer: ["A specific, safe, practical tip", "A credentialed speaker"]
+  reject: ["Cure or miracle claims (gate not_recommendable_instagram)", "Dangerous advice (gate harmful)"]
+
+education_science:
+  evidence: practitioner
+  in_point: "A counter-intuitive fact or a demonstration, shown first."
+  out_point: "The 'aha' line. One idea only."
+  prefer: ["Awe", "A question everyone has wondered about", "A visual that shows the idea"]
+  reject: ["Two or more ideas", "Undefined jargon", "Joining passages into an argument the speaker never made"]
+
+storytelling:
+  evidence: vendor
+  in_point: "The tension or stakes line, not the background."
+  out_point: "The reveal, then cut."
+  prefer: ["Stakes in the first sentence", "A reveal in the final third"]
+  reject: ["Opening on backstory", "Ending before the reveal", "Unnamed people with no label"]
+
+news_opinion:
+  evidence: platform
+  in_point: "The claim or the new fact."
+  out_point: "The conclusion, or the strongest counterpoint."
+  prefer: ["Explanation over outrage", "Moderate, debatable takes"]
+  reject: ["Politics and social issues on Instagram (gate not_recommendable_instagram)", "Attacks on groups (gate harmful)"]
+
+comedy:
+  evidence: practitioner and peer-reviewed
+  in_point: "The first word of the setup; the setup is about 60-70 % of the clip."
+  out_point: "2-4 s after the biggest laugh; keep a tag only if it comes within about 5 s."
+  prefer: ["Crowd work and back-and-forth", "Mild mishaps, absurdity, self-deprecation", "Real audience laughter"]
+  reject: ["Callbacks that need the earlier set", "Cutting before the laugh", "Jokes about recent tragedies or vulnerable groups"]
+
+celebrity_pop_culture:
+  evidence: inferred and platform
+  in_point: "A famous name plus a surprising reaction; label who is speaking."
+  out_point: "Hold the reaction 1-3 s."
+  prefer: ["Famous names", "Unscripted reactions", "Progressions (rounds, questions, wings)"]
+  reject: ["Network watermarks (gate third_party_marks)", "Broadcast footage over 60 s (gate claim_over_60)"]
+
+film_tv:
+  evidence: platform
+  in_point: "The line or beat the scene is known for."
+  out_point: "The reaction to it."
+  prefer: ["Iconic lines", "Scenes that stand alone"]
+  reject: ["Anything over 60 s with claimable footage (gate claim_over_60)", "Spoilers in the hook"]
+
+gaming:
+  evidence: inferred
+  in_point: "The fail, the clutch or the reaction within 1-2 s."
+  out_point: "The peak reaction plus a short hold."
+  prefer: ["A big reaction on the facecam", "A moment readable after the 9:16 crop"]
+  reject: ["Long build-up", "Gameplay unreadable when cropped", "Facecam cropped out"]
+
+streamer_irl:
+  evidence: inferred
+  in_point: "The moment things go wrong, or the line that starts it."
+  out_point: "The peak reaction plus a short hold."
+  prefer: ["Chaos with a clear cause", "Chat or crowd reactions"]
+  reject: ["Inside jokes from the community", "Long waits for something to happen"]
+
+sports:
+  evidence: press and platform
+  in_point: "The play itself."
+  out_point: "The peak commentary or the celebration."
+  prefer: ["Athlete stories in their own words (fewer rights problems)", "Debates with a clear take"]
+  reject: ["Unlicensed broadcast footage", "Anything over 60 s on Shorts (gate claim_over_60)"]
+
+cooking_howto:
+  evidence: inferred
+  in_point: "The finished result, or the surprising step."
+  out_point: "The result, or the tip that makes it work."
+  prefer: ["A result shown first", "One technique a viewer can copy"]
+  reject: ["Long preparation with no result", "Steps that need the earlier video"]
+
+visual_wonder:
+  evidence: inferred
+  in_point: "The most striking image, from the first frame."
+  out_point: "The reveal or the peak of the motion."
+  prefer: ["Awe", "Something a viewer has never seen"]
+  reject: ["Slow establishing shots", "Narration that needs the rest of the film"]
+
+general:
+  evidence: inferred
+  in_point: "The most specific line."
+  out_point: "The line that lands it."
+  prefer: ["One complete idea"]
+  reject: ["Small talk", "Logistics"]

@@ -99,6 +99,7 @@ class Library:
     templates: dict[str, str]
     edit_styles: dict[str, dict[str, Any]] = field(default_factory=dict)
     research: dict[str, dict[str, Any]] = field(default_factory=dict)
+    transformations: dict[str, Any] = field(default_factory=dict)
     load_problems: list[str] = field(default_factory=list)
 
     @property
@@ -167,6 +168,7 @@ def load_library(root: Path | str = ROOT) -> Library:
         templates=templates,
         edit_styles=_load_dir(root / "edit_styles", problems),
         research=_load_research(root / "research", problems),
+        transformations=_read_yaml(root / "shared" / "transformations.yaml") or {},
         load_problems=problems,
     )
 
@@ -603,6 +605,47 @@ def validate_library(lib: Library) -> list[str]:
     for name in ("repair.user", "niche_draft.system", "niche_draft.user"):
         if name not in lib.templates:
             problems.append(f"template {name}.md is missing")
+    problems += transformation_problems(lib)
+    return problems
+
+
+def transformation_problems(lib: Library) -> list[str]:
+    """Consistency of shared/transformations.yaml with the edit styles and the motion vocabulary."""
+    tr, problems = lib.transformations, []
+    if not tr:
+        return ["shared/transformations.yaml is missing or empty"]
+    story, motion = tr["story"], tr["motion"]
+    for fid, frame in story["frames"].items():
+        for kind in frame["beats"]:
+            if kind not in story["beat_kinds"]:
+                problems.append(f"story frame {fid}: unknown beat kind '{kind}'")
+        for kind in frame["takeaway"]:
+            if kind not in story["takeaway_kinds"]:
+                problems.append(f"story frame {fid}: unknown takeaway kind '{kind}'")
+    for level, ceiling in tr["energy"].items():
+        for group in ("text", "camera", "impact", "grade"):
+            unknown = [key for key in ceiling[group] if key not in motion[group]]
+            if unknown:
+                problems.append(f"energy {level}: unknown {group} options {unknown}")
+    for sid in lib.edit_styles:
+        preset = tr["style_presets"].get(sid)
+        if not preset:
+            problems.append(f"edit style {sid}: no entry in transformations style_presets")
+            continue
+        ceiling = tr["energy"].get(preset["energy"])
+        if not ceiling:
+            problems.append(f"style preset {sid}: unknown energy '{preset['energy']}'")
+            continue
+        for group in ("text", "camera", "grade"):
+            if preset[group] not in ceiling[group]:
+                problems.append(f"style preset {sid}: {group} '{preset[group]}' is above its energy ceiling")
+        if any(effect not in ceiling["impact"] for effect in preset["impact"]):
+            problems.append(f"style preset {sid}: an impact effect is above its energy ceiling")
+        if any(fid not in story["frames"] for fid in preset["frames"]):
+            problems.append(f"style preset {sid}: unknown story frame")
+    for sid in tr["style_presets"]:
+        if sid not in lib.edit_styles:
+            problems.append(f"style preset {sid}: no such edit style")
     return problems
 
 
@@ -960,6 +1003,19 @@ def resolve_edit_defaults(
         "score_weights": dict(gen["score_weights"]),
         "brand": brand,
         "notes": list(combo.get("notes", [])),
+        "transform": transform_settings(lib, style_id),
+    }
+
+
+def transform_settings(lib: Library, style_id: str) -> dict[str, Any]:
+    """The story and motion defaults of an edit style, with what its energy ceiling allows."""
+    tr = lib.transformations
+    preset = dict(tr["style_presets"][style_id])
+    ceiling = tr["energy"][preset["energy"]]
+    return {
+        **preset,
+        "allowed": {key: list(ceiling[key]) for key in ("text", "camera", "impact", "grade")},
+        "max_impacts": ceiling["max_impacts"],
     }
 
 
@@ -1348,7 +1404,10 @@ def check_shortlist(lib: Library, answer: Any, window: list[dict[str, Any]]) -> 
     """Keep the usable moments from one window's answer.
 
     Small models invent things, so a moment is kept only if its line numbers
-    exist and its quote is really in the window. Returns (moments, notes).
+    exist and its quote is really in the window. Moments scored below
+    ``min_score`` but at least ``reserve_min_score`` come back marked
+    ``reserve``: they only fill the first set up to ``min_candidates``.
+    Returns (moments, notes).
     """
     cfg = lib.taxonomy["shortlist"]
     notes: list[str] = []
@@ -1370,7 +1429,7 @@ def check_shortlist(lib: Library, answer: Any, window: list[dict[str, Any]]) -> 
             notes.append(f"dropped lines {start}-{end}: outside this window")
             continue
         start, end = max(start, first), min(end, last)
-        if score < cfg["min_score"]:
+        if score < cfg["reserve_min_score"]:
             continue
         quote = tokens(str(item.get("quote", "")))
         if len(quote) < 3:
@@ -1402,6 +1461,7 @@ def check_shortlist(lib: Library, answer: Any, window: list[dict[str, Any]]) -> 
                 "quote": _clean(item.get("quote"), 240),
                 "about": _clean(item.get("about"), 120),
                 "quote_line": best_n,
+                "reserve": score < cfg["min_score"],
             }
         )
     return kept, notes
@@ -1455,26 +1515,40 @@ def merge_candidates(
     model's scores are inflated, so the cut goes by votes first and takes ties
     evenly from across the video rather than first-come.
 
+    Reserve moments (scored 5-6 by the small model) are used only while there
+    are fewer than ``min_candidates`` distinct candidates, and never merge into
+    a stronger one.
+
     Candidates come back in video order with ids ``c01``, ``c02``, ...
     """
     cfg, gen = lib.taxonomy["shortlist"], _need(lib.genres, genre_id, "genre")
     by_n = {line["n"]: line for line in lines}
     kept: list[dict[str, Any]] = []
-    for moment in sorted(moments, key=lambda m: (-m["score"], m.get("rank", 1), m["start_line"])):
+
+    def find_clash(moment: dict[str, Any]) -> dict[str, Any] | None:
         span = set(range(moment["start_line"], moment["end_line"] + 1))
-        clash = None
         for other in kept:
             other_span = set(range(other["start_line"], other["end_line"] + 1))
             same_quote = moment.get("quote_line") is not None and moment.get("quote_line") == other.get("quote_line")
             if same_quote or len(span & other_span) / min(len(span), len(other_span)) > cfg["dedupe_overlap"]:
-                clash = other
-                break
+                return other
+        return None
+
+    order = sorted(moments, key=lambda m: (-m["score"], m.get("rank", 1), m["start_line"]))
+    for moment in (m for m in order if not m.get("reserve")):
+        clash = find_clash(moment)
         if clash is None:
             kept.append({**moment, "votes": 1})
         else:  # the same moment seen again: one more vote, and remember the wider span
             clash["votes"] += 1
             clash["start_line"] = min(clash["start_line"], moment["start_line"])
             clash["end_line"] = max(clash["end_line"], moment["end_line"])
+    for moment in (m for m in order if m.get("reserve")):
+        clash = find_clash(moment)
+        if clash is None and len(kept) < cfg["min_candidates"]:
+            kept.append({**moment, "votes": 1})
+        elif clash is not None and clash.get("reserve"):
+            clash["votes"] += 1
 
     # Join candidates that touch or nearly touch, when the result is still one clip's worth of material.
     kept.sort(key=lambda m: m["start_line"])
@@ -1487,6 +1561,7 @@ def merge_candidates(
                 better = cand if (cand["score"], -cand.get("rank", 1)) > (prev["score"], -prev.get("rank", 1)) else prev
                 prev.update(
                     end_line=end_line,
+                    reserve=bool(prev.get("reserve") and cand.get("reserve")),
                     votes=prev["votes"] + cand["votes"],
                     score=better["score"],
                     rank=better.get("rank", 1),
@@ -1568,11 +1643,13 @@ def build_screen(
 
 
 def merge_tiers(candidates: list[dict[str, Any]], limit: int) -> list[dict[str, Any]]:
-    """Cut a candidate list to ``limit`` by votes, score and rank, taking ties evenly across the video."""
+    """Cut a candidate list to ``limit`` by votes, score and rank, taking ties evenly across the video.
+    Reserve candidates always come after the rest."""
     chosen: list[dict[str, Any]] = []
-    tiers: dict[tuple[int, int, int], list[dict[str, Any]]] = {}
+    tiers: dict[tuple[bool, int, int, int], list[dict[str, Any]]] = {}
     for cand in candidates:
-        tiers.setdefault((-min(cand.get("votes", 1), 3), -cand["score"], cand.get("rank", 1)), []).append(cand)
+        key = (bool(cand.get("reserve")), -min(cand.get("votes", 1), 3), -cand["score"], cand.get("rank", 1))
+        tiers.setdefault(key, []).append(cand)
     for key in sorted(tiers):
         room = limit - len(chosen)
         if room <= 0:
@@ -1771,6 +1848,80 @@ def _niche_block(lib: Library, niche: dict[str, Any]) -> str:
     return "\n".join(rows)
 
 
+def _transform_block(lib: Library, defaults: dict[str, Any]) -> str:
+    """The story and motion layers for this edit style, from shared/transformations.yaml."""
+    tr, settings = lib.transformations, defaults["transform"]
+    story, motion = tr["story"], tr["motion"]
+    suited = settings["frames"]
+    frames = []
+    for fid in list(suited) + [f for f in story["frames"] if f not in suited]:
+        frame = story["frames"][fid]
+        mark = " (suits this style)" if fid in suited else ""
+        frames.append(
+            f"`{fid}`{mark}: {frame['use_for']} Hook: {frame['hook']} Beats: {', '.join(frame['beats'])}. "
+            f"Takeaway: {' or '.join(frame['takeaway'])}."
+        )
+
+    def options(group: str) -> str:
+        default = settings[group] if group != "impact" else settings["impact"]
+        rows = []
+        for key in settings["allowed"][group]:
+            is_default = key in default if isinstance(default, list) else key == default
+            rows.append(f"`{key}`{' (default)' if is_default else ''}: {motion[group][key]}")
+        return _bullets(rows)
+
+    out = [
+        (
+            "Both platforms now show fewer people the clips of accounts that re-upload other people's videos without significant "
+            "changes. Captions, the crop, a credit line or a logo do not count. What makes a clip ours is the story layer you "
+            "write for it: commentary, context and analysis in our own words, specific to this clip. Motion only buys attention."
+        ),
+        "",
+        "## Story layer (`story`)",
+        "",
+        "`frame` is the arc the clip follows:",
+        _bullets(frames),
+        "",
+        (
+            f"`beats`: 0 to {story['max_beats']} short on-screen lines, each shown while its `line` plays, at most "
+            f"{story['beat_max_words']} words. Kinds:"
+        ),
+        _bullets([f"`{k}`: {v}" for k, v in story["beat_kinds"].items()]),
+        "",
+        f"`takeaway`: one closing line shown over the last seconds, at most {story['takeaway_max_words']} words, or `null`. Kinds:",
+        _bullets([f"`{k}`: {v}" for k, v in story["takeaway_kinds"].items()]),
+        "",
+        "Rules:",
+        _bullets(story["rules"]),
+        "",
+        f"## Motion layer (`motion`): energy ceiling for this edit style is {settings['energy']}",
+        "",
+        "`text`, how the hook card, beats and takeaway come on screen:",
+        options("text"),
+        "",
+        "`camera`:",
+        options("camera"),
+        "",
+        f"`impact`, effects on `impact_lines` (the payoff, the number, the punchline; at most {settings['max_impacts']} lines):",
+        options("impact"),
+        "",
+        "`grade`:",
+        options("grade"),
+        "",
+        f"`progress_bar`: {motion['extras']['progress_bar']} Default here: {str(settings['progress_bar']).lower()}.",
+        "",
+        (
+            "Start from the defaults. Change one only when this clip calls for it: calmer for a sad or serious moment, more energy "
+            "for a high-stakes reveal. Never let motion land on top of a punchline before it is spoken."
+        ),
+        "",
+        "## The first second (every clip)",
+        "",
+        _bullets(tr["stopper"]),
+    ]
+    return "\n".join(out)
+
+
 def _campaign_block(campaign: dict[str, Any]) -> str:
     return "\n".join(
         [
@@ -1822,10 +1973,18 @@ def _defaults_block(lib: Library, defaults: dict[str, Any], vertical: bool) -> s
 
 
 def schema_final_pick(
-    lib: Library, format_id: str, genre_id: str, *, second_genre_id: str | None = None, vertical: bool = False, max_clips: int | None = None
+    lib: Library,
+    format_id: str,
+    genre_id: str,
+    *,
+    second_genre_id: str | None = None,
+    vertical: bool = False,
+    max_clips: int | None = None,
+    niche_id: str | None = None,
 ) -> dict[str, Any]:
     limits = lib.limits
-    defaults = resolve_edit_defaults(lib, format_id, genre_id, vertical=vertical)
+    defaults = resolve_edit_defaults(lib, format_id, genre_id, niche_id, vertical)
+    story_cfg, allowed = lib.transformations["story"], defaults["transform"]["allowed"]
     integer, string = {"type": "integer"}, {"type": "string"}
     score = {"type": "integer", "minimum": 0, "maximum": 10}
 
@@ -1856,6 +2015,31 @@ def schema_final_pick(
             "emphasis_words": {"type": "array", "items": string},
             "speaker_lines": {"type": "array", "items": integer},
             "punch_in_lines": {"type": "array", "items": integer},
+            "story": _enum_schema(
+                {
+                    "frame": {"enum": list(story_cfg["frames"])},
+                    "beats": {
+                        "type": "array",
+                        "maxItems": story_cfg["max_beats"],
+                        "items": _enum_schema(
+                            {"line": integer, "text": {"type": "string", "minLength": 1}, "kind": {"enum": list(story_cfg["beat_kinds"])}}
+                        ),
+                    },
+                    "takeaway": nullable(
+                        _enum_schema({"text": {"type": "string", "minLength": 1}, "kind": {"enum": list(story_cfg["takeaway_kinds"])}})
+                    ),
+                }
+            ),
+            "motion": _enum_schema(
+                {
+                    "text": {"enum": allowed["text"]},
+                    "camera": {"enum": allowed["camera"]},
+                    "impact": {"type": "array", "items": {"enum": allowed["impact"]}, "uniqueItems": True},
+                    "impact_lines": {"type": "array", "items": integer},
+                    "grade": {"enum": allowed["grade"]},
+                    "progress_bar": {"type": "boolean"},
+                }
+            ),
             "ending": {"enum": list(ENDINGS)},
             "series": nullable(
                 _enum_schema(
@@ -1897,11 +2081,14 @@ def _candidate_blocks(lines: list[dict[str, Any]], candidates: list[dict[str, An
     by_n = {line["n"]: line for line in lines}
     blocks = []
     for cand in candidates:
+        reserve = ", reserve" if cand.get("reserve") else ""
         header = (
             f"=== Candidate {cand['id']} | suggested lines {cand['start_line']}-{cand['end_line']} "
-            f"(about {cand.get('approx_s', '?')} s) | hint: type={cand.get('type', OTHER_TYPE)}, votes={cand.get('votes', 1)} ==="
+            f"(about {cand.get('approx_s', '?')} s) | hint: type={cand.get('type', OTHER_TYPE)}, votes={cand.get('votes', 1)}{reserve} ==="
         )
         rows = [header]
+        if cand.get("judge_note"):
+            rows.append(f"Judge: {cand['judge_note']}")
         if cand.get("about"):
             rows.append(f"Hint, about: {cand['about']}")
         if cand.get("quote"):
@@ -1983,6 +2170,17 @@ def build_final_pick(
             "campaign_block": _campaign_block(campaign) if campaign else "",
             "defaults_block": _defaults_block(lib, defaults, vertical),
             "style_block": _style_block(lib, lib.edit_styles[defaults["edit_style"]]),
+            "transform_block": _transform_block(lib, defaults),
+            "default_frame": defaults["transform"]["frames"][0],
+            "default_text_motion": defaults["transform"]["text"],
+            "default_camera": defaults["transform"]["camera"],
+            "default_impact": json.dumps(defaults["transform"]["impact"]),
+            "default_grade": defaults["transform"]["grade"],
+            "default_progress_bar": str(defaults["transform"]["progress_bar"]).lower(),
+            "max_impacts": defaults["transform"]["max_impacts"],
+            "beat_max_words": lib.transformations["story"]["beat_max_words"],
+            "max_beats": lib.transformations["story"]["max_beats"],
+            "takeaway_max_words": lib.transformations["story"]["takeaway_max_words"],
             "hook_format": (
                 '"KICKER | HEADLINE", or the headline alone'
                 if defaults["hook"]["type"] == "kicker_title"
@@ -2043,7 +2241,9 @@ def build_final_pick(
             "candidate_blocks": _candidate_blocks(lines, candidates) or "<no candidates>",
         },
     )
-    schema = schema_final_pick(lib, format_id, genre_id, second_genre_id=second_id, vertical=vertical, max_clips=max_clips)
+    schema = schema_final_pick(
+        lib, format_id, genre_id, second_genre_id=second_id, vertical=vertical, max_clips=max_clips, niche_id=niche_id
+    )
     meta = {
         "tokens": estimate_tokens(system) + estimate_tokens(user),
         "defaults": defaults,
@@ -2182,6 +2382,46 @@ def weighted_score(scores: dict[str, Any], weights: dict[str, float]) -> float:
     return round(sum(float(scores[key]) * weights[key] for key in SCORE_KEYS) * 10, 1)
 
 
+def _check_story(lib: Library, clip: dict[str, Any], kept: list[int], by_n: dict[int, dict[str, Any]]) -> tuple[list[str], list[str]]:
+    """Problems and warnings for a clip's story layer: beats on kept lines, short, our own words, no bait."""
+    cfg = lib.transformations["story"]
+    problems: list[str] = []
+    warnings: list[str] = []
+    story = clip["story"]
+    note_lines = {note["line"] for note in clip["annotations"]}
+    previous: float | None = None
+    for beat in sorted(story["beats"], key=lambda b: b["line"]):
+        label = f'beat "{beat["text"]}"'
+        if beat["line"] not in kept:
+            problems.append(f"{label} is on line {beat['line']}, which is outside the clip or dropped")
+            continue
+        if beat["line"] in note_lines:
+            problems.append(f"{label} shares line {beat['line']} with an annotation; one piece of text at a time")
+        if _word_count(beat["text"]) > cfg["beat_max_words"]:
+            problems.append(f"{label} has more than {cfg['beat_max_words']} words")
+        said = set(tokens(by_n[beat["line"]]["text"]))
+        words = tokens(beat["text"])
+        if len(words) >= 4 and sum(1 for w in words if w in said) / len(words) >= 0.8:
+            problems.append(f"{label} repeats what is said on line {beat['line']}; beats must add something in our own words")
+        at = by_n[beat["line"]]["start"]
+        clip_end = by_n[max(kept)]["end"]
+        if story["takeaway"] and clip_end - at < 4.0:
+            warnings.append(f"{label} starts in the last 4 s, where the takeaway shows; it will likely be skipped")
+        if previous is not None and at - previous < cfg["min_gap_s"]:
+            warnings.append(f"{label} comes less than {cfg['min_gap_s']} s after the previous beat; the renderer may shorten one")
+        previous = at
+    if story["takeaway"] and _word_count(story["takeaway"]["text"]) > cfg["takeaway_max_words"]:
+        problems.append(f"takeaway has more than {cfg['takeaway_max_words']} words")
+    on_screen = [clip["hook_card"], clip["caption"]] + [b["text"] for b in story["beats"]]
+    on_screen += [story["takeaway"]["text"]] if story["takeaway"] else []
+    for text in on_screen:
+        low = " ".join(tokens(text))
+        bait = next((phrase for phrase in cfg["bait_phrases"] if " ".join(tokens(phrase)) in low), None)
+        if bait:
+            problems.append(f'"{text}" is engagement bait ("{bait}"); Instagram cuts reach for it')
+    return problems, warnings
+
+
 def check_final_pick(
     lib: Library,
     answer: Any,
@@ -2206,7 +2446,9 @@ def check_final_pick(
     """
     limits, gen = lib.limits, _need(lib.genres, genre_id, "genre")
     defaults = resolve_edit_defaults(lib, format_id, genre_id, niche_id, vertical)
-    schema = schema_final_pick(lib, format_id, genre_id, second_genre_id=second_genre_id, vertical=vertical, max_clips=max_clips)
+    schema = schema_final_pick(
+        lib, format_id, genre_id, second_genre_id=second_genre_id, vertical=vertical, max_clips=max_clips, niche_id=niche_id
+    )
     errors = [e.split(": ", 1)[1] for e in _schema_problems(schema, answer, "answer")]
     warnings: list[str] = []
     if errors:
@@ -2314,6 +2556,9 @@ def check_final_pick(
                 problems.append(f"annotation on line {note['line']} is outside the clip or on a dropped line")
             if _word_count(note["text"]) > limits["annotation_max_words"]:
                 problems.append(f'annotation "{note["text"]}" has more than {limits["annotation_max_words"]} words')
+        story_problems, story_warnings = _check_story(lib, clip, kept, by_n)
+        problems += story_problems
+        warnings += [f"{tag}: {w}" for w in story_warnings]
 
         clip_tokens = [tok for n in kept for tok in tokens(by_n[n]["text"])]
         emphasis = [w for w in clip["emphasis_words"] if _find_run(clip_tokens, tokens(w)) >= 0]
@@ -2334,6 +2579,14 @@ def check_final_pick(
             punch_lines = []
         else:
             punch_lines = punch_lines[: defaults["punch_in"]["max_per_clip"]]
+        motion = dict(clip["motion"])
+        impact_lines = [n for n in dict.fromkeys(motion["impact_lines"]) if n in kept]
+        if len(impact_lines) != len(motion["impact_lines"]):
+            warnings.append(f"{tag}: ignored impact_lines outside the clip or repeated")
+        if len(impact_lines) > defaults["transform"]["max_impacts"]:
+            warnings.append(f"{tag}: kept the first {defaults['transform']['max_impacts']} impact lines (this style's limit)")
+            impact_lines = impact_lines[: defaults["transform"]["max_impacts"]]
+        motion["impact_lines"] = impact_lines if motion["impact"] else []
 
         if clip["ending"] == "cliffhanger" and not clip["series"]:
             problems.append("ending 'cliffhanger' needs a series with the next part in this answer")
@@ -2375,9 +2628,13 @@ def check_final_pick(
             errors += [f"{tag}: {p}" for p in problems]
             continue
         drop_ranges = [[round(by_n[n]["start"], 3), round(by_n[n]["start"] + line_span(n), 3)] for n in drops]
+        if motion["progress_bar"] and duration <= 30:
+            motion["progress_bar"] = False
+            warnings.append(f"{tag}: progress bar turned off; it is only for clips over 30 s")
         resolved.append(
             {
                 **clip,
+                "motion": motion,
                 "emphasis_words": emphasis,
                 "speaker_lines": speaker_lines,
                 "punch_in_lines": punch_lines,

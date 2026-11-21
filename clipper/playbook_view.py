@@ -36,14 +36,104 @@ STAGES = [
         "Shortlist",
         "Local Llama, once per 2-minute window",
         "shortlist",
-        "Finds up to 2 strong moments per window using the genre's signals.",
+        "Finds up to 3 moments per window using the genre's signals; 5-6 scores wait in reserve.",
     ),
-    ("4", "Merge", "Code", None, "Votes across overlapping windows, joins neighbours, drops invented quotes, adds context."),
-    ("5", "Screen", "Claude, only if more than 15 candidates", "screen", "Keeps the candidates worth a full look."),
-    ("6", "Final pick", "Claude", "final_pick", "Chooses the clips and writes the full edit specification for each."),
-    ("7", "Check and repair", "Code, then Claude once", "repair", "About 30 checks; precise errors go back for one repair round."),
-    ("8", "Post text", "Code", None, "Appends the licence credit and the hashtags."),
+    ("4", "Merge", "Code", None, "Votes across windows, joins neighbours, drops invented quotes, fills the first set to 10 candidates."),
+    ("5", "Screen", "Claude, only if more than 20 candidates", "screen", "Keeps the 15 worth a full look."),
+    (
+        "6",
+        "Judge",
+        "Claude, deeper reasoning",
+        "judge",
+        "Scores every candidate, applies the gates, keeps the best 5, routes each to YouTube, Instagram or both.",
+    ),
+    ("7", "Final pick", "Claude", "final_pick", "Writes the cut, captions, story layer and motion for each winner."),
+    ("8", "Check and repair", "Code, then Claude once", "repair", "About 40 checks; precise errors go back for one repair round."),
+    ("9", "Post text", "Code", None, "Appends the licence credit and the hashtags."),
 ]
+
+
+def judge_section(lib: pl.Library) -> str:
+    """The judge's rubric, gates and genre lenses."""
+    from clipper import judge as jd
+
+    judge = jd.load_judge()
+    rubric = judge.rubric
+    weights = rubric["weights"]
+    rows = "".join(
+        f"<tr><td><code>{esc(key)}</code><br><span class=small>{esc(crit['name'])}</span></td><td>{weights['youtube'][key]}</td>"
+        f"<td>{weights['instagram'][key]}</td><td>{esc(crit['question'])}<div class=small>"
+        + "<br>".join(f"<b>{esc(band)}</b> {esc(text)}" for band, text in crit["anchors"].items())
+        + f"</div></td><td class=small>{esc(crit['evidence'])}</td></tr>"
+        for key, crit in rubric["criteria"].items()
+    )
+    rows += (
+        f"<tr><td><code>length_fit</code><br><span class=small>computed</span></td><td>{weights['youtube']['length_fit']}</td>"
+        f"<td>{weights['instagram']['length_fit']}</td><td colspan=2 class=small>YouTube "
+        + ", ".join(f"{a}-{b if b < 9999 else '+'} s: {sc}" for a, b, sc in rubric["length_fit"]["youtube"])
+        + "<br>Instagram "
+        + ", ".join(f"{a}-{b if b < 9999 else '+'} s: {sc}" for a, b, sc in rubric["length_fit"]["instagram"])
+        + "</td></tr>"
+    )
+    gates = "".join(
+        f"<tr><td><code>{esc(g)}</code></td><td>{esc(v['applies'])}</td><td>{esc(v['rule'])}</td></tr>" for g, v in rubric["gates"].items()
+    )
+    lenses = "".join(
+        f"<tr><td><code>{esc(name)}</code></td><td>{esc(lens['in_point'])}</td><td>{esc(lens['out_point'])}</td>"
+        f"<td>{bullets(lens['reject'])}</td><td class=small>{esc(lens['evidence'])}</td></tr>"
+        for name, lens in judge.lenses.items()
+    )
+    return (
+        f"<p>Claude judges every candidate from the local model, keeps up to {rubric['keep']} with at least {rubric['min_total']} "
+        f"on their best platform, and recommends both platforms when the totals are within {rubric['route_margin']} points. "
+        f"Effort: <code>{esc(rubric['run']['effort'])}</code>. Source: <code>judge/</code>, evidence in "
+        "<code>reports/Shorts and Reels clip ranking.md</code>. Every weight is a starting value to re-fit on real results.</p>"
+        f"<div class=tablewrap><table><thead><tr><th>Criterion</th><th>YouTube</th><th>Instagram</th><th>Question and anchors</th>"
+        f"<th>Evidence</th></tr></thead><tbody>{rows}</tbody></table></div>"
+        f"<h3>Hard gates</h3><div class=tablewrap><table><thead><tr><th>Gate</th><th>Blocks</th><th>Rule</th></tr></thead><tbody>{gates}</tbody></table></div>"
+        f"<h3>Genre lenses</h3><div class=tablewrap><table><thead><tr><th>Genre</th><th>Strong start</th><th>Strong end</th><th>Reject</th>"
+        f"<th>Evidence</th></tr></thead><tbody>{lenses}</tbody></table></div>"
+        f"<h3>What the feeds reward</h3>{markdown(judge.platforms)}"
+    )
+
+
+def transform_section(lib: pl.Library) -> str:
+    """The story layer and the motion layer."""
+    tr = lib.transformations
+    story, motion = tr["story"], tr["motion"]
+    frames = "".join(
+        f"<tr><td><code>{esc(fid)}</code></td><td>{esc(f['use_for'])}</td><td>{esc(f['hook'])}</td>"
+        f"<td>{chips(f['beats'])}</td><td>{chips(f['takeaway'])}</td></tr>"
+        for fid, f in story["frames"].items()
+    )
+    kinds = "".join(f"<tr><td><code>{esc(k)}</code></td><td>beat</td><td>{esc(v)}</td></tr>" for k, v in story["beat_kinds"].items())
+    kinds += "".join(
+        f"<tr><td><code>{esc(k)}</code></td><td>takeaway</td><td>{esc(v)}</td></tr>" for k, v in story["takeaway_kinds"].items()
+    )
+    groups = "".join(
+        f"<tr><td><b>{esc(group)}</b></td><td>"
+        + "<br>".join(f"<code>{esc(k)}</code> {esc(v)}" for k, v in motion[group].items())
+        + "</td></tr>"
+        for group in ("text", "camera", "impact", "grade", "extras")
+    )
+    presets = "".join(
+        f'<tr><td><a href="#style-{esc(sid)}"><code>{esc(sid)}</code></a></td><td>{esc(p["energy"])}</td><td>{chips(p["frames"])}</td>'
+        f"<td><code>{esc(p['text'])}</code></td><td><code>{esc(p['camera'])}</code></td><td>{chips(p['impact'])}</td>"
+        f"<td><code>{esc(p['grade'])}</code></td><td>{'yes' if p['progress_bar'] else '-'}</td></tr>"
+        for sid, p in tr["style_presets"].items()
+    )
+    return (
+        "<p>The <b>story layer</b> makes each clip ours (commentary, context and analysis written for that clip); the "
+        "<b>motion layer</b> buys attention in the first seconds. Source: <code>shared/transformations.yaml</code>.</p>"
+        f"<h3>Story frames</h3><div class=tablewrap><table><thead><tr><th>Frame</th><th>Use for</th><th>Hook</th><th>Beats</th>"
+        f"<th>Takeaway</th></tr></thead><tbody>{frames}</tbody></table></div>"
+        f"<h3>Beat and takeaway kinds</h3><div class=tablewrap><table><tbody>{kinds}</tbody></table></div>"
+        f"<h3>Rules</h3>{bullets(story['rules'])}"
+        f"<h3>Motion vocabulary</h3><div class=tablewrap><table><tbody>{groups}</tbody></table></div>"
+        f"<h3>Defaults per edit style</h3><div class=tablewrap><table><thead><tr><th>Style</th><th>Energy</th><th>Frames</th><th>Text</th>"
+        f"<th>Camera</th><th>Impact</th><th>Grade</th><th>Progress bar</th></tr></thead><tbody>{presets}</tbody></table></div>"
+        f"<h3>The first second</h3>{bullets(tr['stopper'])}"
+    )
 
 
 def esc(value: Any) -> str:
@@ -525,6 +615,8 @@ def render(lib: pl.Library) -> str:
     nav = [
         ("overview", "Overview"),
         ("styles", f"Edit styles ({len(lib.edit_styles)})"),
+        ("judge", "The judge"),
+        ("transform", "Story and motion"),
         ("research", "Viral Shorts study"),
         ("niches", f"Niches ({len(lib.niches)})"),
         ("explorer", "Pair explorer"),
@@ -569,6 +661,8 @@ def render(lib: pl.Library) -> str:
 <p class="muted">The look and structure of each kind of clip, learned from viral Shorts. Each source gets one style from its genre and format (or its niche's choice); the style sets the captions, colour, hook card, framing and labels. Source: <code>edit_styles/*.yaml</code></p>
 {"".join(style_card(lib.edit_styles[s], lib) for s in sorted(lib.edit_styles))}</section>
 
+<section id="judge"><h2>The judge</h2>{judge_section(lib)}</section>
+<section id="transform"><h2>Story and motion</h2>{transform_section(lib)}</section>
 <section id="research"><h2>Viral Shorts study</h2>
 <p class="muted">Shorts watched frame by frame (nothing downloaded), most with 250K+ likes, weighted to the US, UK and Australia. Source: <code>research/</code></p>
 <div class="tablewrap"><table><thead><tr><th>Short</th><th>Market</th><th>Likes</th><th>Length</th><th>Style</th><th>What we saw</th></tr></thead><tbody>{research_rows}</tbody></table></div>

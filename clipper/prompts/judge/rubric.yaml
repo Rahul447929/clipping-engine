@@ -1,0 +1,175 @@
+# The judge: Claude scores every candidate clip the local model found and keeps the best few.
+#
+# Built from reports/Shorts and Reels clip ranking.md (November 2026). The
+# criteria and gates are evidenced there; every number (weights, anchors, the
+# length scores, the routing margin) is an inferred starting value, to be
+# re-fitted on the accounts' own results (see `recalibrate` at the end).
+# Weights live here so that re-fitting is a config change, not a code change.
+
+keep: 5                 # most clips kept per source (fewer for short sources, see limits.min_source_s_per_clip)
+min_total: 60           # a kept clip needs at least this on its best platform (0-100)
+route_margin: 10        # recommend both platforms when neither is gated and their totals are this close
+run:
+  effort: high          # Claude Code --effort for the judge call: low, medium, high, xhigh or max. max took 7.6 min and ~50k output tokens for 4 candidates
+  timeout_s: 1800
+
+# Scored by the judge, 0 to 10. `length_fit` is computed by the pipeline from
+# the clip's length, not scored by the judge.
+criteria:
+  hook:
+    name: Hook (staying past the opening)
+    question: Would a stranger scrolling past stop and stay past the first three seconds?
+    anchors:
+      "0-2": "Opens on filler, a greeting, backstory, or a pronoun with nothing to point at."
+      "5": "Clear, but generic; nothing specific in the first sentence."
+      "8": "The speaker is on screen talking from the first frame, with a specific claim, number or conflict in the first sentence."
+      "10": "All of that, plus a surprise or a concrete gap, and hook text that adds context. Question openers and vague teasers lose points."
+    evidence: "YouTube 'stayed to watch'; Instagram 3-second skip rate and its <3 s / >3 s / >5 s / >11 s predictions; most skips happen in the first 5 s."
+  payoff:
+    name: Payoff and completeness (holding to the end)
+    question: Does the gap the opening creates close inside the clip, and does it end right after?
+    anchors:
+      "0-2": "Ends before the answer, the punchline or the reveal; or promises what it never delivers."
+      "5": "The point arrives, weakly or buried in the middle."
+      "8": "One idea, the payoff in the final third, ends within 1-4 s of it."
+      "10": "All of that with an emotional turn on the way and no dead air."
+    evidence: "Average percentage viewed among those who stayed; Instagram compares completion with reels of the same length."
+  emotion:
+    name: Emotional intensity
+    question: How strongly will a viewer feel something high-arousal (awe, amusement, excitement, inspiration, tension)?
+    anchors:
+      "0-2": "Flat, purely informational, or sad without any lift."
+      "5": "Mild interest or a smile."
+      "8": "A real laugh, a gasp, visible emotion in the speaker."
+      "10": "Peak moment: the room erupts, the reveal lands hard, goosebumps."
+    evidence: "Berger and Milkman 2012: awe +30 %, anger +34 %, sadness -16 % chance of being widely shared per standard deviation; arousal drives sharing."
+  shareability:
+    name: Shareability (sends)
+    question: Who exactly would someone send this to, and why? Name the recipient.
+    anchors:
+      "0-2": "Nobody forwards it."
+      "5": "Mildly interesting; maybe a like."
+      "8": "You can name the recipient and the reason (useful, says something about the sender, too good to keep)."
+      "10": "An instant send to a specific group chat, or a save to use later."
+    evidence: "Instagram: sends per reach count slightly more for non-followers; practical value +30 %, interest +25 %. Anger and attacks on groups add risk, not score."
+  standalone:
+    name: Standalone clarity
+    question: Can a first-time viewer, watching muted with captions, tell who is speaking, what is at stake and what every term means?
+    anchors:
+      "0-2": "Needs the episode (this is also gate needs_context)."
+      "5": "Followable, with one gap a label could fill."
+      "8": "Fully clear with the labels and beats we will add."
+      "10": "Clear from the words alone."
+    evidence: "Processing ease holds attention; content that needs context loses viewers early."
+  added_value:
+    name: Added value (originality we can add)
+    question: How much genuine context, narrative and analysis can our story layer add to this moment, so the post is a new work and not a re-upload?
+    anchors:
+      "0": "Only captions and a crop would change; nothing true and specific to add."
+      "3": "A context hook card (who, why) is all it can carry."
+      "6": "Story beats and a takeaway can add real facts, stakes and analysis the speaker leaves out."
+      "8": "A narrative edit around one thesis, built from this moment and its context, without inventing claims."
+      "10": "Own-voice commentary or analysis (not possible in the current pipeline, so do not score above 8)."
+    evidence: "YouTube 1 Oct 2026 and Instagram 30 Apr 2026: re-uploads without significant changes lose reach; captions, reframing, credits and template edits do not count; commentary, context text, narrative and voiceover do."
+  topic:
+    name: Topic clarity, search and follow intent
+    question: Is the niche obvious within seconds, is the subject searchable (a named person, a question answered), and would a viewer want more from this account?
+    anchors:
+      "0-2": "Off-niche or impossible to place."
+      "5": "On topic but generic."
+      "8": "Clearly in the niche, a searchable subject."
+      "10": "A named, searched-for subject squarely in the niche, and a reason to follow for more."
+    evidence: "Shorts appear in search; Instagram predicts follows and lets viewers pick topics (Your Algorithm)."
+  discussion:
+    name: Discussion potential
+    question: Will it get thoughtful replies (a moderate, debatable claim), without tipping into outrage?
+    anchors:
+      "0": "Nothing to discuss, or outrage bait."
+      "5": "People might share their own experience."
+      "10": "A fair debate people will take sides on."
+    evidence: "Chen and Berger 2013: moderate controversy maximises discussion; it falls off at the extremes."
+  loop:
+    name: Loopability
+    question: Does the last line flow into the first, or does the ending reframe the opening, at no cost to clarity?
+    anchors:
+      "0": "No loop."
+      "5": "The ending echoes the opening."
+      "10": "Replaying is almost automatic."
+    evidence: "Practitioner claims only; weighted lightly."
+
+# Platform weights (sum to 100). Hook leads on both; sends nearly double on
+# Instagram because new accounts reach almost only non-followers.
+weights:
+  youtube:   {hook: 25, payoff: 20, emotion: 12, shareability: 10, standalone: 8, added_value: 10, topic: 6, discussion: 3, length_fit: 4, loop: 2}
+  instagram: {hook: 22, payoff: 17, emotion: 12, shareability: 18, standalone: 7, added_value: 12, topic: 6, discussion: 3, length_fit: 1, loop: 2}
+
+# Length fit is computed from the clip's length: [from_s, to_s, score].
+length_fit:
+  youtube:   [[0, 10, 5], [10, 15, 8], [15, 35, 10], [35, 45, 7], [45, 60, 5], [60, 9999, 2]]
+  instagram: [[0, 10, 5], [10, 15, 8], [15, 180, 10], [180, 9999, 0]]
+
+# Hard gates. The judge names any that apply; `applies` says which platform
+# loses the clip. A clip gated on both is rejected.
+gates:
+  needs_context:
+    applies: both
+    rule: "Fails the stranger test: the first line leans on something outside the clip ('he', 'that', 'like I said' with nothing to point at), or a first-time viewer could not say what the point was."
+  no_payoff:
+    applies: both
+    rule: "Ends before the answer, punchline or reveal, or the opening promises something the clip does not deliver."
+  claim_over_60:
+    applies: youtube
+    rule: "Longer than 60 s AND contains claimable material: third-party music, broadcast or film footage, sports footage, a licensed overlay. YouTube blocks such a Short worldwide. The pipeline applies it from your `claim_risk` and the length."
+  too_long_for_reels:
+    applies: instagram
+    rule: "180 s or longer: Instagram does not recommend it to non-followers. The pipeline applies it from the length."
+  financial_advice:
+    applies: both
+    rule: "Reads as a personal recommendation to buy or sell a named product, share, coin or fund (UK FCA and Australian ASIC rules)."
+  not_recommendable_instagram:
+    applies: instagram
+    rule: "Politics, elections or social issues; exaggerated health claims. Instagram does not recommend these to non-followers. YouTube is still possible."
+  harmful:
+    applies: both
+    rule: "Slurs, personal attacks, mocking a group, or health and safety misinformation."
+  sponsor_or_promo:
+    applies: both
+    rule: "A sponsor read, an advert, a plug for the show or a product, or a call to like and subscribe."
+  third_party_marks:
+    applies: instagram
+    rule: "The transcript or source facts show the footage carries another account's watermark, a broadcaster logo or another clipper's edit."
+
+# Why a candidate was rejected, so the local model's choices can be improved.
+failure_codes:
+  slow_start: "The opening is filler, backstory or small talk."
+  needs_context: "Depends on something said earlier in the video."
+  no_payoff: "Never lands, or stops before it lands."
+  trails_off: "Lands, then keeps going."
+  too_long: "Too long for the idea it carries."
+  two_ideas: "Two separate points in one clip."
+  inside_joke: "Only funny or clear to people who know the show."
+  weak_moment: "Complete, but ordinary; nothing a stranger stops for."
+  duplicate: "Makes the same point as a better candidate."
+  risky: "Hits a gate (advice, harm, politics, promo, rights)."
+  not_ours: "Too little we can add; it would be a plain re-upload."
+
+# Questions the judge must answer in writing for each kept clip, so every
+# score can be checked by the person who approves it.
+evidence_fields:
+  first_line: "The first spoken words of the clip, copied from the transcript."
+  payoff_line: "The words where the payoff lands, copied from the transcript."
+  recipient: "Who would be sent this, and why (for shareability)."
+  added_value_plan: "What our story layer will add: the context, stakes or analysis, in one sentence."
+
+# After posting: which result checks which criterion (see the report's last section).
+recalibrate:
+  - {criterion: hook, youtube: "stayed to watch % (viewed vs swiped away)", instagram: "3-second skip rate"}
+  - {criterion: payoff, youtube: "average percentage viewed among those who stayed", instagram: "average watch time, compared within the same length bucket"}
+  - {criterion: shareability, youtube: "shares per engaged view", instagram: "sends per reach, saves"}
+  - {criterion: emotion, youtube: "likes per engaged view", instagram: "likes per reach"}
+  - {criterion: discussion, youtube: "comments per engaged view", instagram: "comments per reach"}
+  - {criterion: topic, youtube: "subscribers gained, search traffic share", instagram: "follows, profile visits"}
+  - {criterion: added_value, youtube: "non-subscriber reach, monetisation flags", instagram: "non-follower reach, Account Status"}
+  - {rule: "Never use the public Shorts view count: it counts every start and replay. Use engaged views."}
+  - {rule: "Once each platform has about 30 posted clips, rank-correlate each criterion with its result; cut the weight of any criterion with no relationship. With 100+ clips, fit the weights and blend them with these."}
+  - {rule: "Now and then approve a rank-6 or rank-7 clip, so the judge is not only ever tested on its own picks."}

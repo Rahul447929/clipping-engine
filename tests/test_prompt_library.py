@@ -258,9 +258,13 @@ def test_check_shortlist_keeps_only_grounded_moments(lib, podcast_lines):
     assert any("not in the transcript" in note for note in notes)
 
     weak = {
-        "moments": [{"about": "x", "start_line": first, "end_line": first + 1, "quote": window[0]["text"], "type": "other", "score": 5}]
+        "moments": [{"about": "x", "start_line": first, "end_line": first + 1, "quote": window[0]["text"], "type": "other", "score": 4}]
     }
     assert pl.check_shortlist(lib, weak, window) == ([], [])
+    weak["moments"][0]["score"] = 5  # decent but not strong: kept in reserve
+    reserve, _ = pl.check_shortlist(lib, weak, window)
+    assert len(reserve) == 1 and reserve[0]["reserve"] is True
+    assert kept[0]["reserve"] is False
     outside = {
         "moments": [{"about": "x", "start_line": last + 50, "end_line": last + 60, "quote": window[0]["text"], "type": "other", "score": 9}]
     }
@@ -314,6 +318,25 @@ def test_merge_counts_votes_joins_neighbours_and_adds_context(lib, podcast_lines
     candidates = pl.merge_candidates(lib, moments, podcast_lines, "business_money")
     assert [(c["id"], c["start_line"], c["end_line"], c["votes"]) for c in candidates] == [("c01", 15, 31, 3), ("c02", 90, 100, 1)]
     assert candidates[0]["ctx_start"] < 15 and candidates[0]["ctx_end"] > 31
+
+
+def test_reserve_moments_only_fill_the_first_set_to_ten(lib, podcast_lines):
+    def moment(n, score, reserve):
+        return {"start_line": n, "end_line": n + 2, "type": "other", "score": score, "rank": 1, "quote": "q", "about": "",
+                "quote_line": n, "reserve": reserve}  # fmt: skip
+
+    strong = [moment(n, 8, False) for n in range(1, 40, 6)]  # 7 distinct strong moments
+    reserves = [moment(n, 6, True) for n in range(46, 106, 6)]  # 10 distinct reserve moments
+    echo = [moment(1, 5, True)]  # a reserve that repeats a strong moment adds nothing
+    found = pl.merge_candidates(lib, strong + reserves + echo, podcast_lines, "business_money")
+    minimum = lib.taxonomy["shortlist"]["min_candidates"]
+    assert len(found) == minimum
+    assert sum(1 for c in found if c.get("reserve")) == minimum - len(strong)
+    assert next(c for c in found if c["start_line"] == 1)["votes"] == 1
+    many = [moment(n, 8, False) for n in range(1, 106, 6)]
+    assert not any(c.get("reserve") for c in pl.merge_candidates(lib, many + reserves, podcast_lines, "business_money"))
+    cut = pl.merge_tiers(found, 8)
+    assert sum(1 for c in cut if c.get("reserve")) == 1  # reserves are cut first
 
 
 def test_cut_takes_ties_from_across_the_video(lib, podcast_lines):
