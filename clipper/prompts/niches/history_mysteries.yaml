@@ -23,13 +23,15 @@ post_footer: ""
 supply:
   open_content: high
   campaigns: rare
-  notes: Public-domain newsreels and archival films (Internet Archive, Prelinger, US government archives) are plentiful; check each item. Modern true-crime shows are not open.
+  notes: YouTube Creative Commons history lectures, talks and podcasts from trusted channels today. Public-domain newsreels and archival films (Internet Archive, Prelinger, US government archives) later, checked item by item. Modern true-crime shows are not open.
 extra_look_for:
   - "A strange detail that makes people need the rest of the story"
 extra_avoid:
   - "Naming living private people as guilty"
   - "Graphic violence or victims' personal details"
+  - "Recent or ongoing criminal cases (UK contempt-of-court risk)"
+  - "Simulated or AI voices of real victims"
 title_rules:
   - "Add '(Part N)' when the clip is part of a series"
 caption_rules:
-  - "End with 'What do you think happened?' or a similar question"
+  - "End with a specific question about the case or the period ('Which detail would you have missed?'), never one inviting speculation about private people"

@@ -18,7 +18,7 @@ Any change to a decision (stack, models, rules, roadmap, plan) must be made in D
 
 ## Goal
 
-An automated short-form clipping system for YouTube Shorts and Instagram Reels, built and run end to end with Claude Code. Five niches, each with one YouTube and one Instagram account (10 accounts).
+An automated short-form clipping system for YouTube Shorts and Instagram Reels, built and run end to end with Claude Code. Five niches, each with one YouTube and one Instagram account (10 accounts): science and space (`science_space`), history and mysteries (`history_mysteries`), tech and AI (`ai_tech`), podcast and interview stories (`podcast_stories`), business and money (`business_podcasts`). Chosen Nov 23, 2026 by the supply of footage we may legally clip; markets US, UK, Australia and Europe first.
 
 Money model, in order: grow followers on open-content accounts → pay-per-view clipping-program campaigns → affiliate once accounts have traction.
 

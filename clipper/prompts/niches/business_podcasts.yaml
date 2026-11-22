@@ -7,9 +7,9 @@ markets: [US, UK, AU, EU]
 default_genre: business_money
 allowed_genres: [business_money, tech_ai, motivation_mindset]
 usual_formats: [multi_speaker_seated, single_speaker_to_camera, stage_talk]
-language: {speech: [en, hi], write: English}
-audience: Founders, early-career professionals and students in India and abroad, 20 to 35, who want real numbers and lessons rather than hype.
-voice: Direct, specific and calm, like a smart friend who reads balance sheets. Example "She lost ₹40 lakh in her best month. Here is why."
+language: {speech: [en], write: English}
+audience: Founders, early-career professionals and students aged 20 to 35, mainly in the US, UK, Australia and Europe, who want real numbers and lessons rather than hype.
+voice: Direct, specific and calm, like a smart friend who reads balance sheets. Example "She lost $48,000 in her best month. Here is why."
 brand:
   caption_highlight_color: "FDE047"
   emphasis_color: "22C55E"
@@ -22,13 +22,14 @@ post_footer: ""
 supply:
   open_content: low
   campaigns: likely
-  notes: Very few business podcasts use a CC BY licence. Podcasts and founders often run paid clipping campaigns, so this niche is mostly campaign-led.
+  notes: "Some founder talks, startup lectures and independent business podcasts on YouTube are CC BY; check each channel before trusting it. Podcasts and founders often run paid clipping campaigns, so this niche is largely campaign-led. Every clip passes the financial-advice gate (UK FCA, Australian ASIC, ESMA): no buy or sell calls, price predictions or 'risk-free' claims."
 extra_look_for:
   - "A founder admits a mistake and says exactly what it cost"
   - "A guest reveals how their company really works inside"
 extra_avoid:
   - "Get-rich-quick claims and course pitches"
-  - "Advice to buy a specific stock or coin"
+  - "Advice to buy a specific stock or coin, a price prediction, or 'guaranteed' returns"
+  - "Income figures the speaker did not state and nobody can check"
 title_rules:
   - "Name the guest or the company when viewers would recognise it"
 caption_rules:

@@ -1,9 +1,24 @@
 # Clipping Engine: Project Decisions
 
-Phase 0, Step 1. Decided Nov 12, 2026. Updated Nov 21, 2026: the scraper and clipper agents, clipping straight from links, and YouTube Creative Commons videos instead of NASA's library as the source.
+Phase 0, Step 1. Decided Nov 12, 2026. Updated Nov 21, 2026: the scraper and clipper agents, clipping straight from links, and YouTube Creative Commons videos instead of NASA's library as the source. Updated Nov 23, 2026: the five niches.
 
 ## Goal
 An automated short-form clipping system for YouTube Shorts and Instagram Reels, built and run end to end with Claude Code. Five niches, each with one YouTube account and one Instagram account (10 accounts in total).
+
+## The five niches
+Chosen Nov 23, 2026, from the rights-first ranking in `reports/Viral Shorts and Reels by niche.md`: niches ranked first by how much footage we may legally clip, then by audience, money and policy risk.
+
+| Niche | Profile | Why |
+|---|---|---|
+| Science and space | `science_space` | The most rights-cleared footage (Creative Commons lectures and talks); huge audiences on both platforms |
+| History and mysteries | `history_mysteries` | Creative Commons history lectures and podcasts; true crime only within the judge's victim-dignity gate |
+| Tech and AI | `ai_tech` | Creative Commons conference talks; well-paid clipping campaigns; the one niche with surveyed audience worries (Pew) |
+| Podcast and interview stories | `podcast_stories` | The core of paid clipping campaigns; open footage is thin, so campaigns carry it |
+| Business and money | `business_podcasts` | Founder talks and campaigns; every clip passes the financial-advice gate (UK FCA, Australian ASIC, ESMA) |
+
+- Markets: US, UK, Australia and Europe first; India a smaller share. Clips are in English.
+- Not chosen for now: celebrity and talk shows, sports, comedy, gaming and food have bigger audiences but almost no footage we may clip without a campaign. Nature and travel wait until the clipper can see the first frame (its payoff is visual, not in the transcript).
+- Each niche gets one YouTube and one Instagram account, created by hand. The scraper fills all five now; clips wait as pending until the accounts exist.
 
 ## Roadmap
 - Phase 0: Foundation (decisions, accounts, API access, repo, database)
