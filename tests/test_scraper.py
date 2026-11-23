@@ -224,3 +224,16 @@ def test_adding_a_youtube_video_needs_only_its_page_link():
     row = database.select("sources")[0]
     assert out["ok"] and out["queued_for_clipping"]
     assert row["platform"] == "youtube" and row["platform_video_id"] == "abcDEF12345" and row["media_url"] is None
+
+
+def test_campaign_niches_and_disabled_niches(monkeypatch):
+    cfg = {**config.load()["scraper"], "niches": {
+        "music_live": {"campaigns": {}},
+        "science_space": {"enabled": False, "youtube_cc": {"queries": ["q"]}},
+    }}  # fmt: skip
+    monkeypatch.setattr(agent, "settings", lambda: cfg)
+    assert agent.configured_niches() == {"music_live": {"campaigns": {}}}
+    out = agent.cmd_discover(db.LocalDB(), "music_live", do_save=True)
+    assert out["ok"] and out["found"] == [] and "campaign niche" in out["notes"][0]
+    assert agent.cmd_discover(db.LocalDB(), "science_space", do_save=False)["ok"] is False  # disabled: not configured
+    assert not any("YOUTUBE_API_KEY" in p for p in agent.cmd_check(db.LocalDB())["problems"])  # no YouTube niche enabled

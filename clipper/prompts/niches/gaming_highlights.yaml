@@ -33,4 +33,4 @@ extra_avoid:
 title_rules:
   - "Name the game"
 caption_rules:
-  - "Invite people to tag their squad or duo"
+  - "End with a verdict question about the play (W or L, what would you have done); never ask for a tag"

@@ -39,6 +39,12 @@ genre_order:
   - sports
   - cooking_howto
   - visual_wonder
+  - music_dance
+  - skits_challenges
+  - beauty
+  - fashion_style
+  - pets_animals
+  - parenting
   - general
 
 limits:
@@ -234,6 +240,12 @@ packaging:
     sports: 17
     cooking_howto: 26
     visual_wonder: 27
+    music_dance: 10
+    skits_challenges: 23
+    beauty: 26
+    fashion_style: 26
+    pets_animals: 15
+    parenting: 22
     general: 22
 
 # Edit styles (edit_styles/*.yaml): the look and structure learned from viral
@@ -241,6 +253,8 @@ packaging:
 # niche can name its own `edit_style`. The last rule is the default.
 style_routing:
   - {genres: [comedy], style: standup_crowdwork}
+  - {genres: [music_dance, skits_challenges, pets_animals, fashion_style], style: raw_moment}
+  - {genres: [beauty, parenting], style: interview_clean}
   - {genres: [celebrity_pop_culture, film_tv], style: talkshow_moments}
   - {formats: [stream_reaction, gameplay_facecam, vlog_irl, sports_broadcast, hands_on_demo], style: raw_moment}
   - {genres: [visual_wonder, gaming, streamer_irl, sports, cooking_howto], style: raw_moment}

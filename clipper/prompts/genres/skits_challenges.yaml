@@ -1,0 +1,79 @@
+id: skits_challenges
+kind: genre
+name: Skits, pranks and challenges (scripted skits, harmless pranks, competitions)
+summary: Situation-led entertainment that ends on a reveal. The clip must hold both the stakes and the payoff, and no prank or challenge may put anyone at risk.
+
+classify_cues:
+  metadata: ["skit", "prank", "challenge", "last to leave", "for $", "vs", "POV", "scripted", "sketch", "experiment", "competition"]
+  transcript: ["stakes with a number ('$10,000')", "a countdown or an elimination", "a reveal and big reactions [loud] [laughter]"]
+
+audience_intent: Find out who wins or how it ends, then send it to the friend you would do this with.
+moment_signals: [loud, laughter]
+
+shortlist:
+  look_for:
+    - "The stakes stated in one line, then the reveal"
+    - "A skit's turn or twist"
+    - "A genuine reaction to a harmless surprise"
+    - "The final round of a challenge"
+  skip:
+    - "Pranks that frighten or humiliate people"
+    - "Challenges with a risk of injury"
+    - "Intros and sponsor reads"
+
+length_s: {min: 10, ideal: [15, 40], max: 50}
+pacing: {silence_trim: tight, punch_in: normal}
+caption_style: bold_pop
+
+moment_types:
+  - {name: stakes_reveal, description: "The stakes, then who won or what happened."}
+  - {name: skit_twist, description: "A scripted skit up to its turn or moral line."}
+  - {name: harmless_prank, description: "A surprise nobody is hurt or scared by, and the reaction."}
+  - {name: final_round, description: "The last round of a competition and its result."}
+
+hook_formulas:
+  - {pattern: "State the stakes with a number.", example: "Card: 'Last to leave wins $10,000'"}
+  - {pattern: "A POV setup.", example: "'POV: you open the wrong door'"}
+  - {pattern: "A freeze-frame tease just before the reveal, never 'wait for it'.", example: "Card: 'He did not expect this'"}
+
+structure:
+  - "0-2 s: the stakes or the setup"
+  - "Jump cuts through the waiting, with countdown or score beats on screen"
+  - "The reveal and the first genuine reaction, cut within about a second"
+
+ending: End on the reveal and the first genuine reaction; a skit ends on its turn or its moral line.
+
+hook_card:
+  rule: The stakes or the setup in 3 to 6 words, with the number when there is one. Never the outcome.
+  examples: ["Last to leave wins $10,000", "He opened the wrong door"]
+
+annotations:
+  rule: Rounds, timers and scores as running labels; 'scripted' when the source is scripted.
+  examples: ["Round 3", "Scripted skit"]
+
+emphasis_words: The number or the turn word.
+
+title:
+  max_chars: 60
+  patterns: ["<Stakes> (who won?)", "<Setup>, then this happened"]
+  examples: ["Last to leave the circle wins $10,000"]
+
+caption:
+  pattern: Our line on the moment, then a 'what would you do' question.
+  example: "He had one chance to switch.\nWould you take the $10K or the mystery box?"
+
+hashtags:
+  seeds: ["#challenge", "#skit", "#prank", "#funny", "#comedy"]
+
+value_add:
+  - "Round and score labels"
+  - "A cut that keeps the setup and the reveal in one clip"
+  - "Our verdict beat after the reveal"
+
+score_weights: {hook: 0.3, standalone: 0.15, payoff: 0.3, emotion: 0.1, shareability: 0.15}
+
+avoid:
+  - "Pranks with police, weapons, fake emergencies or entering homes"
+  - "Minors or vulnerable people as targets"
+  - "AI-faked prank images"
+  - "Ending before the reveal"

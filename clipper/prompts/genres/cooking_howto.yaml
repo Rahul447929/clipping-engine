@@ -61,8 +61,8 @@ title:
   examples: ["Crispy paneer in 10 minutes", "3-ingredient chocolate mousse"]
 
 caption:
-  pattern: The ingredient or materials list written out by us, then a prompt to save it.
-  example: "Save this for later 📌\n200 g paneer · 2 tbsp cornflour · 1 tsp chilli · oil to shallow fry"
+  pattern: The ingredient or materials list written out by us (that is what earns the save), then a specific question. Never ask them to save it.
+  example: "200 g paneer · 2 tbsp cornflour · 1 tsp chilli · oil to shallow fry\nWhat would you add?"
 
 hashtags:
   seeds: ["#recipe", "#cooking", "#easyrecipe", "#diy", "#howto"]

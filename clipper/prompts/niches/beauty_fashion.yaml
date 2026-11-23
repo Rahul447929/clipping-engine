@@ -1,0 +1,36 @@
+id: beauty_fashion
+kind: niche
+name: Beauty and fashion
+summary: Dermatologist and stylist advice, product verdicts, before-and-afters and outfit formulas. Popular on Instagram, but with almost no rights-cleared long-form footage yet, so it waits for campaigns or permission.
+accounts: {youtube: "", instagram: ""}
+markets: [US, UK, AU, EU]
+default_genre: beauty
+allowed_genres: [beauty, fashion_style, health_fitness]
+usual_formats: [single_speaker_to_camera, multi_speaker_seated, hands_on_demo]
+language: {speech: [en], write: English}
+audience: Adults aged 18 to 40 who want honest product verdicts and simple style rules without the hype.
+voice: Honest friend who checks the ingredients. Example "The $8 one won, except for one thing."
+brand:
+  caption_highlight_color: "FFFFFF"
+  emphasis_color: "EC4899"
+  hook_card: {text_color: "111827", box_color: "FCE7F3"}
+hashtags:
+  always: ["#skincare"]
+  pool: ["#makeup", "#beautytips", "#fashion", "#style", "#outfitideas", "#dermatologist", "#skincareroutine", "#stylingtips"]
+youtube_category: 26
+youtube_tags: [skincare tips, beauty advice, style tips]
+post_footer: ""
+supply:
+  open_content: none
+  campaigns: rare
+  notes: "No beauty or fashion clipping category and no Creative Commons long-form source found (Nov 2026); four beauty creators on Clyper. Runs only with a campaign or written permission."
+extra_look_for:
+  - "A before-and-after in the same light"
+  - "A credentialed expert overturning a common belief"
+extra_avoid:
+  - "Cosmetic procedures, cure claims, filtered results"
+  - "Minors in routines or modelling (gate child_safety)"
+title_rules:
+  - "Name the expert's role or the product"
+caption_rules:
+  - "End with a question about the viewer's own routine or wardrobe"

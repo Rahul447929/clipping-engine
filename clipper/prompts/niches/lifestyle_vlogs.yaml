@@ -1,0 +1,35 @@
+id: lifestyle_vlogs
+kind: niche
+name: Lifestyle and vlogs
+summary: The best moments from creator vlogs and daily-life streams, from vlogger clipping programmes. Uses the streamer lens until this niche is researched on its own.
+accounts: {youtube: "", instagram: ""}
+markets: [US, UK, AU, EU]
+default_genre: streamer_irl
+allowed_genres: [streamer_irl, comedy, visual_wonder]
+usual_formats: [vlog_irl, stream_reaction]
+language: {speech: [en], write: English}
+audience: Fans aged 14 to 30 who follow creators and want the moment without the full vlog.
+voice: Casual fan account, in on the jokes. Example "$50 for the whole day. It went wrong fast."
+brand:
+  caption_highlight_color: "FFFFFF"
+  emphasis_color: "14B8A6"
+  hook_card: {text_color: "000000", box_color: "99F6E4"}
+hashtags:
+  always: ["#vlog"]
+  pool: ["#dayinmylife", "#creator", "#irl", "#lifestyle", "#youtuber", "#funny", "#challenge", "#travelvlog"]
+youtube_category: 22
+youtube_tags: [vlog clips, creator moments, irl]
+post_footer: ""
+supply:
+  open_content: low
+  campaigns: possible
+  notes: "Vlogger programmes on Clyper and about 16 Lifestyle campaigns on Content Rewards (Nov 2026)."
+extra_look_for:
+  - "An arrival, a reveal or a mishap with a clear cause"
+extra_avoid:
+  - "Minors on screen (gate child_safety)"
+  - "Dangerous stunts in public (gate dangerous_act)"
+title_rules:
+  - "Name the creator"
+caption_rules:
+  - "Use the campaign's required tags and disclosure exactly"

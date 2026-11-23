@@ -269,8 +269,20 @@ def save(database: db.Database, sources: list[dict[str, Any]]) -> list[dict[str,
 # ---------------------------------------------------------------------------
 
 
+CAMPAIGN_NOTE = (
+    "campaign niche: nothing to search. Its videos come from the clipping campaigns the owner has joined; "
+    "add each one by hand with scraper.agent add --licence campaign"
+)
+
+
 def configured_niches() -> dict[str, Any]:
-    return settings().get("niches") or {}
+    """The niches the scraper fills this run (a niche with `enabled: false` is kept in the config but skipped)."""
+    niches = settings().get("niches") or {}
+    return {
+        name: {k: v for k, v in (providers or {}).items() if k != "enabled"}
+        for name, providers in niches.items()
+        if (providers or {}).get("enabled", True)
+    }
 
 
 def youtube_key() -> str | None:
@@ -313,9 +325,11 @@ def cmd_discover(database: db.Database, niche_id: str, do_save: bool) -> dict[st
     lib = pl.load_library()
     if niche_id not in lib.niches:
         return {"ok": False, "error": f"niche '{niche_id}' has no profile in clipper/prompts/niches/"}
-    found, held, rejected, unknown = [], [], [], []
+    found, held, rejected, unknown, notes = [], [], [], [], []
     for provider, provider_cfg in providers.items():
-        if provider == "youtube_cc":
+        if provider == "campaigns":
+            notes.append(CAMPAIGN_NOTE)
+        elif provider == "youtube_cc":
             key = youtube_key()
             if not key:
                 return {"ok": False, "kind": "setup", "stop_run": True, "error": "YOUTUBE_API_KEY is missing from .env"}
@@ -340,6 +354,7 @@ def cmd_discover(database: db.Database, niche_id: str, do_save: bool) -> dict[st
         "rejected": rejected[:40],
         "rejected_count": len(rejected),
         "unknown_providers": unknown,
+        "notes": notes,
     }
 
 

@@ -1,0 +1,79 @@
+id: parenting
+kind: genre
+name: Parenting (experts and parents talking; no identifiable children on screen)
+summary: Adults talking about raising children. The payoff is the exact words to say in a hard moment, from someone with the credentials to say it.
+
+classify_cues:
+  metadata: ["parenting", "toddler", "tantrum", "child psychologist", "paediatrician", "raising kids", "teenager", "mum", "mom", "dad", "gentle parenting", "screen time"]
+  transcript: ["'my kid', 'when your child'", "scripts: 'say this instead'", "a credentialed speaker on behaviour"]
+
+audience_intent: Get the exact words for a hard moment with your child, and send them to your partner.
+moment_signals: [laughter, pause]
+
+shortlist:
+  look_for:
+    - "A moment every parent recognises, named plainly"
+    - "An expert reframing a behaviour ('tantrums aren't bad behaviour')"
+    - "The exact words to say in a hard moment"
+    - "A parent's honest mistake and how they repaired it"
+  skip:
+    - "Children shown in distress or identifiable on screen"
+    - "Medical advice for children beyond what the expert states"
+    - "Shaming parents or children"
+
+length_s: {min: 15, ideal: [25, 55], max: 75}
+pacing: {silence_trim: normal, punch_in: sparse}
+caption_style: clean_karaoke
+
+moment_types:
+  - {name: recognisable_moment, description: "A situation every parent knows, named and explained."}
+  - {name: expert_reframe, description: "A credentialed speaker reframes a behaviour."}
+  - {name: script, description: "The exact words to say, and why they work."}
+  - {name: repair_story, description: "A parent's mistake and how they repaired it."}
+
+hook_formulas:
+  - {pattern: "Name the moment in under 10 words.", example: "'When your kid says I hate you...'"}
+  - {pattern: "A credentialed reframe.", example: "'Tantrums aren't bad behaviour'"}
+  - {pattern: "Say this, not that.", example: "Card: 'Say this instead of stop crying'"}
+
+structure:
+  - "0-2 s: the recognisable moment or the reframe"
+  - "Why it happens, in one idea"
+  - "The exact words to say, then cut"
+
+ending: End on the script (the exact words) or the repair line.
+
+hook_card:
+  rule: The moment or the reframe in 3 to 7 words.
+  examples: ["When your kid says I hate you", "Say this instead of stop crying"]
+
+annotations:
+  rule: The speaker's credential (clinical psychologist, paediatrician) and any named study.
+  examples: ["Clinical psychologist", "Pew Research, 2023"]
+
+emphasis_words: The word of the script that matters.
+
+title:
+  max_chars: 70
+  patterns: ["What to say when <moment>", "A child psychologist on <behaviour>"]
+  examples: ["What to say when your kid says I hate you"]
+
+caption:
+  pattern: The script in one line, then a question about the viewer's own family.
+  example: "Name the feeling before you fix the behaviour.\nWhat actually works for bedtime in your house?"
+
+hashtags:
+  seeds: ["#parenting", "#parentingtips", "#momlife", "#dadlife", "#gentleparenting"]
+
+value_add:
+  - "A credential label"
+  - "The script as on-screen text"
+  - "A beat naming why it works"
+
+score_weights: {hook: 0.25, standalone: 0.2, payoff: 0.25, emotion: 0.15, shareability: 0.15}
+
+avoid:
+  - "Identifiable children on screen"
+  - "Content aimed at children (made for kids)"
+  - "Diagnosing children in other people's videos"
+  - "Family-vlog re-uploads"

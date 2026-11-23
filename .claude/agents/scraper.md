@@ -35,6 +35,7 @@ Run these exactly as written, from the repository root. Each prints one JSON obj
 2. Run `niches`. For each niche, run `discover NICHE --save` once.
    - If a result has `stop_run` true (the local model or the database is down, the YouTube API key is missing, or the day's YouTube quota is used up), stop the loop.
    - If a provider did not answer (`kind` network), note it and go on to the next niche.
+   - A campaign niche has nothing to search: its result carries a note saying so. Count it as checked and move on.
 3. Call `finish`:
    - `--status done`, or `stopped` if you left early.
    - `--summary`: two to four plain sentences for the person. Say what was found per niche (titles), what was queued for clipping, what is held for rights review (`held_for_review`) and why, and anything they must fix. If videos are held, remind them to review them with `uv run python -m scraper.review pending`.

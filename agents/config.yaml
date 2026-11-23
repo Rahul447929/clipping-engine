@@ -16,19 +16,34 @@ scraper:
   min_duration_s: 480             # full videos only: 8 minutes or longer
   max_duration_s: 10800           # and at most 3 hours
   languages: [en, eng]            # target markets: US, UK, Australia and Europe
-  # The five niches (DECISIONS.md, 23 Nov 2026) and where the scraper looks.
-  # Each profile is in clipper/prompts/niches/. The scraper fills all five
-  # now; clips wait as pending until each niche's two accounts exist.
+  # The niches (DECISIONS.md, 24 Nov 2026) and where the scraper looks.
+  # Each profile is in clipper/prompts/niches/.
+  #
+  # campaigns: a campaign account. Nothing to search: its videos come from
+  # the clipping campaigns the owner joins by hand, each added with
+  # `uv run python -m scraper.agent add --licence campaign ...`, with the
+  # brief recorded as the rights proof.
   #
   # youtube_cc: YouTube videos marked Creative Commons (CC BY), found with the
   # official YouTube Data API. The clipper resolves each approved video's stream
   # and captions links with yt-dlp right before it clips; nothing is downloaded.
   # A video is approved only when its channel is in agents/trusted_channels.yaml;
-  # the rest wait for your review (uv run python -m scraper.review pending).
-  # Queries rotate daily; two are searched per niche per run (10 of the 100
-  # searches a day the API allows).
+  # the rest wait for review (uv run python -m scraper.review pending).
+  #
+  # `enabled: false` keeps a niche configured but skips it.
   niches:
-    science_space:
+    comedy_entertainment:       # 1. comedy and creator entertainment
+      campaigns: {}
+    film_tv_pop_culture:        # 2. film, TV and pop culture
+      campaigns: {}
+    us_sports:                  # 3. sports, scoped to US sports talk and collectibles
+      campaigns: {}
+    music_live:                 # 4. music and live performance, Instagram-led
+      campaigns: {}
+    streamer_clips:             # 5. gaming and streamers
+      campaigns: {}
+    science_space:              # swap-in: open footage, no campaign needed
+      enabled: false
       youtube_cc:
         duration: long            # long: over 20 minutes; medium: 4 to 20 minutes
         region: US
@@ -43,63 +58,3 @@ scraper:
           - science interview podcast
           - quantum physics lecture
           - origin of life talk
-    history_mysteries:
-      youtube_cc:
-        duration: long
-        region: GB
-        queries:
-          - history lecture
-          - history podcast episode
-          - unsolved mystery documentary
-          - ancient history talk
-          - archaeology lecture
-          - historian interview
-          - world war two history talk
-          - lost civilization documentary
-          - cold war history lecture
-          - medieval history podcast
-    ai_tech:
-      youtube_cc:
-        duration: long
-        region: US
-        queries:
-          - artificial intelligence talk
-          - AI podcast interview
-          - machine learning lecture
-          - AI researcher interview
-          - future of work AI talk
-          - tech conference keynote
-          - robotics talk
-          - open source AI talk
-          - AI tools explained
-          - software engineering podcast
-    podcast_stories:
-      youtube_cc:
-        duration: long
-        region: US
-        queries:
-          - interview podcast life story
-          - long form interview podcast
-          - survival story interview
-          - veteran interview podcast
-          - personal story podcast episode
-          - explorer interview
-          - former detective interview
-          - life lessons interview
-          - comeback story interview
-          - first responder interview
-    business_podcasts:
-      youtube_cc:
-        duration: long
-        region: US
-        queries:
-          - startup founder interview
-          - entrepreneur podcast episode
-          - business podcast interview
-          - founder story talk
-          - small business advice talk
-          - startup lecture
-          - marketing lessons talk
-          - venture capital talk
-          - sales strategy podcast
-          - how I built my company

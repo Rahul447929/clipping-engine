@@ -1,0 +1,81 @@
+id: music_dance
+kind: genre
+name: Music and dance (live performances, concert moments, dance, the story behind a song)
+summary: Clips where the song, the voice or the move is the payoff. The footage comes from campaign briefs, so every clip stays inside what the brief allows, and the loop back to the start matters more than in any other genre.
+
+classify_cues:
+  metadata: ["live", "performance", "concert", "acoustic", "festival", "tour", "dance", "choreography", "vocal", "singer", "award show", "studio session", "official live"]
+  transcript: ["long stretches of [music] and singing", "a crowd cheering [applause]", "an artist explaining how a song was written"]
+
+audience_intent: Feel the chorus or the move, watch it twice, and send it to the friend who loves this artist.
+moment_signals: [music, applause, loud]
+
+shortlist:
+  look_for:
+    - "The chorus, the drop or the best-known part of the song"
+    - "A live moment nobody planned: a mistake, a crowd sing-along, a surprise guest"
+    - "A vocal run or a note that shows real skill"
+    - "The artist telling the story behind a song in a few sentences"
+  skip:
+    - "Tuning, or talking between songs with nothing in it"
+    - "Songs or footage the campaign brief does not cover"
+    - "A dance copied from someone else without credit"
+
+length_s: {min: 10, ideal: [15, 35], max: 58}
+pacing: {silence_trim: "off", punch_in: sparse}
+caption_style: minimal_lower
+
+moment_types:
+  - {name: chorus_peak, description: "The best-known part of the song, from its first beat to its resolution."}
+  - {name: live_moment, description: "Something unplanned on stage: a mistake, a sing-along, a guest walking on."}
+  - {name: vocal_flex, description: "A run, a key change or a held note that shows real skill."}
+  - {name: song_story, description: "The artist telling how a song came to be, in under a minute."}
+  - {name: dance_move, description: "The move everyone knows, with the choreographer credited."}
+
+hook_formulas:
+  - {pattern: "Open on the first beat of the chorus or the move, not the intro.", example: "Starts on the drop, not the 30-second build"}
+  - {pattern: "The hook card names what to listen for.", example: "Card: 'Listen for the key change'"}
+  - {pattern: "Tease the story behind the song.", example: "Card: 'He wrote this in 10 minutes'"}
+
+structure:
+  - "0-1 s: the beat, the crowd or the move already happening"
+  - "The peak: the chorus, the note, the drop"
+  - "The resolution, cut on the beat so the loop back to the start feels seamless"
+
+ending: End on the resolution (the held note, the final pose, the crowd roar), cut on a beat so the clip loops.
+
+hook_card:
+  rule: Name the moment or what to listen for, 3 to 6 words. Never quote more than a few words of a lyric.
+  examples: ["Listen for the key change", "Nobody expected this guest", "He wrote this in 10 minutes"]
+
+annotations:
+  rule: A credit label with the artist, the song and the event with its date; the choreographer for dance.
+  examples: ["<Artist>, live at <event>, 2026", "Choreography: <name>"]
+
+emphasis_words: Only the artist's name or the one word of the story that carries it. Never lyrics.
+
+title:
+  max_chars: 70
+  patterns: ["<Artist>: <what happens> (live)", "The story behind <song>"]
+  examples: ["Her first award-show performance (live)"]
+
+caption:
+  pattern: One line of our own about the moment, then a specific question about the music. The pipeline adds the credit.
+  example: "That last note was fully live.\nLive version or studio version: which wins?"
+
+hashtags:
+  seeds: ["#livemusic", "#concert", "#music", "#singer", "#newmusic"]
+
+value_add:
+  - "A credit label with the artist, the song and the event"
+  - "A story beat on why this moment matters"
+  - "Cuts on the beat so the clip loops"
+
+score_weights: {hook: 0.25, standalone: 0.15, payoff: 0.25, emotion: 0.2, shareability: 0.15}
+
+avoid:
+  - "A second music bed over the performance audio"
+  - "Story text over the vocal peak"
+  - "Songs or footage outside the campaign brief"
+  - "Clips over 60 s with commercial music on YouTube"
+  - "Minors dancing"

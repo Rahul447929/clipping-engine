@@ -1,24 +1,29 @@
 # Clipping Engine: Project Decisions
 
-Phase 0, Step 1. Decided Nov 12, 2026. Updated Nov 21, 2026: the scraper and clipper agents, clipping straight from links, and YouTube Creative Commons videos instead of NASA's library as the source. Updated Nov 23, 2026: the five niches.
+Phase 0, Step 1. Decided Nov 12, 2026. Updated Nov 21, 2026: the scraper and clipper agents, clipping straight from links, and YouTube Creative Commons videos instead of NASA's library as the source. Updated Nov 24, 2026: the five niches, chosen by popularity, as campaign accounts.
 
 ## Goal
 An automated short-form clipping system for YouTube Shorts and Instagram Reels, built and run end to end with Claude Code. Five niches, each with one YouTube account and one Instagram account (10 accounts in total).
 
 ## The five niches
-Chosen Nov 23, 2026, from the rights-first ranking in `reports/Viral Shorts and Reels by niche.md`: niches ranked first by how much footage we may legally clip, then by audience, money and policy risk.
+Chosen Nov 24, 2026, by popularity on Shorts and Reels (`reports/Top 15 Shorts and Reels niches.md`). The earlier choice of Nov 23 (science, history, tech and AI, podcast stories, business), ranked by how much free footage exists, is replaced: on popularity those niches rank 9th, 18th, 20th, 14th and 23rd.
 
-| Niche | Profile | Why |
-|---|---|---|
-| Science and space | `science_space` | The most rights-cleared footage (Creative Commons lectures and talks); huge audiences on both platforms |
-| History and mysteries | `history_mysteries` | Creative Commons history lectures and podcasts; true crime only within the judge's victim-dignity gate |
-| Tech and AI | `ai_tech` | Creative Commons conference talks; well-paid clipping campaigns; the one niche with surveyed audience worries (Pew) |
-| Podcast and interview stories | `podcast_stories` | The core of paid clipping campaigns; open footage is thin, so campaigns carry it |
-| Business and money | `business_podcasts` | Founder talks and campaigns; every clip passes the financial-advice gate (UK FCA, Australian ASIC, ESMA) |
+The five most popular niches all lock up their footage, so they run as **campaign accounts**: every source comes from a paid clipping campaign or creator programme the owner has joined, with the brief recorded as the rights proof.
 
-- Markets: US, UK, Australia and Europe first; India a smaller share. Clips are in English.
-- Not chosen for now: celebrity and talk shows, sports, comedy, gaming and food have bigger audiences but almost no footage we may clip without a campaign. Nature and travel wait until the clipper can see the first frame (its payoff is visual, not in the transcript).
-- Each niche gets one YouTube and one Instagram account, created by hand. The scraper fills all five now; clips wait as pending until the accounts exist.
+| Run | Niche (popularity rank) | Profile | Footage |
+|---|---|---|---|
+| 1 | Comedy and creator entertainment (#1) | `comedy_entertainment` | Entertainment clipping campaigns, comedian and creator programmes, comedy-podcast campaigns |
+| 2 | Film, TV and pop culture (#2) | `film_tv_pop_culture` | Studio and streamer campaigns; each brief checked for Content ID clearance; clips under 60 s |
+| 3 | Sports, scoped to US sports talk and collectibles (#3) | `us_sports` | Sports, trading-card and sports-talk campaigns; never betting or prediction-market briefs; football highlights have no legal route |
+| 4 | Music and live performance, Instagram-led (#4) | `music_live` | Music clipping campaigns (most accept Instagram, few YouTube); every clip stays inside its brief |
+| 5 | Gaming and streamers (#5) | `streamer_clips` | Streamer programmes and gaming campaigns; no gambling sponsors |
+| Swap-in | Education and science (#9) | `science_space` | YouTube Creative Commons, no campaign needed; switched on if sports or film/TV can't supply enough sources |
+
+- The rest of the top 15 have profiles ready, to switch in later: food (`cooking_food`), beauty and fashion (`beauty_fashion`), pets (`pets_animals`), parenting for adults (`parenting_family`), news (`news_explainers`), lifestyle (`lifestyle_vlogs`), travel and nature (`nature_wildlife`), podcasts (`podcast_stories`) and fitness (`fitness_health`). Most lack legal footage today.
+- Campaign intake: the owner creates every marketplace and payout account by hand (Content Rewards, Clyper, Vyro and the like) and joins each campaign. Each campaign video is added as a source by hand with `scraper.agent add --licence campaign`, recording the brief, rate, cap, platforms, required tags and disclosure. Each campaign belongs to exactly one account. Paid clips carry the campaign's disclosure in the video and the caption.
+- The judge's gates cover what these niches risk: minors (`child_safety`, `made_for_kids`), music outside a brief (`music_rights`), dangerous pranks and stunts (`dangerous_act`), gambling promotion (`gambling_promo`) and footage the licence does not cover (`embedded_third_party_media`).
+- Markets: US, UK, Australia and Europe first, with US audiences preferred (some campaigns pay only for mostly-US pages, and US Shorts earn about twice UK ones); India a smaller share. Clips are in English.
+- Each niche gets one YouTube and one Instagram account, created by hand.
 
 ## Roadmap
 - Phase 0: Foundation (decisions, accounts, API access, repo, database)
@@ -34,9 +39,9 @@ Chosen Nov 23, 2026, from the rights-first ranking in `reports/Viral Shorts and 
 - Hard rule: never download or process a source unless rights_status = 'approved'.
 
 ## Money model (in this order)
-1. Grow first: build followers on the open-content accounts.
-2. Pay-per-view: clipping-program campaigns, which earn from the first day.
-3. Affiliate: add once the accounts have traction.
+1. Pay-per-view: clipping-program campaigns from the first day, because the five niches are campaign accounts. Clippers net about $0.50-0.70 per 1,000 views after fees, with no view threshold.
+2. Grow followers at the same time; YouTube Shorts ad revenue comes later, if at all: from Feb 1, 2027 joining the Partner Program needs 20M qualified Shorts views in 90 days and keeping Shorts revenue 10M every 90 days. Instagram pays nothing per view.
+3. Affiliate and brand deals once the accounts have traction.
 
 ## Budget
 - ₹0 beyond the existing Claude plan. Free tools and free tiers only.

@@ -178,10 +178,10 @@ gates:
     rule: "Reads as a recommendation to buy or sell a named product, share, coin or fund; predicts an asset's price; calls an investment 'guaranteed' or 'risk-free'; promotes CFDs, forex or leveraged crypto; or carries referral or trading links. A 'not financial advice' line does not change this (UK FCA, Australian ASIC overall-impression test, ESMA)."
   not_recommendable_instagram:
     applies: instagram
-    rule: "Politics, elections or social issues; exaggerated health claims; sensitive violent content; claims rated false by fact-checkers. Instagram does not recommend these to non-followers. YouTube is still possible."
+    rule: "Politics, elections or social issues; exaggerated health claims; content promoting or depicting cosmetic procedures (injectables, fillers, surgery) or results exaggerated by filters; sensitive violent content; claims rated false by fact-checkers. Instagram does not recommend these to non-followers. YouTube is still possible."
   harmful:
     applies: both
-    rule: "Slurs, personal attacks, mocking a group, gender-war generalisations ('women today...', 'body count'), diagnosing absent people with clinical labels as fact, or humiliating a guest."
+    rule: "Slurs, personal attacks, mocking a group, gender-war generalisations ('women today...', 'body count'), diagnosing absent people with clinical labels as fact, humiliating a guest or a participant, or body shaming ('flattering means thinner')."
   medical_misinformation:
     applies: both
     rule: "Contradicts health-authority guidance on prevention or treatment; 'instead of' treatment; cure or guarantee language; supplements sold with health claims; aspirational calorie restriction, purging or extreme fasting; body comparison or an appearance before-and-after as the payoff. YouTube removes these and gives strikes."
@@ -190,7 +190,7 @@ gates:
     rule: "A DIY, craft, food or fitness step that risks serious harm: fractal wood burning, mixing chemicals, live electrical shortcuts, raw-meat shortcuts, dangerous training."
   animal_welfare:
     applies: both
-    rule: "Human-caused animal distress, staged-looking rescues, animals put in danger for entertainment, or graphic harm meant to shock. Wild animals in a nature documentary are fine when the clip itself carries the context."
+    rule: "Human-caused animal distress, stress signals played for laughs (tucked tail, whale eye, flattened ears, hiding, lip licking), 'scare your pet' challenges, staged-looking rescues or repeated rescues on one channel with no named organisation, exotic pets handled as toys, fights between pets, animals put in danger for entertainment, or graphic harm meant to shock. Wild animals in a nature documentary are fine when the clip itself carries the context."
   victim_dignity:
     applies: both
     rule: "True crime that simulates real victims' voices, makes graphic detail the focus, uses victim photos as the hook, names private people as suspects without a finding, mocks victims, or covers a recent or ongoing case."
@@ -200,6 +200,21 @@ gates:
   embedded_third_party_media:
     applies: both
     rule: "The moment contains material the source's licence does not cover: a broadcast or sports clip, a film or TV scene, a news segment, or audible game, venue or commercial music. A Creative Commons uploader cannot license someone else's footage."
+  child_safety:
+    applies: both
+    rule: "An identifiable minor in distress or danger, in a private space (bedroom, bathroom), being shamed, deceived or pranked, or shown with a name, school or location; under-18s doing skincare or makeup routines, modelling or dancing; a dog showing stress around a child (YouTube's child safety policy; Meta's limits on adult-run accounts featuring children; Australia's under-16 rule)."
+  made_for_kids:
+    applies: both
+    rule: "Content directed at children: cartoons, nursery content, toy play, or mixed-audience content partly aimed at children. A general-audience account must not post it (FTC COPPA factors, amended rule in force from 22 Apr 2026; check Roblox and other young-audience gaming clips too)."
+  dangerous_act:
+    applies: both
+    rule: "A challenge with an imminent risk of injury (fire, heights, ingestion, choking); a prank that makes someone fear serious physical danger, hurts an unsuspecting person, involves police, weapons, fake emergencies or entering homes, or distresses children or vulnerable people; driving that risks injury (street racing, public-road stunts, burnouts). A 'don't try this at home' warning is not enough context."
+  music_rights:
+    applies: both
+    rule: "Song, performance or choreography footage that no campaign brief or licence covers; a second music bed over performance audio; copied choreography without credit or permission; music from Instagram's personal-use library on a business account."
+  gambling_promo:
+    applies: both
+    rule: "The clip promotes gambling, betting, casinos or prediction markets, shows a betting sponsor's code or link, or comes from a gambling-sponsored campaign. The accounts aim at the UK, Australia and Europe, where such promotion is age-restricted and regulated."
   publisher_terms:
     applies: both
     rule: "Story-ending game spoilers, cutscene compilations, or plain copies of gameplay or game music (Rockstar's and Nintendo's terms)."

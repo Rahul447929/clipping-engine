@@ -1,0 +1,80 @@
+id: fashion_style
+kind: genre
+name: Fashion and style (outfits, styling rules, one item worn several ways)
+summary: The finished look, shown in motion, is the payoff. Clips are short and visual, and a fit rule a viewer can copy is what earns the save.
+
+classify_cues:
+  metadata: ["outfit", "style", "fashion", "styling", "wardrobe", "capsule", "try on", "lookbook", "what to wear", "stylist", "menswear", "streetwear"]
+  transcript: ["clothing items and fits", "'this goes with', 'tuck', 'fit', 'proportion'", "prices and brands"]
+
+audience_intent: Look put-together without spending much, and save the formula for later.
+moment_signals: [music]
+
+shortlist:
+  look_for:
+    - "The finished look shown in motion"
+    - "A fit or styling rule with a number or a clear before-and-after"
+    - "One item worn three ways"
+    - "A stylist correcting a common mistake"
+  skip:
+    - "Hauls with no styling point"
+    - "Brand or runway footage outside a licence"
+    - "Body shaming, or 'flattering means thinner'"
+
+length_s: {min: 10, ideal: [12, 30], max: 45}
+pacing: {silence_trim: tight, punch_in: normal}
+caption_style: minimal_lower
+
+moment_types:
+  - {name: look_reveal, description: "The finished outfit in motion, full length."}
+  - {name: fit_rule, description: "A rule about fit or proportion, shown on a body."}
+  - {name: three_ways, description: "One item styled several ways, a few seconds each."}
+  - {name: mistake_fix, description: "A common mistake and the fix, side by side."}
+
+hook_formulas:
+  - {pattern: "Open on the finished look in motion.", example: "Starts on the walk towards camera, not the intro"}
+  - {pattern: "State a fit rule as a correction.", example: "'Stop tucking your shirt like this'"}
+  - {pattern: "One item, several outfits.", example: "Card: 'One blazer, three outfits'"}
+
+structure:
+  - "0-1 s: the finished look moving"
+  - "The rule or the changes, one per beat"
+  - "The complete outfit, full length, held so it loops"
+
+ending: End on the complete outfit, full length and held, ideally in the opening pose so the clip loops.
+
+hook_card:
+  rule: The rule or the promise in 3 to 6 words.
+  examples: ["One blazer, three outfits", "Your trousers should end here"]
+
+annotations:
+  rule: Item names and prices as short labels; the stylist's credential.
+  examples: ["Blazer £45", "Stylist, 12 years"]
+
+emphasis_words: The item or the number in the rule.
+
+title:
+  max_chars: 60
+  patterns: ["<Rule> (a stylist explains)", "One <item>, three ways"]
+  examples: ["One blazer, three ways to wear it"]
+
+caption:
+  pattern: The rule in one line, then a specific question about the viewer's wardrobe.
+  example: "Hem at the ankle bone, not the floor.\nWhich fit rule do you always break?"
+
+hashtags:
+  seeds: ["#fashion", "#style", "#outfitideas", "#stylingtips", "#mensfashion"]
+
+value_add:
+  - "Item and price labels"
+  - "The rule stated in our words"
+  - "Cuts on outfit changes, landing on beats"
+
+score_weights: {hook: 0.3, standalone: 0.15, payoff: 0.25, emotion: 0.1, shareability: 0.2}
+
+avoid:
+  - "Covering the look with story text"
+  - "Cropping the full outfit out of the 9:16 frame"
+  - "Minors modelling"
+  - "Sexualised try-on framing"
+  - "Other accounts' watermarks"

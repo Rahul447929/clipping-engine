@@ -62,8 +62,8 @@ title:
   examples: ["when your dad discovers voice notes 💀", "He asked the front row one question"]
 
 caption:
-  pattern: One line that invites tagging a friend or adds our own reaction. Never retell the joke.
-  example: "tag the friend who does exactly this 😭"
+  pattern: Our own reaction in one line, then a specific question the viewer can answer from their own life. Never retell the joke, never ask for a tag.
+  example: "the dad voice-note era is undefeated 😭\nwhat's the strangest voice note your parents ever sent?"
 
 hashtags:
   seeds: ["#standupcomedy", "#comedy", "#crowdwork", "#funny", "#comedyclips"]

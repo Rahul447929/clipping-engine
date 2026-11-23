@@ -1,0 +1,36 @@
+id: film_tv_pop_culture
+kind: niche
+name: Film, TV and pop culture
+summary: Talk-show moments, celebrity interviews and film and TV scenes from studio and streamer campaigns, for fans who want the moment everyone is talking about.
+accounts: {youtube: "", instagram: ""}
+markets: [US, UK, AU, EU]
+default_genre: celebrity_pop_culture
+allowed_genres: [celebrity_pop_culture, film_tv, comedy]
+usual_formats: [multi_speaker_seated, scripted_scene, stage_talk]
+language: {speech: [en], write: English}
+audience: Fans aged 16 to 40 who follow film, TV and celebrities and want the best moment without the full episode.
+voice: Fan-to-fan, warm and quick, never gossipy about private lives. Example "She was not ready for that question."
+brand:
+  caption_highlight_color: "FFFFFF"
+  emphasis_color: "F59E0B"
+  hook_card: {text_color: "FFFFFF", box_color: "111827"}
+hashtags:
+  always: ["#popculture"]
+  pool: ["#movies", "#tvshow", "#celebrity", "#interview", "#netflix", "#behindthescenes", "#actor", "#filmtok"]
+youtube_category: 24
+youtube_tags: [movie clips, celebrity interview, tv moments]
+post_footer: ""
+supply:
+  open_content: none
+  campaigns: possible
+  notes: "Campaign-fed and thin: studio and streamer campaigns in Content Rewards' movie, TV and anime categories. For each brief, confirm the studio holds the rights and ask whether YouTube Content ID claims are cleared for clippers. Keep every clip under 60 s."
+extra_look_for:
+  - "An unscripted break in composure during an interview"
+  - "The scene line the film or show is known for, with the reaction"
+extra_avoid:
+  - "Network watermarks and footage outside the brief"
+  - "Spoilers in the hook card or the title"
+title_rules:
+  - "Name the actor, film or show"
+caption_rules:
+  - "Use the campaign's required tags and disclosure exactly"

@@ -61,8 +61,8 @@ title:
   examples: ["Watch this if you feel behind in life", "Discipline is a form of self-respect"]
 
 caption:
-  pattern: The lesson in one line in our own words, then a prompt to save or send it.
-  example: "You don't need more motivation. You need one small promise you actually keep.\nSend this to someone who needs it today."
+  pattern: The lesson in one line in our own words, then a specific question the viewer can answer from their own life. Never ask them to save or send it.
+  example: "You don't need more motivation. You need one small promise you actually keep.\nWhat's the one promise you keep breaking?"
 
 hashtags:
   seeds: ["#motivation", "#mindset", "#discipline", "#selfimprovement", "#lifeadvice"]

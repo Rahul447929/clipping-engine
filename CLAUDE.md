@@ -18,9 +18,9 @@ Any change to a decision (stack, models, rules, roadmap, plan) must be made in D
 
 ## Goal
 
-An automated short-form clipping system for YouTube Shorts and Instagram Reels, built and run end to end with Claude Code. Five niches, each with one YouTube and one Instagram account (10 accounts): science and space (`science_space`), history and mysteries (`history_mysteries`), tech and AI (`ai_tech`), podcast and interview stories (`podcast_stories`), business and money (`business_podcasts`). Chosen Nov 23, 2026 by the supply of footage we may legally clip; markets US, UK, Australia and Europe first.
+An automated short-form clipping system for YouTube Shorts and Instagram Reels, built and run end to end with Claude Code. Five niches, each with one YouTube and one Instagram account (10 accounts), chosen Nov 24, 2026 by popularity and run as campaign accounts (footage only from paid clipping campaigns the owner joins by hand): comedy and creator entertainment (`comedy_entertainment`), film, TV and pop culture (`film_tv_pop_culture`), US sports talk (`us_sports`), music and live performance (`music_live`), gaming and streamers (`streamer_clips`). Science (`science_space`, YouTube Creative Commons) is the swap-in. Markets US, UK, Australia and Europe first.
 
-Money model, in order: grow followers on open-content accounts → pay-per-view clipping-program campaigns → affiliate once accounts have traction.
+Money model, in order: pay-per-view clipping-program campaigns from day one (the niches are campaign accounts) → followers → affiliate and brand deals once accounts have traction. YouTube Shorts ad revenue needs 20M Shorts views in 90 days to join from Feb 1, 2027; Instagram pays nothing per view.
 
 ## Roadmap
 

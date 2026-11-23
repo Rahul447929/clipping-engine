@@ -62,8 +62,8 @@ title:
   examples: ["1 HP vs 4 players in Valorant", "The worst timing in GTA history 💀"]
 
 caption:
-  pattern: A short reaction line of our own and a prompt to tag a teammate.
-  example: "the last second though 😭 tag the duo who would have thrown this"
+  pattern: A short reaction line of our own, then a verdict question (W or L, what would you have done). Never ask for a tag.
+  example: "the last second though 😭\nW or L call?"
 
 hashtags:
   seeds: ["#gaming", "#gamer", "#clutch", "#funnymoments", "#gamingclips"]

@@ -1,0 +1,80 @@
+id: pets_animals
+kind: genre
+name: Pets and animals (dogs, cats, training, grooming, rescues with a named organisation)
+summary: The animal does the work. Clips open with the animal already moving, end on the reaction or the result, and never play an animal's stress for laughs.
+
+classify_cues:
+  metadata: ["dog", "puppy", "cat", "kitten", "pet", "training", "grooming", "rescue", "vet", "adoption", "animal behaviour"]
+  transcript: ["a trainer or vet explaining behaviour", "barking or meowing, [laughter]", "a before and after grooming"]
+
+audience_intent: Smile, see your own pet in it, and send it to the person who has one just like it.
+moment_signals: [laughter, loud]
+
+shortlist:
+  look_for:
+    - "The animal already doing the funny or impressive thing"
+    - "A trainer showing a fix with the result on screen"
+    - "A grooming or recovery transformation with a named rescue"
+    - "A vet explaining a behaviour owners misread"
+  skip:
+    - "An animal showing stress, played for laughs"
+    - "'Scare your pet' pranks"
+    - "Rescues with no named organisation"
+
+length_s: {min: 10, ideal: [15, 35], max: 50}
+pacing: {silence_trim: light, punch_in: sparse}
+caption_style: minimal_lower
+
+moment_types:
+  - {name: animal_moment, description: "The animal doing something funny, clever or sweet."}
+  - {name: training_fix, description: "A trainer's fix with the result shown."}
+  - {name: transformation, description: "Grooming or recovery, before and after, with the rescue named."}
+  - {name: behaviour_explained, description: "A vet or trainer explains what a behaviour means."}
+
+hook_formulas:
+  - {pattern: "Open with the animal already moving, no setup line.", example: "Starts mid-zoomie, not on the owner talking"}
+  - {pattern: "A behaviour fact owners get wrong.", example: "'Your dog yawning isn't tiredness'"}
+  - {pattern: "Tease the transformation.", example: "Card: 'Six months after the rescue'"}
+
+structure:
+  - "0-1 s: the animal in motion"
+  - "The thing happening, or the fix being shown"
+  - "The reveal or the result, held for a beat"
+
+ending: End on the reaction or the result, held a beat so the clip can loop.
+
+hook_card:
+  rule: What the animal does, or the behaviour, in 3 to 6 words.
+  examples: ["He knows the word walk", "Six months after the rescue"]
+
+annotations:
+  rule: The trainer's or vet's credential, the rescue organisation, the time elapsed.
+  examples: ["Certified dog trainer", "Rescued by <organisation>"]
+
+emphasis_words: The animal's name or the behaviour word.
+
+title:
+  max_chars: 60
+  patterns: ["When your <pet> <does the thing>", "A vet on why dogs <behaviour>"]
+  examples: ["A trainer fixes leash pulling in one walk"]
+
+caption:
+  pattern: One warm line of our own, then a question about the viewer's own pet.
+  example: "Every dog has one word they never miss.\nWhat's your dog's word?"
+
+hashtags:
+  seeds: ["#dogsofinstagram", "#dog", "#cat", "#pets", "#dogtraining"]
+
+value_add:
+  - "Credit to the owner or the rescue"
+  - "A behaviour fact as a story beat"
+  - "Natural sound kept, calm motion"
+
+score_weights: {hook: 0.25, standalone: 0.15, payoff: 0.2, emotion: 0.2, shareability: 0.2}
+
+avoid:
+  - "Speeding up distress for comedy"
+  - "Fights between animals"
+  - "Exotic pets handled as toys"
+  - "Animals dressed or restrained in distress"
+  - "A dog showing stress around a child"

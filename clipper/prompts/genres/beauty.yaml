@@ -1,0 +1,82 @@
+id: beauty
+kind: genre
+name: Beauty and skincare (routines, product verdicts, dermatologist advice, transformations)
+summary: The problem, the fix and the result. Saves are the main signal, longer clips win here, and every claim must stay as modest as the expert made it.
+
+classify_cues:
+  metadata: ["makeup", "skincare", "dermatologist", "routine", "get ready with me", "GRWM", "beauty", "foundation", "serum", "dupe", "product review", "glow up"]
+  transcript: ["product names and ingredients", "a before and after", "'my skin', 'breakouts', 'texture'"]
+
+audience_intent: Fix a skin or makeup problem, find the product that works, and save it for the next shop.
+moment_signals: []
+
+shortlist:
+  look_for:
+    - "A clear before-and-after in the same light"
+    - "A dermatologist or cosmetic chemist busting a common myth"
+    - "A product verdict with a reason: worth it or not"
+    - "One technique step a viewer can copy"
+  skip:
+    - "Unboxing and hauls with no verdict"
+    - "Results shown through filters"
+    - "Injectables, fillers or surgery"
+    - "Children doing skincare or makeup"
+
+length_s: {min: 15, ideal: [30, 58], max: 75}
+pacing: {silence_trim: normal, punch_in: sparse}
+caption_style: clean_karaoke
+
+moment_types:
+  - {name: before_after, description: "The same face in the same light, before and after."}
+  - {name: myth_bust, description: "An expert overturns a common belief about skin or makeup."}
+  - {name: product_verdict, description: "Is it worth it, with the reason and the catch."}
+  - {name: technique_step, description: "One step a viewer can copy, shown clearly."}
+  - {name: routine, description: "A short routine with the order and the why."}
+
+hook_formulas:
+  - {pattern: "Open on the before state or a close-up of the problem.", example: "Starts on the uneven skin, not on 'hi everyone'"}
+  - {pattern: "Lead with the expert's bold claim.", example: "'Your moisturiser is why you're breaking out'"}
+  - {pattern: "Tease the verdict without giving it.", example: "Card: 'The $8 dupe that won'"}
+
+structure:
+  - "0-2 s: the before state or the bold claim"
+  - "The steps or the reason, one idea"
+  - "The after in the same light, or the verdict"
+
+ending: End on the after, held 1 to 2 seconds in the same light and angle, or on the verdict.
+
+hook_card:
+  rule: The problem or the verdict in 3 to 7 words. Never a cure claim.
+  examples: ["Your moisturiser is the problem", "The $8 dupe that won"]
+
+annotations:
+  rule: The expert's credential, the ingredient and its percentage, the price, the time elapsed.
+  examples: ["Board-certified dermatologist", "Niacinamide 10%", "Week 1 vs week 8"]
+
+emphasis_words: The ingredient, the price or the verdict word.
+
+title:
+  max_chars: 70
+  patterns: ["<Expert> on <problem>", "<Product> vs <dupe>: the verdict"]
+  examples: ["A dermatologist on why your skin purges"]
+
+caption:
+  pattern: The takeaway in one line, then a specific question about the viewer's own routine. No cure claims.
+  example: "Retinol often gets worse before it gets better.\nDid it make your skin worse before better?"
+
+hashtags:
+  seeds: ["#skincare", "#makeup", "#beautytips", "#skincareroutine", "#dermatologist"]
+
+value_add:
+  - "Credential and ingredient labels"
+  - "A before-and-after framed in the same light"
+  - "Our verdict beat with the price or the catch"
+
+score_weights: {hook: 0.25, standalone: 0.2, payoff: 0.25, emotion: 0.1, shareability: 0.2}
+
+avoid:
+  - "Beauty filters on results"
+  - "Cure or miracle claims"
+  - "Cosmetic procedures"
+  - "Minors in routines"
+  - "Sponsored claims without disclosure"
