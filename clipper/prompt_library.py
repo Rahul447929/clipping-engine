@@ -2630,7 +2630,7 @@ def check_final_pick(
             warnings.append(f"{tag}: the caption asks viewers no question (line 7: end on a specific question they can answer)")
         if clip.get("alternates"):
             bait_words = [" ".join(tokens(b)) for b in lib.transformations["story"]["bait_phrases"]]
-            kept: dict[str, list[str]] = {"hook_cards": [], "questions": []}
+            kept_alts: dict[str, list[str]] = {"hook_cards": [], "questions": []}
             for kind, items in clip["alternates"].items():
                 for text in items:
                     low = " ".join(tokens(text))
@@ -2638,8 +2638,8 @@ def check_final_pick(
                     if too_long or any(b in low for b in bait_words) or not text.strip():
                         warnings.append(f"{tag}: dropped alternate {kind[:-1].replace('_', ' ')} '{text}' (too long or bait)")
                     else:
-                        kept[kind].append(text.strip())
-            clip["alternates"] = kept
+                        kept_alts[kind].append(text.strip())
+            clip["alternates"] = kept_alts
         tags = clip["hashtags"]
         max_tags = limits["hashtags"]["max"] - niche_always
         if not limits["hashtags"]["min"] <= len(tags) <= max_tags:

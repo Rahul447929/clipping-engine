@@ -666,6 +666,8 @@ def test_brief_command_line(capsys):
 def test_alternates_are_kept_for_reposts_and_bait_is_dropped(lib):
     data, lines = recorded("podcast"), lines_for(lib, "podcast")
     answer = copy.deepcopy(data["answer"])
+    for other in answer["clips"][1:]:  # every clip carries alternates (tonight's bug: they broke the overlap check)
+        other["alternates"] = {"hook_cards": ["Another angle"], "questions": ["Another question?"]}
     answer["clips"][0]["alternates"] = {
         "hook_cards": ["Record sales, empty bank account", "Comment YES if this is you", "one two three four five six seven eight nine"],
         "questions": ["Would you take the wholesale order?"],
@@ -675,6 +677,7 @@ def test_alternates_are_kept_for_reposts_and_bait_is_dropped(lib):
     clip = next(c for c in result["clips"] if c.get("alternates"))
     assert clip["alternates"] == {"hook_cards": ["Record sales, empty bank account"], "questions": ["Would you take the wholesale order?"]}
     assert sum("dropped alternate" in w for w in result["warnings"]) == 2
+    assert len(result["clips"]) == len(answer["clips"])
     post = pl.assemble_post(
         lib, clip, {**data["source"], "rights_status": "approved"}, niche_id="business_podcasts", genre_id=data["genre"]
     )
