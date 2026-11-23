@@ -1,5 +1,6 @@
 #!/bin/zsh
-# Run one agent headless with Claude Code:  agents/run.sh scraper|clipper
+# Run one agent headless with Claude Code:  agents/run.sh scraper|eyes
+# (Eyes is the clipping agent; its tools are in the clipper package.)
 #
 # The agent may only run its own tool commands (uv run python -m <agent tool> ...);
 # anything else is refused without asking (permission mode dontAsk). Output goes
@@ -10,9 +11,9 @@ cd "${0:A:h}/.."
 
 agent="${1:-}"
 case "$agent" in
-  clipper) tool="clipper.agent"; extra=("Read(./data/**)") ;;
+  eyes) tool="clipper.agent"; extra=("Read(./data/**)") ;;
   scraper) tool="scraper.agent"; extra=() ;;
-  *) print -u2 "usage: agents/run.sh scraper|clipper"; exit 2 ;;
+  *) print -u2 "usage: agents/run.sh scraper|eyes"; exit 2 ;;
 esac
 
 export PATH="/opt/homebrew/bin:$HOME/.local/bin:/usr/bin:/bin:/usr/sbin:/sbin"

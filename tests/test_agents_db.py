@@ -91,7 +91,7 @@ def test_stale_running_jobs_go_back_in_the_queue(local):
 
 
 def test_runs_are_logged(local):
-    run = db.start_run(local, "clipper")
+    run = db.start_run(local, "eyes")
     db.finish_run(local, run, "done", "Clipped 1 source.", {"clips": 5})
     row = db.get_row(local, "agent_runs", run)
     assert row["status"] == "done" and row["counts"] == {"clips": 5} and row["finished_at"]

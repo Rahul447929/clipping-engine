@@ -1,7 +1,7 @@
 #!/bin/zsh
 # Install (or remove) the agents' launchd schedule for the current user.
 #
-#   agents/install_schedule.sh          # scraper 07:00, clipper 07:30 and 14:00
+#   agents/install_schedule.sh          # scraper 07:00, Eyes (the clipping agent) 07:30 and 14:00
 #   agents/install_schedule.sh remove   # take the schedule off again
 #
 # launchd runs a job missed while the Mac slept when it wakes, but not while it
@@ -12,7 +12,7 @@ repo="${0:A:h:h}"
 target="$HOME/Library/LaunchAgents"
 domain="gui/$(id -u)"
 
-for name in scraper clipper; do
+for name in scraper eyes; do
   label="com.clippingengine.$name"
   plist="$target/$label.plist"
   launchctl bootout "$domain/$label" 2>/dev/null || true

@@ -1,6 +1,6 @@
 # agents
 
-The scraper and clipper agents: Claude Code running headless (`claude -p --agent ...`), scheduled by launchd on the Mac, handing work to each other only through the Supabase `jobs` table.
+The scraper agent and the clipping agent, **Eyes**: Claude Code running headless (`claude -p --agent ...`), scheduled by launchd on the Mac, handing work to each other only through the Supabase `jobs` table.
 
 Recorded in DECISIONS.md (Agents, Phase 2 and Phase 3). Sources are links that are never saved, and transcripts come from the source's own captions.
 
@@ -12,12 +12,12 @@ Recorded in DECISIONS.md (Agents, Phase 2 and Phase 3). Sources are links that a
                        → local Llama: niche fit and clip potential
                        → sources row: approved (trusted channel, no re-upload signs) or pending (held for your rights review)
                        → a clip job for each approved source
-07:30  clipper agent   claims clip jobs (2 per run)
+07:30  Eyes            claims clip jobs (2 per run)
                        → yt-dlp resolves the stream and captions links (YouTube), nothing downloaded
                        → Llama's first set of 10+ candidates → Claude screens → Claude judges, keeps the best 5
                        → Claude writes each winner's edit (hook, story layer, motion, captions, titles) → ffmpeg renders
                        → clips rows with approval_status = 'pending', the judge's card, the edit and the post text
-14:00  clipper agent   again, for retries
+14:00  Eyes            again, for retries
 you                    approve each clip and pick its channel (the review screen, next to build)
 ```
 
@@ -25,7 +25,7 @@ Each agent is a thin decision loop around small commands that do the work. They 
 
 | File | What it is |
 |---|---|
-| `.claude/agents/scraper.md`, `.claude/agents/clipper.md` | The agents' instructions (model: Haiku, because the commands do the heavy work) |
+| `.claude/agents/scraper.md`, `.claude/agents/eyes.md` | The agents' instructions (model: Haiku, because the commands do the heavy work) |
 | `scraper/agent.py`, `clipper/agent.py` | The commands each agent may run |
 | `scraper/youtube.py`, `scraper/prompts/` | YouTube Creative Commons discovery (official API), and the local model's source check |
 | `scraper/review.py`, `agents/trusted_channels.yaml` | Your rights review of held videos, and the channels you trust (the agents can't run or change these) |
@@ -33,7 +33,7 @@ Each agent is a thin decision loop around small commands that do the work. They 
 | `agents/db.py` | Database access: Supabase's REST API, or a local JSON file for tests and dry runs |
 | `agents/config.yaml` | Run limits, and the niches the scraper fills (with each niche's search queries) |
 | `agents/run.sh` | Starts one agent headless; logs to `data/logs/` |
-| `agents/launchd/`, `agents/install_schedule.sh` | The schedule (scraper 07:00, clipper 07:30 and 14:00) |
+| `agents/launchd/`, `agents/install_schedule.sh` | The schedule (scraper 07:00, Eyes 07:30 and 14:00) |
 | `db/migrations/0003_agents_clip_from_link.sql` | Columns the agents need (links, judge card, edit, post text) |
 | `.github/workflows/supabase-keepalive.yml` | A daily ping so the free Supabase project does not pause |
 
@@ -54,7 +54,7 @@ agents/run.sh scraper
 ```
 
 ```bash
-agents/run.sh clipper
+agents/run.sh eyes
 ```
 
 The agents' commands on their own (each prints JSON):

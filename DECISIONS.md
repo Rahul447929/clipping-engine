@@ -1,6 +1,6 @@
 # Clipping Engine: Project Decisions
 
-Phase 0, Step 1. Decided Nov 12, 2026. Updated Nov 21, 2026: the scraper and clipper agents, clipping straight from links, and YouTube Creative Commons videos instead of NASA's library as the source. Updated Nov 24, 2026: the five niches, chosen by popularity, as campaign accounts; the agent's Claude calls run on Opus 5.5 at medium effort.
+Phase 0, Step 1. Decided Nov 12, 2026. Updated Nov 21, 2026: the scraper and clipper agents, clipping straight from links, and YouTube Creative Commons videos instead of NASA's library as the source. Updated Nov 24, 2026: the five niches, chosen by popularity, as campaign accounts; the agent's Claude calls run on Opus 5.5 at medium effort; the clipping agent is named Eyes.
 
 ## Goal
 An automated short-form clipping system for YouTube Shorts and Instagram Reels, built and run end to end with Claude Code. Five niches, each with one YouTube account and one Instagram account (10 accounts in total).
@@ -67,14 +67,14 @@ All tools are free. Each is the most widely used option in its area.
 
 ### Agents (scraping and clipping run as automated agents)
 - Engine: Claude Code in headless mode (`claude -p --agent ...`), running on the existing Claude plan with no API cost
-- Agent definitions: Claude Code subagents in `.claude/agents/`, one scraper agent and one clipper agent, each with its own instructions and allowed tools. They run on Haiku, because their commands do the heavy work
+- Agent definitions: Claude Code subagents in `.claude/agents/`, one scraper agent and one clipping agent named **Eyes** (called the clipper before Nov 24, 2026; its tool commands stay in the `clipper` package), each with its own instructions and allowed tools. They run on Haiku, because their commands do the heavy work
 - Agent tools: the commands in `scraper/agent.py` and `clipper/agent.py`. Each prints one JSON object; the agent decides what to do next (carry on, skip, stop), the commands do the work. Each agent may run only its own commands: `agents/run.sh` starts Claude Code with permission mode dontAsk, so anything else is refused without asking
-- Triggering: launchd on the Mac (the built-in macOS scheduler) runs `agents/run.sh`: the scraper at 07:00, the clipper at 07:30 and again at 14:00 for retries. `agents/install_schedule.sh` installs the schedule
-- Handoff: agents communicate only through the jobs table in Supabase (the scraper queues a clip job for each approved source, the clipper claims it)
+- Triggering: launchd on the Mac (the built-in macOS scheduler) runs `agents/run.sh`: the scraper at 07:00, Eyes at 07:30 and again at 14:00 for retries. `agents/install_schedule.sh` installs the schedule
+- Handoff: agents communicate only through the jobs table in Supabase (the scraper queues a clip job for each approved source, Eyes claims it)
 - Logging: every agent run writes a row to agent_runs with its status, a plain summary and counts
-- Limits: run limits and the scraper's niches live in `agents/config.yaml`. The clipper does at most 2 sources per run, because each one costs three Claude calls. A Claude usage limit, Ollama being down or the database failing stops the run
+- Limits: run limits and the scraper's niches live in `agents/config.yaml`. Eyes does at most 2 sources per run, because each one costs three Claude calls. A Claude usage limit, Ollama being down or the database failing stops the run
 - Retries: a failure a retry can help goes back in the queue at the start of the next run, up to 3 attempts. A failure it can't help is not retried. The edit is saved before rendering, so a render retry costs no model calls
-- Guardrails: the scraper approves a source only from a recorded licence with proof; the clipper clips only sources with rights_status = 'approved' and can only produce clips with approval_status = 'pending'; no agent posts; the agents' database code has no delete function
+- Guardrails: the scraper approves a source only from a recorded licence with proof; Eyes clips only sources with rights_status = 'approved' and can only produce clips with approval_status = 'pending'; no agent posts; the agents' database code has no delete function
 
 ### AI models (hybrid: local Llama for volume, Claude for quality)
 - Local model: Llama via Ollama on the Mac, free with no usage limits. Model size follows the Mac's memory: 3B (`llama3.2:3b`) on 8 GB, 8B on 16 GB, larger on 32 GB or more. The current Mac (M2) has 8 GB, so the default is `llama3.2:3b`; an 8B model (~5 GB) would leave too little room for macOS and mlx-whisper.
@@ -95,11 +95,11 @@ All tools are free. Each is the most widely used option in its area.
 - Review: compare Llama's shortlists with Claude's final picks after the first two weeks, and adjust the split if Llama misses good moments.
 
 ### Phase 2: Source scraper
-- A usable source has a recorded licence and links the clipper can read: a YouTube page, or a direct video link with a captions file
+- A usable source has a recorded licence and links Eyes can read: a YouTube page, or a direct video link with a captions file
 - Discovery: YouTube videos marked Creative Commons (CC BY), found with the YouTube Data API v3 (`search.list` with `videoLicense=creativeCommon`, then `videos.list` for the licence, length, language and channel). It needs an API key (YOUTUBE_API_KEY in .env), and search is limited to 100 calls a day. NASA's Image and Video Library is no longer used
 - Rights: YouTube does not check that an uploader owns what they mark Creative Commons. So a Creative Commons video is approved only when its channel is on my trusted list (`agents/trusted_channels.yaml`) and its title and description show no sign of a re-upload. Every other one is held as 'pending' for my review with `python -m scraper.review`, which the agents cannot run. Clips credit the title, the channel, the link and the licence
 - Checks before saving: 8 minutes to 3 hours long, English, a public finished upload (not live), not music or a trailer, and Llama rates niche fit at least 6/10 and clip potential at least 5/10. At most one approved source and three held ones per niche per run; niches and their search queries live in `agents/config.yaml`
-- Captions are checked when the clipper reads them: the uploader's English captions first, then YouTube's automatic English captions; a track that doesn't match the video or holds almost no speech is skipped
+- Captions are checked when Eyes reads them: the uploader's English captions first, then YouTube's automatic English captions; a track that doesn't match the video or holds almost no speech is skipped
 - yt-dlp, with Node as its JavaScript runtime, resolves the stream and captions links of approved sources only, once per source, right before clipping, and never saves the video. YouTube's terms forbid automated access except where YouTube allows it, and a Creative Commons licence does not change that: this is an accepted risk. yt-dlp runs only on the Mac's home connection, never in GitHub Actions, where YouTube blocks it
 - Instagram: Instagram has no Creative Commons licence, so an Instagram video is clipped only with a clipping-program campaign or written permission, added by hand. Instagram trend data (Hashtag Search, Business Discovery) works only through the Instagram API with Facebook Login and a Facebook Page, so it is not used for now
 - Adding a video by hand: `uv run python -m scraper.agent add` with its links (a YouTube page link is enough), licence and rights proof (for example a campaign video)
@@ -134,7 +134,7 @@ All tools are free. Each is the most widely used option in its area.
 - Instagram Graph API (Reels publishing, using a signed URL from Supabase Storage)
 
 ## Where it runs
-- Mac (M-series): the scraper and clipper agents, run on a schedule by launchd (the Mac must be on; a job missed while it slept runs when it wakes)
+- Mac (M-series): the scraper agent and Eyes, run on a schedule by launchd (the Mac must be on; a job missed while it slept runs when it wakes)
 - GitHub Actions (free): scheduled posting, the daily stats pull, and a keep-alive ping so the Supabase free project doesn't pause
 - Vercel (free): the review screen and dashboard, so you can approve clips from your phone
 

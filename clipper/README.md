@@ -1,6 +1,6 @@
 # clipper
 
-Phase 3: the clipping agent (`.claude/agents/clipper.md`, commands in `agent.py`). See `agents/README.md` for how the agents run.
+Phase 3: **Eyes**, the clipping agent (`.claude/agents/eyes.md`, commands in `agent.py`). See `agents/README.md` for how the agents run.
 
 Turns approved sources into short vertical clips waiting for review. The pipeline is `pipeline.py`, and the prompt library, judge rubric and edit styles are in `prompts/`.
 

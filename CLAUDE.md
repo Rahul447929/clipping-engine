@@ -4,7 +4,7 @@
 
 1. **Rights first.** Never download or process a source unless `rights_status = 'approved'`. Clipping-program sources follow each campaign's rules; open content is Creative Commons or public domain only, with the licence recorded.
 2. **No secrets in code or the database.** Passwords, tokens and API keys go in `.env` locally (never committed) and GitHub Secrets in the cloud.
-3. **A human approves every clip before it is posted.** The clipper agent only produces clips with `approval_status = 'pending'` and never posts.
+3. **A human approves every clip before it is posted.** Eyes, the clipping agent, only produces clips with `approval_status = 'pending'` and never posts.
 4. **Official APIs only for posting.** YouTube Data API v3 and Instagram Graph API. No browser automation for posting.
 5. **₹0 budget.** Free tools and free tiers only, beyond the existing Claude plan. Do not add paid services or paid APIs.
 6. **All accounts are created by hand, never by automation.**
@@ -49,7 +49,7 @@ Pace: 20+ hours/week, full system in about 5–6 weeks.
 
 ### Where it runs
 
-- **Mac (M-series):** scraper and clipper agents, scheduled by launchd (Mac must be on and awake)
+- **Mac (M-series):** the scraper agent and Eyes (the clipping agent), scheduled by launchd (Mac must be on and awake)
 - **GitHub Actions:** scheduled posting, daily stats pull, Supabase keep-alive ping
 - **Vercel:** review screen and dashboard (approve clips from phone)
 
@@ -73,13 +73,13 @@ Hybrid: local Llama for volume, Claude for quality. `models.yaml` maps each AI t
 ## Agents
 
 - **Engine:** Claude Code headless (`claude -p --agent ...`) on the existing plan, no API cost. See `agents/README.md`.
-- **Definitions:** subagents in `.claude/agents/` — one **scraper** and one **clipper**, each with its own instructions and allowed tools, on Haiku.
+- **Definitions:** subagents in `.claude/agents/` — one **scraper** and one clipping agent, **Eyes**, each with its own instructions and allowed tools, on Haiku.
 - **Tools:** the commands in `scraper/agent.py` and `clipper/agent.py`, each printing JSON. The agent decides; the commands do the work. `agents/run.sh` uses permission mode dontAsk, so an agent can run only its own commands.
-- **Triggering:** launchd (`agents/install_schedule.sh`): scraper 07:00, clipper 07:30 and 14:00.
-- **Handoff:** only via the Supabase `jobs` table (scraper queues a clip job per approved source, clipper claims it).
+- **Triggering:** launchd (`agents/install_schedule.sh`): scraper 07:00, Eyes 07:30 and 14:00.
+- **Handoff:** only via the Supabase `jobs` table (scraper queues a clip job per approved source, Eyes claims it).
 - **Logging:** every agent run writes a row to `agent_runs` (status, summary, counts).
-- **Limits and retries:** `agents/config.yaml`; the clipper does at most 2 sources per run; retryable failures go back in the queue at the start of the next run (up to 3 attempts); the edit is saved before rendering.
-- **Guardrails:** the scraper approves a source only from a recorded licence with proof; the clipper clips only `rights_status = 'approved'` sources and produces only `approval_status = 'pending'` clips; no agent posts; the agents' database code has no delete function.
+- **Limits and retries:** `agents/config.yaml`; Eyes does at most 2 sources per run; retryable failures go back in the queue at the start of the next run (up to 3 attempts); the edit is saved before rendering.
+- **Guardrails:** the scraper approves a source only from a recorded licence with proof; Eyes clips only `rights_status = 'approved'` sources and produces only `approval_status = 'pending'` clips; no agent posts; the agents' database code has no delete function.
 - **Dry runs:** `CLIPPING_DB=local` runs either agent against `data/local_db.json` instead of Supabase.
 
 ## Accounts

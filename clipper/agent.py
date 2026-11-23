@@ -32,7 +32,7 @@ from agents.env import REPO
 from clipper import pipeline, reframe, render, streams, transcript
 from clipper import prompt_library as pl
 
-AGENT = "clipper"
+AGENT = "eyes"  # Eyes, the clipping agent (.claude/agents/eyes.md)
 MIN_FREE_GB = 2
 
 

@@ -1,5 +1,5 @@
 -- 0003_agents_clip_from_link.sql
--- Phase 2 and 3: the scraper and clipper agents.
+-- Phase 2 and 3: the scraper agent and the clipping agent, Eyes (named 'clipper' before 24 Nov 2026).
 --
 -- Agents clip straight from links: the source video is never saved, so a
 -- source now records the direct video link and its captions link (or, for a
@@ -71,3 +71,10 @@ create unique index jobs_one_open_per_ref
 alter table public.agent_runs
   add column status text not null default 'running'
   check (status in ('running', 'done', 'stopped', 'failed'));
+
+-- ---------------------------------------------------------------------------
+-- agent_runs: the clipping agent is called Eyes ('clipper' stays valid for old rows)
+-- ---------------------------------------------------------------------------
+alter table public.agent_runs drop constraint agent_runs_agent_check;
+alter table public.agent_runs add constraint agent_runs_agent_check
+  check (agent in ('scraper', 'eyes', 'clipper', 'poster', 'stats'));
