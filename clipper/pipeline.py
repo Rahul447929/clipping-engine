@@ -35,9 +35,9 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from clipper import eyes, reframe, render, streams, transcript
 from clipper import judge as jd
 from clipper import prompt_library as pl
-from clipper import reframe, render, streams, transcript
 
 OLLAMA_URL = "http://localhost:11434/api/chat"
 MODELS_FILE = Path(__file__).resolve().parent.parent / "models.yaml"
@@ -57,6 +57,11 @@ MIN_CAPTION_WORDS_PER_MIN = 40  # people talking run at 120-180; placeholder cap
 
 class PipelineError(RuntimeError):
     pass
+
+
+def say(message: str) -> None:
+    """One progress line on stderr (the control page shows the latest ones)."""
+    print(f"[{datetime.now().strftime('%H:%M:%S')}] {message}", file=sys.stderr, flush=True)
 
 
 def ask_llama(lib: pl.Library, prompt: pl.Prompt, log: list[dict[str, Any]], max_tokens: int | None = None) -> Any:
@@ -89,19 +94,38 @@ def ask_llama(lib: pl.Library, prompt: pl.Prompt, log: list[dict[str, Any]], max
     return pl.parse_json(out["message"]["content"])
 
 
-def ask_claude(prompt: pl.Prompt, user: str | None, log: list[dict[str, Any]]) -> str:
-    """One call to Claude Code headless, no tools, with the model and effort models.yaml sets for this stage."""
+def ask_claude(prompt: pl.Prompt, user: str | None, log: list[dict[str, Any]], images: list[dict[str, Any]] | None = None) -> str:
+    """One call to Claude Code headless, no tools, with the model and effort models.yaml sets for this stage.
+
+    ``images`` are message content blocks (see eyes.image_blocks) sent after
+    the text, so Claude can see frames from the source.
+    """
     task = models()["claude"].get(prompt.stage) or models()["claude"]["final_pick"]
     effort, timeout = task.get("effort"), int(task.get("timeout_s", 900))
-    cmd = ["claude", "-p", "--system-prompt", prompt.system, "--tools", "", "--no-session-persistence", "--output-format", "json"]
+    cmd = ["claude", "-p", "--system-prompt", prompt.system, "--tools", "", "--no-session-persistence"]
     cmd += ["--model", task["model"]]
     if effort:
         cmd += ["--effort", effort]
+    text = user or prompt.user
+    if images:
+        cmd += ["--input-format", "stream-json", "--output-format", "stream-json", "--verbose"]
+        message = {"type": "user", "message": {"role": "user", "content": [{"type": "text", "text": text}, *images]}}
+        stdin = json.dumps(message) + "\n"
+    else:
+        cmd += ["--output-format", "json"]
+        stdin = text
     started = time.time()
-    run = subprocess.run(cmd, input=user or prompt.user, capture_output=True, text=True, timeout=timeout, check=False)
+    run = subprocess.run(cmd, input=stdin, capture_output=True, text=True, timeout=timeout, check=False)
     if run.returncode != 0:
         raise PipelineError(f"claude failed: {run.stderr.strip()[:400]}")
-    envelope = json.loads(run.stdout)
+    if images:
+        envelope = next((ev for ev in (_json_line(line) for line in run.stdout.splitlines()) if ev.get("type") == "result"), None)
+        if envelope is None:
+            raise PipelineError("claude failed: no result in the stream-json output")
+        if envelope.get("is_error"):
+            raise PipelineError(f"claude failed: {str(envelope.get('result'))[:400]}")
+    else:
+        envelope = json.loads(run.stdout)
     usage = envelope.get("usage", {})
     log.append(
         {
@@ -110,9 +134,24 @@ def ask_claude(prompt: pl.Prompt, user: str | None, log: list[dict[str, Any]]) -
             "effort": effort or "default",
             "seconds": round(time.time() - started, 1),
             "output_tokens": usage.get("output_tokens"),
+            "images": len([b for b in images or [] if b.get("type") == "image"]),
         }
     )
     return envelope.get("result", "")
+
+
+def sight_setting(stage: str) -> int:
+    """How many frames Eyes shows Claude at this stage (models.yaml `eyes`); 0 means off."""
+    cfg = (models().get("eyes") or {}).get(stage) or {}
+    return int(cfg.get("frames", 0)) if cfg.get("enabled") else 0
+
+
+def _json_line(line: str) -> dict[str, Any]:
+    try:
+        value = json.loads(line)
+    except ValueError:
+        return {}
+    return value if isinstance(value, dict) else {}
 
 
 def judge_candidates(
@@ -123,14 +162,25 @@ def judge_candidates(
     c: dict[str, Any],
     niche_id: str | None,
     log: list,
+    sight: dict[str, Any] | None = None,
 ) -> tuple[dict[str, Any], Any, bool]:
-    """Claude judges every candidate and keeps the best. Returns (result, answer, repaired)."""
+    """Claude judges every candidate and keeps the best. Returns (result, answer, repaired).
+
+    With ``sight`` ({"url", "info", "dir"}) and Eyes' sight on for the judge,
+    each candidate's contact sheet goes with the first attempt.
+    """
     judge = jd.load_judge()
     keep = min(judge.rubric["keep"], pl.max_clips_for(lib, source))
-    prompt = jd.build_judge(lib, judge, c["format"], c["genre"], source, lines, candidates, niche_id=niche_id, keep=keep)
+    frames, images = sight_setting("judge"), None
+    if sight and frames:
+        sheets = eyes.candidate_sheets(sight["url"], sight["info"], lines, candidates, sight["dir"] / "judge", frames)
+        images = eyes.image_blocks([(f"Candidate {cid}: contact sheet", path) for cid, path in sheets.items()]) or None
+    prompt = jd.build_judge(
+        lib, judge, c["format"], c["genre"], source, lines, candidates, niche_id=niche_id, keep=keep, sight_frames=frames if images else 0
+    )
 
     def attempt(user: str | None) -> tuple[str, Any, dict[str, Any]]:
-        text = ask_claude(prompt, user, log)
+        text = ask_claude(prompt, user, log, images=None if user else images)  # a repair round goes without images
         try:
             answer = pl.parse_json(text)
         except ValueError as exc:
@@ -179,6 +229,7 @@ def shortlist(lib: pl.Library, source: dict[str, Any], lines: list[dict[str, Any
             continue  # this genre's lens has no hooks yet: one pass only
         found = 0
         for i, window in enumerate(windows, 1):
+            say(f"Ollama pass '{angle_name}': window {i} of {len(windows)}")
             prompt = pl.build_shortlist(
                 lib, c["genre"], window, title=source.get("title", ""), window_index=i, window_count=len(windows),
                 second_genre_id=c.get("second_genre"), niche_id=niche_id, audience_cares=cares, angle=angle,
@@ -261,9 +312,12 @@ def clip_from_link(
     log: list[dict[str, Any]] = []
     out_dir.mkdir(parents=True, exist_ok=True)
 
+    say("reading the video from its link")
     info = media_info(url, audio_url)
+    say(f"video: {info['duration'] / 60:.0f} min, {info['width']}x{info['height']}")
     source = {**source, "url": source.get("url") or url, "duration_seconds": info["duration"]}
     lines, captions_link, captions_kind = read_captions(lib, captions, info["duration"])
+    say(f"transcript: {len(lines)} lines from the {captions_kind} captions")
     stored = links_via == "stored"
     links = {
         "links_via": links_via,
@@ -275,17 +329,22 @@ def clip_from_link(
     }
     probe = reframe.visual_probe(url, info)
     c = classify(lib, source, lines, probe, niche_id, log)
+    say(f"classified: {c['format']}, {c['genre']}")
     first_set, shortlist_notes = shortlist(lib, source, lines, c, niche_id, log)
+    say(f"Ollama's first set: {len(first_set)} candidate clips")
     if not first_set:
         raise PipelineError("the local model found no candidate moments")
     reserve = sum(1 for cand in first_set if cand.get("reserve"))
     shortlist_notes.insert(0, f"first set: {len(first_set)} candidate clips ({reserve} from the reserve)")
     candidates, screen_notes = first_set, []
     if pl.needs_screening(lib, candidates):
+        say(f"Claude screens {len(candidates)} candidates down to about {lib.taxonomy['shortlist']['target_total']}")
         screen = pl.build_screen(lib, c["genre"], source, lines, candidates)
         candidates, screen_notes = pl.apply_screen(lib, pl.parse_json(ask_claude(screen, None, log)), candidates)
 
-    judged, judge_answer, judge_repaired = judge_candidates(lib, source, lines, candidates, c, niche_id, log)
+    sight = {"url": url, "info": info, "dir": out_dir / "eyes"}
+    say(f"Claude judges {len(candidates)} candidates" + (" with a contact sheet each" if sight_setting("judge") else ""))
+    judged, judge_answer, judge_repaired = judge_candidates(lib, source, lines, candidates, c, niche_id, log, sight)
     winners = jd.for_final_pick(judged["winners"])
     judge_summary = {
         "kept": [w["id"] for w in winners],
@@ -313,13 +372,20 @@ def clip_from_link(
         }
         (out_dir / "run.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
         return summary
+    say(f"Claude kept {len(winners)}: " + ", ".join(w["id"] for w in winners))
     candidates = winners
     max_clips = len(winners)
+    frames, images = sight_setting("final_pick"), []
+    for w in candidates if frames else []:
+        start, end = eyes.window_seconds(lines, w["judge"]["start_line"], w["judge"]["end_line"])
+        paths = eyes.clip_frames(url, info, start, end, sight["dir"] / "edit", w["id"], frames)
+        images += eyes.image_blocks([(f"Candidate {w['id']}, frame {i}", p) for i, p in enumerate(paths, 1)])
     prompt = pl.build_final_pick(
         lib, c["format"], c["genre"], source, lines, candidates, classification=c, niche_id=niche_id, vertical=vertical,
-        max_clips=max_clips, campaign=campaign,
+        max_clips=max_clips, campaign=campaign, sight_frames=frames if images else 0,
     )  # fmt: skip
-    answer_text = ask_claude(prompt, None, log)
+    say("Claude writes the edits" + (" looking at each clip's frames" if images else ""))
+    answer_text = ask_claude(prompt, None, log, images=images or None)
     check_args = {"second_genre_id": prompt.meta["second_genre"], "niche_id": niche_id, "vertical": vertical, "max_clips": max_clips}
     try:
         answer = pl.parse_json(answer_text)
@@ -410,6 +476,7 @@ def render_all(
     source = {**summary["source"]}
     reports = []
     for index, clip in enumerate(clips, 1):
+        say(f"rendering clip {index} of {len(clips)}")
         clip_dir = out_dir / f"clip_{index:02d}"
         reports.append(
             render.render_clip(

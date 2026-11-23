@@ -32,7 +32,7 @@ One JSON object containing up to {{max_clips}} clips, best first. Fewer is fine.
 
 {{defaults_block}}
 
-# Make it ours, and make it stop the scroll
+{{eyes_block}}# Make it ours, and make it stop the scroll
 
 {{transform_block}}
 

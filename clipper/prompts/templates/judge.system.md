@@ -38,7 +38,7 @@ Length for this genre: ideal {{ideal_low}} to {{ideal_high}} s, at most {{genre_
 - Reject: {{lens_reject}}
 {{lens_extras}}
 
-# What our editor can add
+{{eyes_block}}# What our editor can add
 
 Each kept clip gets a story layer written for it: a hook card in our words, up to {{max_beats}} short on-screen beats (setup, stakes, context, analysis, the reveal) and a closing takeaway, plus labels for names and numbers. It cannot add a voiceover or footage from outside this video. Score `added_value` on how much true, specific context, stakes and analysis this moment can carry, not on how flashy the edit could be.
 

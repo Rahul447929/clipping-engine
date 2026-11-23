@@ -2153,6 +2153,7 @@ def build_final_pick(
     campaign: dict[str, Any] | None = None,
     vertical: bool = False,
     max_clips: int | None = None,
+    sight_frames: int = 0,
 ) -> Prompt:
     """Compose the final-pick prompt. Refuses sources whose rights are not approved."""
     status = source.get("rights_status")
@@ -2191,6 +2192,7 @@ def build_final_pick(
             "combo_block": combo_block,
             "niche_block": _niche_block(lib, niche) if niche else "",
             "campaign_block": _campaign_block(campaign) if campaign else "",
+            "eyes_block": render(lib.templates["eyes.final_pick"], {"frames": sight_frames}) + "\n\n" if sight_frames else "",
             "defaults_block": _defaults_block(lib, defaults, vertical),
             "style_block": _style_block(lib, lib.edit_styles[defaults["edit_style"]]),
             "transform_block": _transform_block(lib, defaults),

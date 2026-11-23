@@ -1,6 +1,6 @@
 # Clipping Engine: Project Decisions
 
-Phase 0, Step 1. Decided Nov 12, 2026. Updated Nov 21, 2026: the scraper and clipper agents, clipping straight from links, and YouTube Creative Commons videos instead of NASA's library as the source. Updated Nov 24, 2026: the five niches, chosen by popularity, as campaign accounts; the agent's Claude calls run on Opus 5.5 at medium effort; the clipping agent is named Eyes.
+Phase 0, Step 1. Decided Nov 12, 2026. Updated Nov 21, 2026: the scraper and clipper agents, clipping straight from links, and YouTube Creative Commons videos instead of NASA's library as the source. Updated Nov 24, 2026: the five niches, chosen by popularity, as campaign accounts; the agent's Claude calls run on Opus 5.5 at medium effort; the clipping agent is named Eyes and Claude sees frames from the source.
 
 ## Goal
 An automated short-form clipping system for YouTube Shorts and Instagram Reels, built and run end to end with Claude Code. Five niches, each with one YouTube account and one Instagram account (10 accounts in total).
@@ -91,6 +91,7 @@ All tools are free. Each is the most widely used option in its area.
 | Drafting a niche profile from a description | Claude Opus 5.5 (headless, effort medium) |
 | Running agents, using tools, handling errors | Claude Code (Haiku) |
 
+- Eyes' sight (decided Nov 24, 2026): Claude sees the video, not only the transcript. Before judging, each of Ollama's candidates gets one contact sheet (4 frames from its start to its end, tiled into one image of about 700 image tokens); before editing, each kept clip gets 3 full frames. Frames come only from the approved source, read from its link, and only these small images are written to the run folder. Settings in `models.yaml` under `eyes`.
 - Effort: medium for every Claude call in the agent (decided Nov 24, 2026) to use fewer tokens per video; raise one task in `models.yaml` only if its results suffer. Building the system itself in Claude Code is a separate matter and may use any model and effort.
 - Review: compare Llama's shortlists with Claude's final picks after the first two weeks, and adjust the split if Llama misses good moments.
 
@@ -107,11 +108,16 @@ All tools are free. Each is the most widely used option in its area.
 
 ### Phase 3: Clipping agent
 - Transcription: the source's own captions (SRT or WebVTT; for YouTube, the uploader's English captions or else YouTube's automatic ones), read into memory. mlx-whisper with word-level timestamps comes in for sources without usable captions once its model download is approved
-- Highlight picking: Llama proposes a first set of candidates, Claude screens and judges them against the platform rubric and keeps the best, then Claude writes the edit for the kept clips (see AI models). The prompt library, rubric and edit styles live in `clipper/prompts/`
+- Highlight picking: Llama proposes a first set of candidates (two passes over the whole transcript), Claude screens and judges them against the platform rubric and keeps the best, seeing a contact sheet of each, then Claude writes the edit for the kept clips, seeing their frames (see AI models). The prompt library, rubric and edit styles live in `clipper/prompts/`
 - Editing: every kept clip gets a hook, a story layer (context beats and a takeaway) and motion, so it is transformed rather than re-uploaded. Both platforms cut reach for unoriginal re-uploads
 - Cutting and encoding: ffmpeg, reading only the needed seconds from the source link (for YouTube, from the separate video and audio streams)
 - Reframing to 9:16: MediaPipe face detection with OpenCV, so the speaker stays centred
 - Burned-in captions: word-by-word animated subtitles as ASS files, rendered with ffmpeg
+
+### Eyes control page (decided Nov 24, 2026)
+- The owner works Eyes from one local page instead of a terminal: `uv run python -m clipper.app`, then http://localhost:8765. Paste a link, pick or describe a niche, give the rights proof or campaign brief, start; watch the progress; watch each finished clip with its scores, reasons, hook, title, caption and alternates; approve or reject it.
+- It runs on the Mac because Eyes does (Ollama, ffmpeg, Claude Code). It uses only Python's built-in web server and plain HTML: no new packages, no downloads. It listens on this Mac only (127.0.0.1), with no login, so it is never exposed to the network.
+- Approvals made there are recorded in each clip's folder until the database is restored; the Next.js review screen below replaces it for phone access later. Nothing is posted from it.
 
 ### Phase 3 and 5: Review screen and dashboard
 - Framework: Next.js with Tailwind CSS and shadcn/ui

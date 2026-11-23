@@ -238,8 +238,13 @@ def build_judge(
     *,
     niche_id: str | None = None,
     keep: int | None = None,
+    sight_frames: int = 0,
 ) -> pl.Prompt:
-    """Compose the judge prompt. Refuses sources whose rights are not approved."""
+    """Compose the judge prompt. Refuses sources whose rights are not approved.
+
+    With ``sight_frames`` the prompt tells Claude a contact sheet of that many
+    frames comes with each candidate (Eyes' sight, see clipper/eyes.py).
+    """
     status = source.get("rights_status")
     if status is not None and status != "approved":
         raise PermissionError(f"rights_status is '{status}': only approved sources may be processed")
@@ -270,6 +275,7 @@ def build_judge(
             "lens_prefer": "; ".join(lens["prefer"]),
             "lens_reject": "; ".join(lens["reject"]),
             "lens_extras": _lens_extras(lens),
+            "eyes_block": pl.render(lib.templates["eyes.judge"], {"frames": sight_frames}) + "\n\n" if sight_frames else "",
             "max_beats": lib.transformations["story"]["max_beats"],
             "gates_block": _gates_block(judge),
             "criteria_block": _criteria_block(judge),

@@ -67,6 +67,7 @@ Hybrid: local Llama for volume, Claude for quality. `models.yaml` maps each AI t
 | Running agents, using tools, handling errors | Claude Code (Haiku) |
 
 - Llama size follows the Mac's memory: 3B on 8 GB, 8B on 16 GB, larger on 32 GB+. Current Mac (M2, 8 GB) uses `llama3.2:3b`.
+- Eyes' sight: the judge sees one contact sheet per candidate (4 frames, ~700 image tokens) and the editor 3 frames per kept clip, from the approved source only (`models.yaml` → `eyes`).
 - Grok is not used.
 - After the first two weeks, compare Llama shortlists with Claude's final picks and adjust the split if Llama misses good moments.
 
