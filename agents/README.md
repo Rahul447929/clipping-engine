@@ -44,7 +44,7 @@ Each agent is a thin decision loop around small commands that do the work. They 
 - **No deletes.** The database code has no delete function at all.
 - **Only their own commands.** `agents/run.sh` starts Claude with `--permission-mode dontAsk`, so each agent may only run `uv run python -m <its tool> ...`. Anything else is refused without asking. The clipper may also read files under `data/`.
 - **Nothing is downloaded.** Sources are links, and ffmpeg reads only the seconds it needs. For YouTube, yt-dlp is asked for the links once per approved source, right before clipping, from the Mac only.
-- **Plan limits.** Each clipped source costs three Claude calls: screen, judge (effort high) and edit. The clipper does at most `max_jobs_per_run` sources per run. If Claude's usage limit is hit, the run stops.
+- **Plan limits.** Each clipped source costs three Claude calls: screen, judge and edit, each on Opus 5.5 at medium effort (`models.yaml`). The clipper does at most `max_jobs_per_run` sources per run. If Claude's usage limit is hit, the run stops.
 - **Retries.** Failures a retry can help (a network error, a render error, Claude's limit, Ollama down) go back in the queue at the start of the next run, up to `max_attempts`. Failures it can't help are not retried: the source is not approved, the video has no usable English captions, it was removed, or the captions belong to a different cut of the video. If YouTube asks yt-dlp to confirm it is not a bot, the run stops and retries next time. The edit is saved before rendering, so a render retry costs no model calls.
 
 ## Running by hand

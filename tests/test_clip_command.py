@@ -51,3 +51,25 @@ def test_a_youtube_link_reaches_the_pipeline_with_the_niche_and_the_campaign(mon
     assert seen["source"]["rights_proof"] == "My own campaign" and seen["source"]["license_type"] == "campaign"
     assert seen["audio_url"] == "https://a/x" and seen["links_via"] == "youtube"
     assert seen["campaign"] == {"name": "Comic X", "rules": "Clips under 45 s. Tag #ad."}
+
+
+def test_every_claude_call_uses_opus_at_medium_effort(monkeypatch):
+    claude = pipeline.models()["claude"]
+    assert {t: (c["model"], c["effort"]) for t, c in claude.items()} == dict.fromkeys(
+        ("screen", "judge", "final_pick", "niche_draft"), ("claude-opus-5-5", "medium")
+    )
+    seen = {}
+
+    class Done:
+        returncode, stderr, stdout = 0, "", '{"result": "{}", "usage": {"output_tokens": 3}}'
+
+    def fake_run(cmd, **kw):
+        seen["cmd"] = cmd
+        return Done()
+
+    monkeypatch.setattr(pipeline.subprocess, "run", fake_run)
+    log = []
+    pipeline.ask_claude(pipeline.pl.Prompt("judge", "system", "user", {}, {}), None, log)
+    cmd = seen["cmd"]
+    assert cmd[cmd.index("--model") + 1] == "claude-opus-5-5" and cmd[cmd.index("--effort") + 1] == "medium"
+    assert log[0]["model"] == "claude-opus-5-5" and log[0]["effort"] == "medium"

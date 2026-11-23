@@ -24,9 +24,7 @@
 keep: 5                 # most clips kept per source (fewer for short sources, see limits.min_source_s_per_clip)
 min_total: 60           # a kept clip needs at least this on its best platform (0-100)
 route_margin: 10        # recommend both platforms when neither is gated and their totals are this close
-run:
-  effort: high          # Claude Code --effort for the judge call: low, medium, high, xhigh or max. max took 7.6 min and ~50k output tokens for 4 candidates
-  timeout_s: 1800
+# The judge's model, effort and timeout are in models.yaml (Opus 5.5 at medium effort).
 
 # Scored by the judge, 0 to 10. `length_fit` is computed by the pipeline from
 # the clip's length, not scored by the judge.

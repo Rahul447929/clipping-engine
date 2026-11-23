@@ -1,6 +1,6 @@
 # Clipping Engine: Project Decisions
 
-Phase 0, Step 1. Decided Nov 12, 2026. Updated Nov 21, 2026: the scraper and clipper agents, clipping straight from links, and YouTube Creative Commons videos instead of NASA's library as the source. Updated Nov 24, 2026: the five niches, chosen by popularity, as campaign accounts.
+Phase 0, Step 1. Decided Nov 12, 2026. Updated Nov 21, 2026: the scraper and clipper agents, clipping straight from links, and YouTube Creative Commons videos instead of NASA's library as the source. Updated Nov 24, 2026: the five niches, chosen by popularity, as campaign accounts; the agent's Claude calls run on Opus 5.5 at medium effort.
 
 ## Goal
 An automated short-form clipping system for YouTube Shorts and Instagram Reels, built and run end to end with Claude Code. Five niches, each with one YouTube account and one Instagram account (10 accounts in total).
@@ -79,17 +79,19 @@ All tools are free. Each is the most widely used option in its area.
 ### AI models (hybrid: local Llama for volume, Claude for quality)
 - Local model: Llama via Ollama on the Mac, free with no usage limits. Model size follows the Mac's memory: 3B (`llama3.2:3b`) on 8 GB, 8B on 16 GB, larger on 32 GB or more. The current Mac (M2) has 8 GB, so the default is `llama3.2:3b`; an 8B model (~5 GB) would leave too little room for macOS and mlx-whisper.
 - Claude: Claude Code in headless mode, on the existing plan.
-- Model switching: all AI calls in the Python scripts go through LiteLLM, and a single config file (`models.yaml`) maps each task to a model. Swapping a model is a config change, not a code change.
+- Model switching: a single config file (`models.yaml`) maps each AI task to a model and an effort level, so swapping a model is a config change, not a code change. The scripts call Ollama and Claude Code headless (`claude -p --model ... --effort ...`) directly; LiteLLM is not used, because Claude runs through Claude Code on the existing plan, not through the API.
 - Not used: Grok (paid API, no clear gain for this task).
 
 | Task | Model |
 |---|---|
 | Scraper: filter videos, tag niche, check titles | Llama (local) |
 | Clipper first pass: scan the full transcript with the prompt library, propose a first set of 10 or more candidate clips | Llama (local) |
-| Clipper screen (when there are more than 20 candidates) and judge: score every candidate on the Shorts and Reels rubric, keep the best (up to 5, only above the bar) | Claude (headless; the judge runs at effort high) |
-| Clipper edit: hooks, story layer, motion, captions and titles for the kept clips | Claude (headless) |
+| Clipper screen (when there are more than 20 candidates) and judge: score every candidate on the Shorts and Reels rubric, keep the best (up to 5, only above the bar) | Claude Opus 5.5 (headless, effort medium) |
+| Clipper edit: hooks, story layer, motion, captions and titles for the kept clips | Claude Opus 5.5 (headless, effort medium) |
+| Drafting a niche profile from a description | Claude Opus 5.5 (headless, effort medium) |
 | Running agents, using tools, handling errors | Claude Code (Haiku) |
 
+- Effort: medium for every Claude call in the agent (decided Nov 24, 2026) to use fewer tokens per video; raise one task in `models.yaml` only if its results suffer. Building the system itself in Claude Code is a separate matter and may use any model and effort.
 - Review: compare Llama's shortlists with Claude's final picks after the first two weeks, and adjust the split if Llama misses good moments.
 
 ### Phase 2: Source scraper

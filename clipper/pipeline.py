@@ -40,7 +40,17 @@ from clipper import prompt_library as pl
 from clipper import reframe, render, streams, transcript
 
 OLLAMA_URL = "http://localhost:11434/api/chat"
-LLAMA_MODEL = "llama3.2:3b"
+MODELS_FILE = Path(__file__).resolve().parent.parent / "models.yaml"
+
+
+def models() -> dict[str, Any]:
+    """Which model and effort each AI task uses (models.yaml)."""
+    import yaml
+
+    return yaml.safe_load(MODELS_FILE.read_text(encoding="utf-8"))
+
+
+LLAMA_MODEL = models()["local"]["model"]
 CAPTIONS_SLACK_S = 30  # captions may end a little after the picture; more than this means they belong to another cut
 MIN_CAPTION_WORDS_PER_MIN = 40  # people talking run at 120-180; placeholder captions ("[ambient]") at almost 0
 
@@ -79,9 +89,12 @@ def ask_llama(lib: pl.Library, prompt: pl.Prompt, log: list[dict[str, Any]], max
     return pl.parse_json(out["message"]["content"])
 
 
-def ask_claude(prompt: pl.Prompt, user: str | None, log: list[dict[str, Any]], effort: str | None = None, timeout: int = 900) -> str:
-    """One call to Claude Code headless, no tools. Returns the answer text."""
+def ask_claude(prompt: pl.Prompt, user: str | None, log: list[dict[str, Any]]) -> str:
+    """One call to Claude Code headless, no tools, with the model and effort models.yaml sets for this stage."""
+    task = models()["claude"].get(prompt.stage) or models()["claude"]["final_pick"]
+    effort, timeout = task.get("effort"), int(task.get("timeout_s", 900))
     cmd = ["claude", "-p", "--system-prompt", prompt.system, "--tools", "", "--no-session-persistence", "--output-format", "json"]
+    cmd += ["--model", task["model"]]
     if effort:
         cmd += ["--effort", effort]
     started = time.time()
@@ -93,7 +106,7 @@ def ask_claude(prompt: pl.Prompt, user: str | None, log: list[dict[str, Any]], e
     log.append(
         {
             "stage": prompt.stage,
-            "model": "claude",
+            "model": task["model"],
             "effort": effort or "default",
             "seconds": round(time.time() - started, 1),
             "output_tokens": usage.get("output_tokens"),
@@ -115,10 +128,9 @@ def judge_candidates(
     judge = jd.load_judge()
     keep = min(judge.rubric["keep"], pl.max_clips_for(lib, source))
     prompt = jd.build_judge(lib, judge, c["format"], c["genre"], source, lines, candidates, niche_id=niche_id, keep=keep)
-    run = judge.rubric["run"]
 
     def attempt(user: str | None) -> tuple[str, Any, dict[str, Any]]:
-        text = ask_claude(prompt, user, log, effort=run["effort"], timeout=run["timeout_s"])
+        text = ask_claude(prompt, user, log)
         try:
             answer = pl.parse_json(text)
         except ValueError as exc:

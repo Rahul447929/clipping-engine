@@ -1,5 +1,5 @@
 # How much each agent does per run. Each clipped source costs three Claude
-# calls (screen, judge at effort high, edit), so keep these small: the plan's
+# calls (screen, judge, edit; Opus 5.5 at medium effort, see models.yaml), so keep these small: the plan's
 # usage limits are shared with everything else.
 
 clipper:

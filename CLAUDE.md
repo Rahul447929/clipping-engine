@@ -55,14 +55,15 @@ Pace: 20+ hours/week, full system in about 5–6 weeks.
 
 ## AI models
 
-Hybrid: local Llama for volume, Claude for quality. All AI calls in Python go through **LiteLLM**, and `models.yaml` maps each task to a model — swapping a model is a config change, not a code change.
+Hybrid: local Llama for volume, Claude for quality. `models.yaml` maps each AI task to a model and effort level — swapping a model is a config change, not a code change. The scripts call Ollama and `claude -p --model ... --effort ...` directly (no LiteLLM: Claude runs through Claude Code on the plan, not the API).
 
 | Task | Model |
 |---|---|
 | Scraper: filter videos, tag niche, check titles | Llama (local, Ollama) |
 | Clipper first pass: a first set of 10+ candidate clips from the transcript, with the prompt library | Llama (local, Ollama) |
-| Clipper screen and judge: score every candidate on the Shorts/Reels rubric, keep the best (up to 5, above the bar) | Claude (headless; judge at effort high) |
-| Clipper edit: hooks, story layer, motion, captions, titles for the kept clips | Claude (headless) |
+| Clipper screen and judge: score every candidate on the Shorts/Reels rubric, keep the best (up to 5, above the bar) | Claude Opus 5.5 (headless, effort medium) |
+| Clipper edit: hooks, story layer, motion, captions, titles for the kept clips | Claude Opus 5.5 (headless, effort medium) |
+| Drafting a niche profile from a description | Claude Opus 5.5 (headless, effort medium) |
 | Running agents, using tools, handling errors | Claude Code (Haiku) |
 
 - Llama size follows the Mac's memory: 3B on 8 GB, 8B on 16 GB, larger on 32 GB+. Current Mac (M2, 8 GB) uses `llama3.2:3b`.

@@ -29,7 +29,6 @@ from typing import Any
 
 from agents import config, db
 from agents.env import REPO
-from clipper import judge as jd
 from clipper import pipeline, reframe, render, streams, transcript
 from clipper import prompt_library as pl
 
@@ -152,7 +151,7 @@ def clip_rows(job: dict[str, Any], source: dict[str, Any], summary: dict[str, An
     if any("excerpt" not in item for item in summary.get("clips", [])) and summary.get("lines_source"):
         lib = pl.load_library()
         lines = pl.lines_from_segments(lib, transcript.parse_captions(transcript.read_text(summary["lines_source"])))
-    effort = jd.load_judge().rubric["run"]["effort"]
+    claude = pipeline.models()["claude"]
     rows = []
     for item in summary.get("clips", []):
         folder = out_dir / item["folder"]
@@ -171,7 +170,10 @@ def clip_rows(job: dict[str, Any], source: dict[str, Any], summary: dict[str, An
                 "hook": (clip.get("hook_card") or "").replace(" | ", " ") or None,
                 "title": (post.get("youtube") or {}).get("title") or clip.get("title"),
                 "caption": (post.get("instagram") or {}).get("caption") or clip.get("caption"),
-                "model_used": f"{pipeline.LLAMA_MODEL} first set; Claude judge (effort {effort}) and edit",
+                "model_used": (
+                    f"{pipeline.LLAMA_MODEL} first set; {claude['judge']['model']} judge (effort {claude['judge']['effort']}), "
+                    f"{claude['final_pick']['model']} edit (effort {claude['final_pick']['effort']})"
+                ),
                 "score": card.get("best_total"),
                 "file_path": str((folder / "clip.mp4").relative_to(REPO)) if folder.is_relative_to(REPO) else str(folder / "clip.mp4"),
                 "approval_status": "pending",

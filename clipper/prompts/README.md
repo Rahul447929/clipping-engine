@@ -100,7 +100,7 @@ Each genre lens shifts these with `emphasis` (for example practical_value and pr
 
 Hard gates: `needs_context`, `no_payoff`, `claim_over_60` (YouTube), `too_long_for_reels` (Instagram), `too_short`, `financial_advice`, `not_recommendable_instagram`, `harmful`, `medical_misinformation`, `unsafe_technique`, `animal_welfare`, `victim_dignity`, `synthetic_media`, `embedded_third_party_media`, `publisher_terms`, `unverifiable_claim`, `sponsor_or_promo`, `third_party_marks` (Instagram). The evidence is in `reports/Viral Shorts and Reels by niche.md` and `reports/Shorts and Reels clip ranking.md`; every weight, band and emphasis is a starting value, and `rubric.yaml` lists which posted-clip result checks which criterion so they can be re-fitted after about 30 posts per account.
 
-Measured on the recorded podcast candidates: at `--effort max` the judge took 7.6 minutes and about 50,000 output tokens for 4 candidates. The default is `high`; switch to `max` in `judge/rubric.yaml` for sources that matter most.
+Measured on the recorded podcast candidates: at `--effort max` the judge took 7.6 minutes and about 50,000 output tokens for 4 candidates; at `high`, real runs used 15-20k output tokens per video. Every Claude call now runs on Opus 5.5 at `medium` effort, set per task in `models.yaml` at the repository root, to use fewer tokens per video.
 
 ## The story and motion layers: why every clip is ours
 
