@@ -1335,7 +1335,17 @@ def build_shortlist(
     window_count: int = 1,
     second_genre_id: str | None = None,
     niche_id: str | None = None,
+    audience_cares: list[str] | None = None,
+    angle: dict[str, Any] | None = None,
 ) -> Prompt:
+    """The local model's first-pass prompt for one transcript window.
+
+    ``audience_cares`` are the audience's pain points or curiosities from the
+    judge's genre lens (line 2 of the seven), so the small model looks for
+    moments that answer them. ``angle`` is a second variation of the prompt:
+    the lens's hooks and its sends and saves replace the genre playbook's
+    look-for list, so a second pass finds moments from another direction.
+    """
     if not window:
         raise ValueError("the transcript window is empty")
     cfg, gen = lib.taxonomy["shortlist"], _need(lib.genres, genre_id, "genre")
@@ -1348,6 +1358,11 @@ def build_shortlist(
         niche = _need(lib.niches, niche_id, "niche")
         look_for += niche.get("extra_look_for", [])[:3]
         skip += niche.get("extra_avoid", [])[:2]
+    if angle:
+        look_for = [f"A strong opening like this: {h}" for h in (angle.get("hooks") or [])[:4]]
+        look_for += [f"Something people would save: {angle['saves']}"] if angle.get("saves") else []
+        look_for += [f"Starts like this: {angle['in_point']}"] if angle.get("in_point") else []
+        look_for += (niche.get("extra_look_for", [])[:2] if niche_id else []) or list(gen["shortlist"]["look_for"][:2])
 
     transcript = "\n".join(f"{line['n']}| {line['text']}" for line in window)
     help_lines = [text for marker, text in lib.taxonomy["markers"].items() if marker in signals and f"[{marker}]" in transcript]
@@ -1372,6 +1387,7 @@ def build_shortlist(
             "marker_help": marker_help,
             "transcript_lines": transcript,
             "look_for": _bullets(look_for),
+            "audience_cares": "; ".join((audience_cares or [])[:6]) or "a quick laugh, something useful, a good story",
             "skip": _bullets(skip),
             "max_moments": cfg["max_per_window"],
             "min_lines": min_lines,
@@ -2057,8 +2073,15 @@ def schema_final_pick(
             "why": {"type": "string", "minLength": 1},
             "value_added": {"type": "string", "minLength": 1},
             "risks": {"type": "array", "items": string},
+            "alternates": _enum_schema(
+                {
+                    "hook_cards": {"type": "array", "items": string, "maxItems": 3},
+                    "questions": {"type": "array", "items": string, "maxItems": 3},
+                }
+            ),
         }
     )
+    clip["required"].remove("alternates")  # optional: answers recorded before alternates existed stay valid
     return _enum_schema(
         {
             "classification_check": _enum_schema(
@@ -2603,6 +2626,18 @@ def check_final_pick(
             problems.append("caption must not contain hashtags or links; the pipeline adds the credit and the hashtags")
         if "?" not in clip["caption"]:
             warnings.append(f"{tag}: the caption asks viewers no question (line 7: end on a specific question they can answer)")
+        if clip.get("alternates"):
+            bait_words = [" ".join(tokens(b)) for b in lib.transformations["story"]["bait_phrases"]]
+            kept: dict[str, list[str]] = {"hook_cards": [], "questions": []}
+            for kind, items in clip["alternates"].items():
+                for text in items:
+                    low = " ".join(tokens(text))
+                    too_long = kind == "hook_cards" and _word_count(text.replace("|", " ")) > limits["hook_card_max_words"]
+                    if too_long or any(b in low for b in bait_words) or not text.strip():
+                        warnings.append(f"{tag}: dropped alternate {kind[:-1].replace('_', ' ')} '{text}' (too long or bait)")
+                    else:
+                        kept[kind].append(text.strip())
+            clip["alternates"] = kept
         tags = clip["hashtags"]
         max_tags = limits["hashtags"]["max"] - niche_always
         if not limits["hashtags"]["min"] <= len(tags) <= max_tags:
@@ -2756,6 +2791,7 @@ def assemble_post(
             "share_to_feed": packaging["instagram_share_to_feed"],
         },
         "hashtags": hashtags,
+        "alternates": clip.get("alternates") or {"hook_cards": [], "questions": []},  # for re-posts and Trial Reels tests
     }
 
 

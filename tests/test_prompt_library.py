@@ -661,3 +661,28 @@ def test_brief_command_line(capsys):
     out = capsys.readouterr().out
     assert "documentary_broll" in out and "Public domain" in out
     assert brief.parse_duration("1:30:00") == 5400 and brief.parse_duration("90") == 90
+
+
+def test_alternates_are_kept_for_reposts_and_bait_is_dropped(lib):
+    data, lines = recorded("podcast"), lines_for(lib, "podcast")
+    answer = copy.deepcopy(data["answer"])
+    answer["clips"][0]["alternates"] = {
+        "hook_cards": ["Record sales, empty bank account", "Comment YES if this is you", "one two three four five six seven eight nine"],
+        "questions": ["Would you take the wholesale order?"],
+    }
+    result = pl.check_final_pick(lib, answer, lines, data["candidates"], data["format"], data["genre"])
+    assert result["errors"] == []
+    clip = next(c for c in result["clips"] if c.get("alternates"))
+    assert clip["alternates"] == {"hook_cards": ["Record sales, empty bank account"], "questions": ["Would you take the wholesale order?"]}
+    assert sum("dropped alternate" in w for w in result["warnings"]) == 2
+    post = pl.assemble_post(
+        lib, clip, {**data["source"], "rights_status": "approved"}, niche_id="business_podcasts", genre_id=data["genre"]
+    )
+    assert post["alternates"]["hook_cards"] == ["Record sales, empty bank account"]
+
+
+def test_the_first_pass_hears_the_audience_and_the_seven_lines(lib):
+    lines = lines_for(lib, "podcast")
+    prompt = pl.build_shortlist(lib, "business_money", lines[:40], audience_cares=["Paycheck to paycheck", "Pricing"])
+    assert "care about: Paycheck to paycheck; Pricing" in prompt.user
+    assert "send to a friend" in prompt.user and "argue about in the comments" in prompt.user

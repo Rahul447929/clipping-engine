@@ -137,6 +137,9 @@ shortlist:
   dedupe_overlap: 0.5
   line_max_words: 16        # transcript lines are re-split to about one sentence each
   line_max_s: 7.0
+  # Each pass reads every window with a different angle; moments found by both get two votes.
+  # playbook: the genre's look_for list. audience: the judge lens's hooks, pain points, sends and saves.
+  passes: [playbook, audience]
   llama:
     num_ctx: 4096           # set this explicitly: Ollama cuts the START of longer prompts without warning
     temperature: 0

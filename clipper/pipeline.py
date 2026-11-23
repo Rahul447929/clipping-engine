@@ -158,14 +158,24 @@ def shortlist(lib: pl.Library, source: dict[str, Any], lines: list[dict[str, Any
     windows = pl.make_windows(lib, lines)
     moments: list[dict[str, Any]] = []
     notes: list[str] = []
-    for i, window in enumerate(windows, 1):
-        prompt = pl.build_shortlist(
-            lib, c["genre"], window, title=source.get("title", ""), window_index=i, window_count=len(windows),
-            second_genre_id=c.get("second_genre"), niche_id=niche_id,
-        )  # fmt: skip
-        kept, window_notes = pl.check_shortlist(lib, ask_llama(lib, prompt, log), window)
-        moments += kept
-        notes += window_notes
+    lens = jd.load_judge().lens(c["genre"])
+    cares = lens.get("pain_points")  # line 2 of the seven, from the judge's genre lens
+    passes = lib.taxonomy["shortlist"].get("passes") or ["playbook"]
+    for angle_name in passes:  # each pass reads the whole video from a different angle; overlaps add votes
+        angle = lens if angle_name == "audience" and lens.get("hooks") else None
+        if angle_name == "audience" and angle is None:
+            continue  # this genre's lens has no hooks yet: one pass only
+        found = 0
+        for i, window in enumerate(windows, 1):
+            prompt = pl.build_shortlist(
+                lib, c["genre"], window, title=source.get("title", ""), window_index=i, window_count=len(windows),
+                second_genre_id=c.get("second_genre"), niche_id=niche_id, audience_cares=cares, angle=angle,
+            )  # fmt: skip
+            kept, window_notes = pl.check_shortlist(lib, ask_llama(lib, prompt, log), window)
+            moments += kept
+            found += len(kept)
+            notes += window_notes
+        notes.append(f"pass '{angle_name}': {found} moments from {len(windows)} windows")
     moments += pl.marker_moments(lib, lines, c["genre"])
     return pl.merge_candidates(lib, moments, lines, c["genre"]) if moments else [], notes
 
@@ -220,13 +230,15 @@ def clip_from_link(
     *,
     audio_url: str | None = None,
     links_via: str = "stored",
+    campaign: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Run the whole pipeline on one link. Returns the run summary (also written to run.json).
 
     ``captions`` is a captions link, or (kind, link) pairs to try in order.
     ``audio_url`` is a separate sound stream. With ``links_via="youtube"`` the
     stream and captions links expire: run.json keeps the page link instead,
-    and a retry resolves them again.
+    and a retry resolves them again. ``campaign`` ({"name", "rules"}) puts a
+    clipping campaign's brief into the editor's instructions; its rules win.
     """
     lib = pl.load_library()
     if source.get("rights_status") != "approved" or not str(source.get("rights_proof") or "").strip():
@@ -292,8 +304,9 @@ def clip_from_link(
     candidates = winners
     max_clips = len(winners)
     prompt = pl.build_final_pick(
-        lib, c["format"], c["genre"], source, lines, candidates, classification=c, niche_id=niche_id, vertical=vertical, max_clips=max_clips
-    )
+        lib, c["format"], c["genre"], source, lines, candidates, classification=c, niche_id=niche_id, vertical=vertical,
+        max_clips=max_clips, campaign=campaign,
+    )  # fmt: skip
     answer_text = ask_claude(prompt, None, log)
     check_args = {"second_genre_id": prompt.meta["second_genre"], "niche_id": niche_id, "vertical": vertical, "max_clips": max_clips}
     try:
@@ -336,6 +349,7 @@ def clip_from_link(
         "repaired": repaired,
         "check_warnings": result["warnings"],
         "winner_cards": {w["id"]: w["judge"] for w in winners},
+        "campaign": campaign,
         "force_layout": force_layout,
         "clips": [],
         "model_calls": log,

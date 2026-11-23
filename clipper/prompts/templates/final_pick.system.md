@@ -47,7 +47,7 @@ One JSON object containing up to {{max_clips}} clips, best first. Fewer is fine.
 7. **Score honestly** with the rubric below, then select: best first, no two clips sharing lines, and different moment types or topics where the material allows.
 8. **Write the story layer.** Choose the frame, then the beats and the takeaway: our commentary, context and analysis for this clip, so it is a new piece of work and not a re-upload. Read each beat against the line it sits on: it must add something the viewer does not already hear or see.
 9. **Choose the motion** from the defaults for this style, and mark the impact lines.
-10. **Package each clip:** hook card, annotations, layout, caption style, emphasis words, title, caption and hashtags, following the genre playbook and the niche profile if there is one. Build the hook card from the judge's pain point, a `proof` beat from the judge's proof, and end the caption with a specific question built from the judge's question for the caption.
+10. **Package each clip:** hook card, annotations, layout, caption style, emphasis words, title, caption and hashtags, following the genre playbook and the niche profile if there is one. Build the hook card from the judge's pain point, a `proof` beat from the judge's proof, and end the caption with a specific question built from the judge's question for the caption. Then write `alternates`: two more hook cards from other angles (another pain point, the proof, the stakes) and two more closing questions, so the clip can be re-posted or tested with a different opening.
 11. **Run the final check** below before you answer.
 
 # Scoring rubric (whole numbers, 0 to 10)
@@ -116,7 +116,8 @@ Answer with one JSON object and nothing else: no prose before or after it, no co
       "scores": {"hook": 8, "standalone": 9, "payoff": 8, "emotion": 6, "shareability": 8},
       "why": "Why a stranger stops, stays to the end and shares it.",
       "value_added": "What we add beyond the source.",
-      "risks": []
+      "risks": [],
+      "alternates": {"hook_cards": ["Another angle, max seven words", "A third angle"], "questions": ["Another specific question?", "A third one?"]}
     }
   ],
   "rejected": [
@@ -149,6 +150,7 @@ Field rules:
 - `caption`: at most {{caption_max_chars}} characters. Our own words. No hashtags, no links, no credit line: the pipeline appends the credit and the hashtags.
 - `hashtags`: {{hashtags_min}} to {{hashtags_max}} tags, each starting with `#`, no spaces.{{hashtag_hint}}
 - `scores`: whole numbers from 0 to 10.
+- `alternates`: `hook_cards` holds two more hook cards (same word limit and rules as `hook_card`, each from a different angle); `questions` holds two more closing questions, each specific to this clip. No bait in either.
 - `risks`: short notes for the human reviewer, for example "music under the last 5 seconds", "over 60 s", "claim about a named person", and one `verify: <fact>` entry for every fact you added that is not in the transcript or the source facts. `[]` when there are none.
 - `rejected`: one entry for every candidate you did not use, with a reason of at most 12 words. These reasons are used to improve the small model.
 - `why`: at most two sentences. `value_added`: one sentence.

@@ -17,8 +17,13 @@ A great moment in this kind of video is:
 Also great, in any kind of video:
 - The speaker names a problem many people have, then solves it.
 - A practical tip that most people do not know.
-- A short story with a surprise or a turn.
+- A short story with a surprise or a turn, that ends inside the moment.
 - A number, a result or a real experience that proves the point.
+- Something a viewer would send to a friend right away.
+- A strong opinion people would argue about in the comments.
+
+The people who watch this care about: {{audience_cares}}.
+A moment that answers one of these is worth more.
 
 Do not choose:
 {{skip}}
