@@ -19,6 +19,7 @@ sites: actions need a header no other web page can send.
 from __future__ import annotations
 
 import argparse
+import errno
 import json
 import mimetypes
 import queue
@@ -366,12 +367,18 @@ class Handler(BaseHTTPRequestHandler):
         return self._json({"error": "not found"}, HTTPStatus.NOT_FOUND)
 
 
-def serve(port: int = PORT) -> None:
+def serve(port: int = PORT) -> int:
+    try:  # claim the port first: a second copy must not touch the first one's runs
+        server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    except OSError as exc:
+        if exc.errno == errno.EADDRINUSE:
+            print(f"The Eyes page is already running: open http://localhost:{port} (or stop the other copy first).", flush=True)
+            return 1
+        raise
     jobs = Jobs()
     Handler.jobs = jobs
     Handler.niches = sorted(({"id": k, "name": v.get("name", k)} for k, v in pl.load_library().niches.items()), key=lambda n: n["name"])
     threading.Thread(target=jobs.work, daemon=True).start()
-    server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
     print(f"Eyes control page: http://localhost:{port}  (this Mac only; Ctrl+C stops it, and any run in progress)", flush=True)
     try:
         server.serve_forever()
@@ -379,14 +386,14 @@ def serve(port: int = PORT) -> None:
         for process in list(jobs.running.values()):
             process.terminate()
         time.sleep(0.5)
+    return 0
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m clipper.app", description=__doc__.split("\n\n")[0])
     parser.add_argument("--port", type=int, default=PORT)
     args = parser.parse_args(argv)
-    serve(args.port)
-    return 0
+    return serve(args.port)
 
 
 PAGE = (Path(__file__).parent / "app.html").read_text(encoding="utf-8") if (Path(__file__).parent / "app.html").exists() else ""

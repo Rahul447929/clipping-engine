@@ -62,3 +62,17 @@ def test_the_server_refuses_other_sites(tmp_path, monkeypatch):
         assert json.loads(urllib.request.urlopen(ok).read())["job"]["status"] == "queued"
     finally:
         server.shutdown()
+
+
+def test_a_second_copy_says_the_page_is_running_and_leaves_runs_alone(monkeypatch, capsys):
+    import socket
+
+    taken = socket.socket()
+    taken.bind(("127.0.0.1", 0))
+    taken.listen()
+    monkeypatch.setattr(app, "Jobs", lambda *a, **k: pytest.fail("a second copy must not load (and stop) the first copy's runs"))
+    try:
+        assert app.serve(taken.getsockname()[1]) == 1
+    finally:
+        taken.close()
+    assert "already running" in capsys.readouterr().out
