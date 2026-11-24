@@ -30,7 +30,11 @@
   .run .link { font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--muted); }
   .pill { font-size:11px; font-weight:600; padding:2px 8px; border-radius:99px; border:1px solid currentColor; text-transform:uppercase; }
   .pill.running { color:var(--accent); } .pill.done { color:var(--ok); } .pill.failed { color:var(--bad); } .pill.queued, .pill.stopped { color:var(--muted); } .pill.kept { color:var(--ok); }
-  .runbar { display:flex; gap:8px; margin:0 0 12px; flex-wrap:wrap; }
+  .runbar { display:flex; gap:8px; margin:0 0 12px; flex-wrap:wrap; align-items:center; }
+  .confirmbar { border:1px solid var(--bad); border-radius:8px; padding:10px; margin:0 0 12px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .confirmbar span { flex:1 1 220px; font-size:14px; }
+  button.danger { background:var(--bad); border-color:var(--bad); color:#fff; font-weight:600; }
+  #detailmsg { font-size:13px; color:var(--bad); margin:0 0 10px; }
   button:disabled { opacity:.45; cursor:not-allowed; }
   pre.log { font:12px/1.4 var(--mono); background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:8px; max-height:220px; overflow:auto; white-space:pre-wrap; margin:8px 0 0; }
   .facts { display:flex; flex-wrap:wrap; gap:8px 18px; font-size:13px; color:var(--muted); margin:6px 0 10px; }
@@ -130,7 +134,13 @@ async function loadDetail() {
     el("button", {class: job.kept ? "" : "ok", onclick: () => keepRun(job.id, !job.kept)}, job.kept ? "Un-keep" : "Keep this run"),
     el("button", {class: "bad", disabled: job.kept || busy ? "" : null,
                   title: job.kept ? "Kept runs can't be deleted: un-keep it first" : busy ? "Stop the run first" : "Move this run to the Trash",
-                  onclick: () => deleteRun(job)}, "Delete run")));
+                  onclick: () => { $("confirmbar").hidden = false; }}, "Delete run"),
+    job.kept ? el("span", {class: "hint"}, "Kept runs can't be deleted. Un-keep it first.") : busy ? el("span", {class: "hint"}, "Stop the run before deleting it.") : null));
+  kids.push(el("div", {class: "confirmbar", id: "confirmbar", hidden: ""},
+    el("span", {}, "Move this run's clips and log to the Trash? You can restore them from the Trash in Finder until you empty it."),
+    el("button", {class: "danger", onclick: () => deleteRun(job)}, "Yes, move to Trash"),
+    el("button", {onclick: () => { $("confirmbar").hidden = true; }}, "Cancel")));
+  kids.push(el("div", {id: "detailmsg"}));
   kids.push(el("div", {class: "facts"},
     el("span", {}, "Status ", el("b", {}, job.status)), el("span", {}, "Niche ", el("b", {}, job.niche)),
     res.ready ? [el("span", {}, "Ollama's first set ", el("b", {}, res.first_set)), el("span", {}, "Judged ", el("b", {}, res.judged)),
@@ -171,17 +181,17 @@ function clipCard(jobId, c) {
   return card;
 }
 function field(k, v) { return v ? el("div", {class: "field"}, el("span", {class: "k"}, k), v) : null; }
-async function keepRun(id, on) { try { await post("/api/keep", {id, keep: on}); await loadState(); await loadDetail(); } catch (e) { alert(e.message); } }
+function showError(e) { const m = $("detailmsg"); if (m) m.textContent = e.message; }
+async function keepRun(id, on) { try { await post("/api/keep", {id, keep: on}); await loadState(); await loadDetail(); } catch (e) { showError(e); } }
 async function deleteRun(job) {
-  if (!confirm("Move this run's clips and log to the Trash?\n\nYou can restore them from the Trash until you empty it.")) return;
   try {
     await post("/api/delete", {id: job.id});
     selected = null;
     $("detail").replaceChildren(el("div", {class: "empty"}, "Run moved to the Trash. You can restore it from the Trash in Finder."));
     await loadState();
-  } catch (e) { alert(e.message); }
+  } catch (e) { showError(e); }
 }
-async function decide(id, folder, decision) { try { await post("/api/review", {id, folder, decision}); await loadDetail(); } catch (e) { alert(e.message); } }
+async function decide(id, folder, decision) { try { await post("/api/review", {id, folder, decision}); await loadDetail(); } catch (e) { showError(e); } }
 
 $("form").addEventListener("submit", async (e) => {
   e.preventDefault();

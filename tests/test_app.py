@@ -153,3 +153,9 @@ def test_keep_and_delete_need_the_page_header(sandbox, monkeypatch):
         assert call("/api/delete", {"id": "run-1"})["deleted"] == "run-1" and (trash / "page-run-1").exists()
     finally:
         server.shutdown()
+
+
+def test_the_page_uses_no_browser_pop_ups():
+    # The app's built-in browser silently cancels confirm() and alert(), which made Delete do nothing.
+    page = (app.Path(app.__file__).parent / "app.html").read_text()
+    assert "confirm(" not in page and "alert(" not in page and "Yes, move to Trash" in page
