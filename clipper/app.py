@@ -23,6 +23,7 @@ import errno
 import json
 import mimetypes
 import queue
+import shutil
 import subprocess
 import sys
 import threading
@@ -43,6 +44,8 @@ from clipper.clip import owner_confirmation
 PORT = 8765
 STATE = REPO / "data" / "app"
 JOBS_FILE = STATE / "jobs.json"
+KEPT_FILE = STATE / "kept.json"  # the run folders the owner chose to keep
+TRASH = Path.home() / ".Trash"  # deleted runs go to the macOS Trash, so they can be restored
 LOGS = REPO / "data" / "logs"
 ACTION_HEADER = "X-Eyes"
 
@@ -139,6 +142,55 @@ class Jobs:
                 process.terminate()
             self.save()
             return True
+
+
+def kept_runs(path: Path | None = None) -> set[str]:
+    path = path or KEPT_FILE
+    try:
+        return set(json.loads(path.read_text(encoding="utf-8"))) if path.exists() else set()
+    except ValueError:
+        return set()
+
+
+def set_kept(out_dir: str, keep: bool, path: Path | None = None) -> bool:
+    path = path or KEPT_FILE
+    kept = kept_runs(path)
+    (kept.add if keep else kept.discard)(out_dir)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(sorted(kept), indent=1), encoding="utf-8")
+    return keep
+
+
+def move_to_trash(path: Path, trash: Path | None = None) -> Path:
+    """Move a file or folder into the Trash under a name that does not clash."""
+    trash = trash or TRASH
+    trash.mkdir(parents=True, exist_ok=True)
+    target = trash / path.name
+    if target.exists():
+        target = trash / f"{path.name} {datetime.now().strftime('%H.%M.%S')}"
+    shutil.move(str(path), str(target))
+    return target
+
+
+def delete_run(job: dict[str, Any], jobs: Jobs, trash: Path | None = None) -> dict[str, Any]:
+    """Move a run's clip folder and log to the Trash (the owner's click on the page). Never touches the database."""
+    if job.get("status") in ("running", "queued"):
+        raise ValueError("stop this run before deleting it")
+    if job["out_dir"] in kept_runs():
+        raise ValueError("this run is kept: un-keep it first")
+    out_dir = (REPO / job["out_dir"]).resolve()
+    if out_dir.parent != render.OUT_ROOT.resolve():
+        raise ValueError("refused: that folder is not a run folder")
+    moved = []
+    if out_dir.exists():
+        moved.append(move_to_trash(out_dir, trash).name)
+    log = (REPO / job["log"]).resolve() if job.get("log") else None
+    if log and log.exists() and log.parent == LOGS.resolve():
+        moved.append(move_to_trash(log, trash).name)
+    with jobs.lock:
+        if jobs.items.pop(job["id"], None) is not None:
+            jobs.save()
+    return {"deleted": job["id"], "moved_to_trash": moved}
 
 
 def form_problem(form: dict[str, Any]) -> str | None:
@@ -312,6 +364,8 @@ class Handler(BaseHTTPRequestHandler):
             for job in sorted(self.jobs.items.values(), key=lambda j: j["created_at"], reverse=True)[:30]:
                 jobs.append({**job, "progress": tail(REPO / job["log"]) if job["status"] in ("running", "failed", "stopped") else []})
             jobs += earlier_runs({j["out_dir"] for j in self.jobs.items.values()})
+            kept = kept_runs()
+            jobs = [{**job, "kept": job["out_dir"] in kept} for job in jobs]
             return self._json({"niches": self.niches, "jobs": jobs})
         if path.startswith("/api/jobs/"):
             job_id = unquote(path.removeprefix("/api/jobs/"))
@@ -319,6 +373,7 @@ class Handler(BaseHTTPRequestHandler):
             if job is None:
                 return self._json({"error": "no such run"}, 404)
             log = tail(REPO / job["log"], 40) if job.get("log") else []
+            job = {**job, "kept": job["out_dir"] in kept_runs()}
             return self._json({"job": job, "results": results(REPO / job["out_dir"]), "progress": log})
         if path.startswith("/media/"):
             job_id, _, rel = unquote(path.removeprefix("/media/")).partition("/")
@@ -357,6 +412,13 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"job": self.jobs.add(body)})
             if path == "/api/stop":
                 return self._json({"stopped": self.jobs.stop(str(body.get("id")))})
+            if path in ("/api/keep", "/api/delete"):
+                job = self._job(str(body.get("id")))
+                if job is None:
+                    return self._json({"error": "no such run"}, 404)
+                if path == "/api/keep":
+                    return self._json({"kept": set_kept(job["out_dir"], bool(body.get("keep")))})
+                return self._json(delete_run(job, self.jobs))
             if path == "/api/review":
                 out = self._job_dir(str(body.get("id")))
                 if out is None:

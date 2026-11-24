@@ -29,7 +29,9 @@
   .run .top { display:flex; justify-content:space-between; gap:8px; align-items:center; }
   .run .link { font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--muted); }
   .pill { font-size:11px; font-weight:600; padding:2px 8px; border-radius:99px; border:1px solid currentColor; text-transform:uppercase; }
-  .pill.running { color:var(--accent); } .pill.done { color:var(--ok); } .pill.failed { color:var(--bad); } .pill.queued, .pill.stopped { color:var(--muted); }
+  .pill.running { color:var(--accent); } .pill.done { color:var(--ok); } .pill.failed { color:var(--bad); } .pill.queued, .pill.stopped { color:var(--muted); } .pill.kept { color:var(--ok); }
+  .runbar { display:flex; gap:8px; margin:0 0 12px; flex-wrap:wrap; }
+  button:disabled { opacity:.45; cursor:not-allowed; }
   pre.log { font:12px/1.4 var(--mono); background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:8px; max-height:220px; overflow:auto; white-space:pre-wrap; margin:8px 0 0; }
   .facts { display:flex; flex-wrap:wrap; gap:8px 18px; font-size:13px; color:var(--muted); margin:6px 0 10px; }
   .facts b { color:var(--ink); }
@@ -104,10 +106,11 @@ async function loadState(first) {
   renderRuns();
 }
 function renderRuns() {
-  if (!state.jobs.length) return;
+  if (!state.jobs.length) { $("runs").replaceChildren(el("div", {class: "empty"}, "No runs yet.")); return; }
   $("runs").replaceChildren(...state.jobs.map(job => {
     const card = el("div", {class: "run" + (job.id === selected ? " sel" : ""), onclick: () => select(job.id)},
-      el("div", {class: "top"}, el("b", {}, job.niche), el("span", {class: "pill " + job.status}, job.status)),
+      el("div", {class: "top"}, el("b", {}, job.niche),
+        el("span", {}, job.kept ? el("span", {class: "pill kept"}, "kept") : null, " ", el("span", {class: "pill " + job.status}, job.status))),
       el("div", {class: "link"}, job.link),
       el("div", {class: "hint"}, new Date(job.created_at).toLocaleString()));
     if (job.status === "running" || job.status === "queued") card.append(el("button", {onclick: async (e) => { e.stopPropagation(); await post("/api/stop", {id: job.id}); loadState(); }}, "Stop"));
@@ -122,6 +125,12 @@ async function loadDetail() {
   const d = await (await fetch("/api/jobs/" + selected)).json();
   const job = d.job, res = d.results, box = $("detail");
   const kids = [el("h2", {}, res.title || job.link)];
+  const busy = job.status === "running" || job.status === "queued";
+  kids.push(el("div", {class: "runbar"},
+    el("button", {class: job.kept ? "" : "ok", onclick: () => keepRun(job.id, !job.kept)}, job.kept ? "Un-keep" : "Keep this run"),
+    el("button", {class: "bad", disabled: job.kept || busy ? "" : null,
+                  title: job.kept ? "Kept runs can't be deleted: un-keep it first" : busy ? "Stop the run first" : "Move this run to the Trash",
+                  onclick: () => deleteRun(job)}, "Delete run")));
   kids.push(el("div", {class: "facts"},
     el("span", {}, "Status ", el("b", {}, job.status)), el("span", {}, "Niche ", el("b", {}, job.niche)),
     res.ready ? [el("span", {}, "Ollama's first set ", el("b", {}, res.first_set)), el("span", {}, "Judged ", el("b", {}, res.judged)),
@@ -162,6 +171,16 @@ function clipCard(jobId, c) {
   return card;
 }
 function field(k, v) { return v ? el("div", {class: "field"}, el("span", {class: "k"}, k), v) : null; }
+async function keepRun(id, on) { try { await post("/api/keep", {id, keep: on}); await loadState(); await loadDetail(); } catch (e) { alert(e.message); } }
+async function deleteRun(job) {
+  if (!confirm("Move this run's clips and log to the Trash?\n\nYou can restore them from the Trash until you empty it.")) return;
+  try {
+    await post("/api/delete", {id: job.id});
+    selected = null;
+    $("detail").replaceChildren(el("div", {class: "empty"}, "Run moved to the Trash. You can restore it from the Trash in Finder."));
+    await loadState();
+  } catch (e) { alert(e.message); }
+}
 async function decide(id, folder, decision) { try { await post("/api/review", {id, folder, decision}); await loadDetail(); } catch (e) { alert(e.message); } }
 
 $("form").addEventListener("submit", async (e) => {
