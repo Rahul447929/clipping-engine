@@ -71,6 +71,11 @@
         <select id="niche"></select>
         <input id="niche_new" placeholder="or describe a new niche, e.g. vintage car restoration for US fans" style="margin-top:6px">
         <div class="hint">A description makes Claude draft a new niche profile first.</div>
+        <label for="mode">Mode</label>
+        <select id="mode">
+          <option value="moments">Best moments: reads the words (podcasts, interviews, comedy, talks)</option>
+          <option value="drops">Music drops: listens and looks, no text (concerts, DJ sets)</option>
+        </select>
         <details style="margin-top:8px"><summary>Campaign brief (optional)</summary>
           <label for="campaign">Campaign name</label>
           <input id="campaign" placeholder="e.g. Content Rewards: Artist X live">
@@ -197,7 +202,7 @@ async function decide(id, folder, decision) { try { await post("/api/review", {i
 $("form").addEventListener("submit", async (e) => {
   e.preventDefault();
   const msg = $("formmsg"); msg.className = "msg"; msg.textContent = "";
-  const body = {link: $("link").value, niche: $("niche_new").value.trim() || $("niche").value,
+  const body = {link: $("link").value, niche: $("niche_new").value.trim() || $("niche").value, mode: $("mode").value,
                 campaign: $("campaign").value, campaign_rules: $("rules").value};
   try {
     const r = await post("/api/jobs", body);
@@ -206,6 +211,7 @@ $("form").addEventListener("submit", async (e) => {
   } catch (err) { msg.className = "msg err"; msg.textContent = err.message; }
 });
 
+$("niche").addEventListener("change", () => { $("mode").value = $("niche").value === "music_live" ? "drops" : "moments"; });
 loadState(true);
 setInterval(async () => {
   await loadState();

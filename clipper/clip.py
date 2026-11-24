@@ -41,7 +41,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from clipper import pipeline, render, streams
+from clipper import drops, pipeline, render, streams
 from clipper import prompt_library as pl
 
 LICENCES = ("campaign", "cc-by", "cc-by-sa", "cc0", "public-domain")
@@ -95,6 +95,8 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         "rights_proof": (args.proof or "").strip() or owner_confirmation(),
     }
     campaign = {"name": args.campaign or "campaign", "rules": read_rules(args.campaign_rules)} if args.campaign_rules else None
+    if getattr(args, "mode", "moments") == "drops":
+        return run_drops(args, source, niche_id, niche_how, started)
     if streams.is_youtube_url(args.link) and not args.captions:
         links = streams.resolve_youtube(args.link, min_height=args.min_height)
         source["title"] = source["title"] or links.title
@@ -113,6 +115,25 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             raise ValueError("a direct video link needs --title")
         out_dir = Path(args.out) if args.out else render.OUT_ROOT / render.slug(source["title"])
         summary = pipeline.clip_from_link(args.link, source, args.captions, out_dir, niche_id, args.layout, campaign=campaign)
+    summary["niche_how"] = niche_how
+    summary["total_seconds"] = round(time.time() - started, 1)
+    return {"out_dir": out_dir, "summary": summary, "niche": niche_id}
+
+
+def run_drops(args: argparse.Namespace, source: dict[str, Any], niche_id: str, niche_how: str, started: float) -> dict[str, Any]:
+    """Music drops: listen and look for the drops, cut them with no text (clipper/drops.py). No AI calls."""
+    audio = None
+    if streams.is_youtube_url(args.link):
+        links = streams.resolve_youtube(args.link, min_height=args.min_height, need_captions=False)
+        video, audio = links.video, links.audio
+        source["title"] = source["title"] or links.title
+        source["creator"] = source["creator"] or links.channel
+        name = f"{render.slug(source['title'] or 'set')}-{streams.video_id(args.link)}-drops"
+    else:
+        video = args.link
+        name = f"{render.slug(source['title'] or 'set')}-drops"
+    out_dir = Path(args.out) if args.out else render.OUT_ROOT / name
+    summary = drops.run(video, audio, source, out_dir, niche_id, count=args.count, say=pipeline.say)
     summary["niche_how"] = niche_how
     summary["total_seconds"] = round(time.time() - started, 1)
     return {"out_dir": out_dir, "summary": summary, "niche": niche_id}
@@ -164,6 +185,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--layout", choices=render.IMPLEMENTED_LAYOUTS, help="force a layout")
     parser.add_argument("--min-height", type=int, default=streams.MIN_HEIGHT, help="lowest stream quality to accept (default 720)")
     parser.add_argument("--out", help="output folder (default data/clips/<title>-<id>)")
+    parser.add_argument("--mode", choices=["moments", "drops"], default="moments",
+                        help="moments: read the words and pick the best talk moments (default); drops: music, concerts and DJ sets, "
+                        "cut where the drop lands and the crowd goes off, no text, no AI calls")  # fmt: skip
+    parser.add_argument("--count", type=int, default=12, help="drops mode: how many clips (default 12)")
     args = parser.parse_args(argv)
     try:
         result = run(args)

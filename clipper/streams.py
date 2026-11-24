@@ -187,7 +187,13 @@ def captions_order(info: dict[str, Any]) -> list[tuple[str, str]]:
 
 
 def resolve_youtube(
-    url: str, *, extract: Extract | None = None, opens: Opens | None = None, streams: bool = True, min_height: int = MIN_HEIGHT
+    url: str,
+    *,
+    extract: Extract | None = None,
+    opens: Opens | None = None,
+    streams: bool = True,
+    min_height: int = MIN_HEIGHT,
+    need_captions: bool = True,
 ) -> Links:
     """Stream and captions links for a YouTube video. With ``streams=False`` only the captions are looked up.
 
@@ -200,7 +206,7 @@ def resolve_youtube(
     if info.get("live_status") in ("is_live", "is_upcoming", "post_live"):
         raise LinkError(f"the video is {info['live_status'].replace('_', ' ')}, not a finished upload")
     captions = captions_order(info)
-    if not captions:
+    if not captions and need_captions:  # music drops listen instead of reading, so they can do without
         raise LinkError("the video has no English captions")
     links = Links(
         video="",

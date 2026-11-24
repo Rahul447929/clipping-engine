@@ -86,6 +86,7 @@ class Jobs:
             "niche": form["niche"].strip(),
             "proof": owner_confirmation(),
             "licence": "campaign",
+            "mode": form.get("mode") if form.get("mode") in ("moments", "drops") else "moments",
             "campaign": (form.get("campaign") or "").strip(),
             "campaign_rules": (form.get("campaign_rules") or "").strip(),
             "status": "queued",
@@ -101,7 +102,7 @@ class Jobs:
 
     def command(self, job: dict[str, Any]) -> list[str]:
         cmd = [sys.executable, "-m", "clipper.clip", job["link"], "--niche", job["niche"], "--proof", job["proof"]]
-        cmd += ["--licence", job["licence"], "--out", str(REPO / job["out_dir"])]
+        cmd += ["--licence", job["licence"], "--out", str(REPO / job["out_dir"]), "--mode", job.get("mode", "moments")]
         if job["campaign_rules"]:
             cmd += ["--campaign", job["campaign"] or "campaign", "--campaign-rules", job["campaign_rules"]]
         return cmd
