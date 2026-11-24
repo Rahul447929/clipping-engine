@@ -53,6 +53,7 @@ def models() -> dict[str, Any]:
 LLAMA_MODEL = models()["local"]["model"]
 CAPTIONS_SLACK_S = 30  # captions may end a little after the picture; more than this means they belong to another cut
 MIN_CAPTION_WORDS_PER_MIN = 40  # people talking run at 120-180; placeholder captions ("[ambient]") at almost 0
+MIN_WORDS_PER_MIN_MUSIC_LED = 5  # concerts and performances: mostly [Music], singing and crowd tags, not talk
 
 
 class PipelineError(RuntimeError):
@@ -249,15 +250,22 @@ def media_info(url: str, audio_url: str | None = None) -> dict[str, Any]:
     return {**info, "has_audio": True, "audio_link": audio_url} if audio_url else info
 
 
+def min_words_per_min(lib: pl.Library, niche_id: str | None) -> int:
+    """The speech minimum for this niche: music-led niches (whose genre's moments are marked by [Music]) talk far less."""
+    genre = lib.niches.get(niche_id or "", {}).get("default_genre")
+    music_led = genre in lib.genres and "music" in (lib.genres[genre].get("moment_signals") or [])
+    return MIN_WORDS_PER_MIN_MUSIC_LED if music_led else MIN_CAPTION_WORDS_PER_MIN
+
+
 def read_captions(
-    lib: pl.Library, captions: str | list[tuple[str, str]], video_seconds: float | None
+    lib: pl.Library, captions: str | list[tuple[str, str]], video_seconds: float | None, min_wpm: int = MIN_CAPTION_WORDS_PER_MIN
 ) -> tuple[list[dict[str, Any]], str, str]:
     """The transcript lines from the first captions track that fits the video. Returns (lines, link, kind)."""
     options = [("file", captions)] if isinstance(captions, str) else list(captions)
     first_problem = None
     for kind, link in options:
         lines = pl.lines_from_segments(lib, transcript.parse_captions(transcript.read_text(link)))
-        problem = captions_problem(lines, video_seconds)
+        problem = captions_problem(lines, video_seconds, min_wpm)
         if problem is None:
             return lines, link, kind
         first_problem = first_problem or problem
@@ -316,7 +324,7 @@ def clip_from_link(
     info = media_info(url, audio_url)
     say(f"video: {info['duration'] / 60:.0f} min, {info['width']}x{info['height']}")
     source = {**source, "url": source.get("url") or url, "duration_seconds": info["duration"]}
-    lines, captions_link, captions_kind = read_captions(lib, captions, info["duration"])
+    lines, captions_link, captions_kind = read_captions(lib, captions, info["duration"], min_words_per_min(lib, niche_id))
     say(f"transcript: {len(lines)} lines from the {captions_kind} captions")
     stored = links_via == "stored"
     links = {
@@ -437,7 +445,7 @@ def clip_from_link(
     return render_all(lib, summary, result["clips"], lines, info, out_dir, started, url)
 
 
-def captions_problem(cues: list[dict[str, Any]], video_seconds: float | None) -> str | None:
+def captions_problem(cues: list[dict[str, Any]], video_seconds: float | None, min_wpm: int = MIN_CAPTION_WORDS_PER_MIN) -> str | None:
     """Why these captions can't drive clipping: empty, from another cut of the video, or almost no speech."""
     if not cues:
         return "the captions are empty"
@@ -446,8 +454,8 @@ def captions_problem(cues: list[dict[str, Any]], video_seconds: float | None) ->
         return mismatch
     words = sum(1 for c in cues for w in str(c["text"]).split() if not (w.startswith("[") or w.endswith("]")))
     minutes = (video_seconds or end) / 60
-    if minutes >= 1 and words / minutes < MIN_CAPTION_WORDS_PER_MIN:
-        return f"the captions hold almost no speech: {words} words for {minutes:.0f} min of video"
+    if minutes >= 1 and words / minutes < min_wpm:
+        return f"the captions hold almost no speech: {words} words for {minutes:.0f} min of video (this niche needs {min_wpm} a minute)"
     return None
 
 

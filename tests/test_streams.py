@@ -134,3 +134,16 @@ def test_read_captions_tries_the_next_track_when_one_holds_no_speech(tmp_path):
     assert kind == "auto" and link == str(speech) and lines
     with pytest.raises(pipeline.PipelineError, match="almost no speech"):
         pipeline.read_captions(lib, [("uploaded", str(sounds))], 600)
+
+
+def test_music_led_niches_accept_captions_that_are_mostly_music(tmp_path):
+    lib = pl.load_library()
+    assert pipeline.min_words_per_min(lib, "music_live") == pipeline.MIN_WORDS_PER_MIN_MUSIC_LED
+    assert pipeline.min_words_per_min(lib, "comedy_entertainment") == pipeline.MIN_CAPTION_WORDS_PER_MIN
+    assert pipeline.min_words_per_min(lib, None) == pipeline.MIN_CAPTION_WORDS_PER_MIN
+    concert = tmp_path / "concert.srt"  # 14 words a minute, like the 161-minute concert that was refused
+    concert.write_text("".join(f"{i + 1}\n00:{i:02d}:00,000 --> 00:{i:02d}:30,000\n[Music] {' '.join(['la'] * 14)}\n\n" for i in range(30)))
+    with pytest.raises(pipeline.PipelineError, match="needs 40 a minute"):
+        pipeline.read_captions(lib, str(concert), 1800)
+    lines, _, _ = pipeline.read_captions(lib, str(concert), 1800, pipeline.min_words_per_min(lib, "music_live"))
+    assert lines

@@ -92,7 +92,7 @@
 </main>
 <script>
 const H = {"Content-Type": "application/json", "X-Eyes": "1"};
-let selected = null, state = {jobs: []};
+let selected = null, state = {jobs: []}, shownStatus = null;
 const $ = (id) => document.getElementById(id);
 function el(tag, attrs = {}, ...kids) {
   const n = document.createElement(tag);
@@ -128,6 +128,7 @@ async function loadDetail() {
   if (!selected) return;
   const d = await (await fetch("/api/jobs/" + selected)).json();
   const job = d.job, res = d.results, box = $("detail");
+  shownStatus = job.status;
   const kids = [el("h2", {}, res.title || job.link)];
   const busy = job.status === "running" || job.status === "queued";
   kids.push(el("div", {class: "runbar"},
@@ -206,7 +207,11 @@ $("form").addEventListener("submit", async (e) => {
 });
 
 loadState(true);
-setInterval(async () => { await loadState(); const j = state.jobs.find(x => x.id === selected); if (j && (j.status === "running" || j.status === "queued")) loadDetail(); }, 4000);
+setInterval(async () => {
+  await loadState();
+  const j = state.jobs.find(x => x.id === selected);
+  if (j && (j.status === "running" || j.status === "queued" || j.status !== shownStatus)) loadDetail();  // also catch running -> failed
+}, 4000);
 </script>
 </body>
 </html>
