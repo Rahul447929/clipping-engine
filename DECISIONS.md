@@ -1,6 +1,6 @@
 # Clipping Engine: Project Decisions
 
-Phase 0, Step 1. Decided Nov 12, 2026. Updated Nov 21, 2026: the scraper and clipper agents, clipping straight from links, and YouTube Creative Commons videos instead of NASA's library as the source. Updated Nov 24, 2026: the five niches, chosen by popularity, as campaign accounts; the agent's Claude calls run on Opus 5.5 at medium effort; the clipping agent is named Eyes and Claude sees frames from the source.
+Phase 0, Step 1. Decided Nov 12, 2026. Updated Nov 21, 2026: the scraper and clipper agents, clipping straight from links, and YouTube Creative Commons videos instead of NASA's library as the source. Updated Nov 24, 2026: the five niches, chosen by popularity, as campaign accounts; the agent's Claude calls run on Opus 5.5 at medium effort; the clipping agent is named Eyes and Claude sees frames from the source. Updated Nov 25, 2026: no rights question on the Eyes page; pasting a link is the owner's confirmation.
 
 ## Goal
 An automated short-form clipping system for YouTube Shorts and Instagram Reels, built and run end to end with Claude Code. Five niches, each with one YouTube account and one Instagram account (10 accounts in total).
@@ -115,7 +115,8 @@ All tools are free. Each is the most widely used option in its area.
 - Burned-in captions: word-by-word animated subtitles as ASS files, rendered with ffmpeg
 
 ### Eyes control page (decided Nov 24, 2026)
-- The owner works Eyes from one local page instead of a terminal: `uv run python -m clipper.app`, then http://localhost:8765. Paste a link, pick or describe a niche, give the rights proof or campaign brief, start; watch the progress; watch each finished clip with its scores, reasons, hook, title, caption and alternates; approve or reject it.
+- The owner works Eyes from one local page instead of a terminal: `uv run python -m clipper.app`, then http://localhost:8765. Paste a link, pick or describe a niche, optionally paste a campaign brief, start; watch the progress; watch each finished clip with its scores, reasons, hook, title, caption and alternates; approve or reject it.
+- No rights question on the page (decided Nov 25, 2026): pasting a link there is the owner's confirmation that the video may be clipped. Each run records "Added by the owner on <date>, who confirms the right to clip this video" as its rights proof, with the licence set to campaign, so hard rule 1 (approved sources only) still holds. The same applies to `python -m clipper.clip`, which no agent may run.
 - It runs on the Mac because Eyes does (Ollama, ffmpeg, Claude Code). It uses only Python's built-in web server and plain HTML: no new packages, no downloads. It listens on this Mac only (127.0.0.1), with no login, so it is never exposed to the network.
 - Approvals made there are recorded in each clip's folder until the database is restored; the Next.js review screen below replaces it for phone access later. Nothing is posted from it.
 

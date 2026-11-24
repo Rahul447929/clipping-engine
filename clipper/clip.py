@@ -1,12 +1,11 @@
 """Clip one video from a link, for a niche, in one command. For the owner's hands-on tests.
 
-    uv run python -m clipper.clip "https://www.youtube.com/watch?v=VIDEO_ID" \\
-        --niche comedy_entertainment --proof "My own campaign: permission from the creator, 24 Nov 2026"
+    uv run python -m clipper.clip "https://www.youtube.com/watch?v=VIDEO_ID" --niche comedy_entertainment
 
-    uv run python -m clipper.clip LINK --niche "vintage cars and restoration for US car fans" --proof "..."
+    uv run python -m clipper.clip LINK --niche "vintage cars and restoration for US car fans"
 
-    uv run python -m clipper.clip LINK --niche music_live --licence campaign \\
-        --campaign "Artist X live clips" --campaign-rules brief.txt --proof "Content Rewards campaign Artist X"
+    uv run python -m clipper.clip LINK --niche music_live \\
+        --campaign "Artist X live clips" --campaign-rules brief.txt
 
 What happens, all for this niche:
   1. A niche id from the library is used as it is. Anything else is read as a
@@ -25,14 +24,17 @@ What happens, all for this niche:
      question, plus alternate hook cards and questions for re-posts), checked
      and repaired once, then ffmpeg renders it.
 
-The rights rule still holds: --proof must say where the right to clip comes
-from (a campaign, the creator's permission, a Creative Commons licence). Every
-clip is pending until you approve it; nothing is posted.
+Running this command is the owner's confirmation that the video may be
+clipped (DECISIONS.md): the run records that as its rights proof, with the
+licence set to campaign, unless --proof and --licence say otherwise. No agent
+may run this command. Every clip is pending until you approve it; nothing is
+posted.
 """
 
 from __future__ import annotations
 
 import argparse
+import datetime as dt
 import json
 import sys
 import time
@@ -43,6 +45,11 @@ from clipper import pipeline, render, streams
 from clipper import prompt_library as pl
 
 LICENCES = ("campaign", "cc-by", "cc-by-sa", "cc0", "public-domain")
+
+
+def owner_confirmation(today: dt.date | None = None) -> str:
+    """The rights proof recorded when the owner adds a link by hand (DECISIONS.md, Eyes control page)."""
+    return f"Added by the owner on {(today or dt.date.today()).isoformat()}, who confirms the right to clip this video."
 
 
 def resolve_niche(text: str, log: list[dict[str, Any]]) -> tuple[str, str]:
@@ -75,8 +82,6 @@ def read_rules(value: str | None) -> str | None:
 
 
 def run(args: argparse.Namespace) -> dict[str, Any]:
-    if not args.proof.strip():
-        raise PermissionError("say where the right to clip this video comes from with --proof")
     log: list[dict[str, Any]] = []
     started = time.time()
     niche_id, niche_how = resolve_niche(args.niche, log)
@@ -87,7 +92,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         "description": args.description,
         "license_type": args.licence,
         "rights_status": "approved",
-        "rights_proof": args.proof.strip(),
+        "rights_proof": (args.proof or "").strip() or owner_confirmation(),
     }
     campaign = {"name": args.campaign or "campaign", "rules": read_rules(args.campaign_rules)} if args.campaign_rules else None
     if streams.is_youtube_url(args.link) and not args.captions:
@@ -148,8 +153,8 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m clipper.clip", description=__doc__.split("\n\n")[0])
     parser.add_argument("link", help="a YouTube page link, or a direct video link (then also --captions and --title)")
     parser.add_argument("--niche", required=True, help="a niche id (see clipper/prompts/niches/), or a description of a new niche")
-    parser.add_argument("--proof", required=True, help="where the right to clip comes from: campaign, permission, licence page")
-    parser.add_argument("--licence", "--license", dest="licence", default="campaign", choices=LICENCES)
+    parser.add_argument("--proof", help="optional: where the right to clip comes from (default: your confirmation, with today's date)")
+    parser.add_argument("--licence", "--license", dest="licence", default="campaign", choices=LICENCES, help="optional (default: campaign)")
     parser.add_argument("--campaign", help="the campaign's name")
     parser.add_argument("--campaign-rules", help="the campaign's brief: a text file, or the text itself")
     parser.add_argument("--captions", help="captions link or file (needed for a direct video link)")

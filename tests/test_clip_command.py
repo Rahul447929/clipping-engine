@@ -4,8 +4,6 @@ from __future__ import annotations
 
 import argparse
 
-import pytest
-
 from clipper import clip, pipeline, streams
 
 
@@ -27,9 +25,18 @@ def test_a_description_is_drafted_by_claude_and_an_existing_match_is_reused(monk
     assert clip.resolve_niche("US sports talk for fans abroad", []) == ("us_sports", "an existing niche matched the description")
 
 
-def test_proof_is_required():
-    with pytest.raises(PermissionError):
-        clip.run(args(proof="  "))
+def test_without_proof_the_run_records_the_owners_confirmation(monkeypatch, tmp_path):
+    seen = {}
+    monkeypatch.setattr(streams, "resolve_youtube", lambda url, **kw: streams.Links(video="v", captions=[("auto", "c")], via="youtube"))
+    monkeypatch.setattr(
+        pipeline, "clip_from_link", lambda url, source, *a, **k: seen.update(source=source) or {"classification": {}, "clips": []}
+    )
+    clip.run(args(proof=None, out=str(tmp_path)))
+    assert seen["source"]["rights_status"] == "approved" and seen["source"]["license_type"] == "campaign"
+    assert (
+        seen["source"]["rights_proof"].startswith("Added by the owner on ")
+        and "confirms the right to clip" in seen["source"]["rights_proof"]
+    )
 
 
 def test_a_youtube_link_reaches_the_pipeline_with_the_niche_and_the_campaign(monkeypatch, tmp_path):

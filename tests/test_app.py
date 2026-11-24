@@ -15,17 +15,17 @@ from tests.test_clipper_agent import SRT, make_run
 
 
 def test_the_form_needs_a_link_a_niche_and_rights_proof():
-    good = {"link": "https://www.youtube.com/watch?v=a", "niche": "comedy_entertainment", "proof": "my campaign"}
-    assert app.form_problem(good) is None
+    good = {"link": "https://www.youtube.com/watch?v=a", "niche": "comedy_entertainment"}
+    assert app.form_problem(good) is None  # no rights question: pasting the link is the owner's confirmation
     assert "full link" in app.form_problem({**good, "link": "javascript:alert(1)"})
-    assert "rights proof" in app.form_problem({**good, "proof": " "})
-    assert "licence" in app.form_problem({**good, "licence": "stolen"})
+    assert "niche" in app.form_problem({**good, "niche": " "})
 
 
 def test_jobs_are_queued_with_the_clip_command(tmp_path):
     jobs = app.Jobs(tmp_path / "jobs.json")
-    job = jobs.add({"link": "https://youtu.be/x", "niche": "music_live", "proof": "campaign X", "campaign_rules": "Under 45 s"})
+    job = jobs.add({"link": "https://youtu.be/x", "niche": "music_live", "campaign_rules": "Under 45 s"})
     cmd = jobs.command(job)
+    assert job["proof"].startswith("Added by the owner on ") and job["licence"] == "campaign"
     assert cmd[1:4] == ["-m", "clipper.clip", "https://youtu.be/x"] and "--campaign-rules" in cmd and job["status"] == "queued"
     assert app.Jobs(tmp_path / "jobs.json").items[job["id"]]["status"] == "stopped"  # a restart never leaves a ghost run
 
@@ -51,7 +51,7 @@ def test_the_server_refuses_other_sites(tmp_path, monkeypatch):
     base = f"http://127.0.0.1:{server.server_address[1]}"
     try:
         assert b"Eyes" in urllib.request.urlopen(base + "/").read()
-        body = json.dumps({"link": "https://youtu.be/x", "niche": "music_live", "proof": "p"}).encode()
+        body = json.dumps({"link": "https://youtu.be/x", "niche": "music_live"}).encode()
         with pytest.raises(urllib.error.HTTPError) as refused:  # no action header: another site cannot start runs
             urllib.request.urlopen(urllib.request.Request(base + "/api/jobs", data=body, headers={"Content-Type": "application/json"}))
         assert refused.value.code == 403

@@ -2,9 +2,11 @@
 
     uv run python -m clipper.app          # then open http://localhost:8765
 
-Paste a link, pick a niche (or describe a new one), give the rights proof or
-the campaign brief, and start. Runs go one at a time (Ollama and ffmpeg share
-the Mac); each is `python -m clipper.clip` in the background, logged to
+Paste a link, pick a niche (or describe a new one), optionally paste a
+campaign brief, and start. Pasting a link is the owner's confirmation that the
+video may be clipped (DECISIONS.md): the run records it as the rights proof.
+Runs go one at a time (Ollama and ffmpeg share the Mac); each is
+`python -m clipper.clip` in the background, logged to
 data/logs/. The page shows each run's progress and, when it ends, every clip
 with its scores, the judge's reasons, hook card, title, caption and the
 alternates, ready to approve or reject. Approvals are written into the clip's
@@ -35,12 +37,12 @@ from urllib.parse import unquote, urlparse
 from agents.env import REPO
 from clipper import prompt_library as pl
 from clipper import render
+from clipper.clip import owner_confirmation
 
 PORT = 8765
 STATE = REPO / "data" / "app"
 JOBS_FILE = STATE / "jobs.json"
 LOGS = REPO / "data" / "logs"
-LICENCES = ("campaign", "cc-by", "cc-by-sa", "cc0", "public-domain")
 ACTION_HEADER = "X-Eyes"
 
 
@@ -78,8 +80,8 @@ class Jobs:
             "id": job_id,
             "link": form["link"].strip(),
             "niche": form["niche"].strip(),
-            "proof": form["proof"].strip(),
-            "licence": form.get("licence") or "campaign",
+            "proof": owner_confirmation(),
+            "licence": "campaign",
             "campaign": (form.get("campaign") or "").strip(),
             "campaign_rules": (form.get("campaign_rules") or "").strip(),
             "status": "queued",
@@ -144,10 +146,6 @@ def form_problem(form: dict[str, Any]) -> str | None:
         return "paste a full link that starts with https://"
     if not str(form.get("niche") or "").strip():
         return "pick a niche or describe one"
-    if not str(form.get("proof") or "").strip():
-        return "say where the right to clip this video comes from (rights proof)"
-    if (form.get("licence") or "campaign") not in LICENCES:
-        return "unknown licence"
     return None
 
 
@@ -313,7 +311,7 @@ class Handler(BaseHTTPRequestHandler):
             for job in sorted(self.jobs.items.values(), key=lambda j: j["created_at"], reverse=True)[:30]:
                 jobs.append({**job, "progress": tail(REPO / job["log"]) if job["status"] in ("running", "failed", "stopped") else []})
             jobs += earlier_runs({j["out_dir"] for j in self.jobs.items.values()})
-            return self._json({"niches": self.niches, "jobs": jobs, "licences": LICENCES})
+            return self._json({"niches": self.niches, "jobs": jobs})
         if path.startswith("/api/jobs/"):
             job_id = unquote(path.removeprefix("/api/jobs/"))
             job = self._job(job_id)

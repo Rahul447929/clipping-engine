@@ -65,9 +65,6 @@
         <select id="niche"></select>
         <input id="niche_new" placeholder="or describe a new niche, e.g. vintage car restoration for US fans" style="margin-top:6px">
         <div class="hint">A description makes Claude draft a new niche profile first.</div>
-        <label for="licence">Where the right to clip comes from</label>
-        <select id="licence"></select>
-        <textarea id="proof" placeholder="Rights proof: the campaign, the creator's permission, or the licence shown on the page" required></textarea>
         <details style="margin-top:8px"><summary>Campaign brief (optional)</summary>
           <label for="campaign">Campaign name</label>
           <input id="campaign" placeholder="e.g. Content Rewards: Artist X live">
@@ -103,7 +100,6 @@ async function loadState(first) {
   state = await (await fetch("/api/state")).json();
   if (first) {
     $("niche").replaceChildren(...state.niches.map(n => el("option", {value: n.id}, `${n.name} (${n.id})`)));
-    $("licence").replaceChildren(...state.licences.map(l => el("option", {value: l}, l)));
   }
   renderRuns();
 }
@@ -171,8 +167,8 @@ async function decide(id, folder, decision) { try { await post("/api/review", {i
 $("form").addEventListener("submit", async (e) => {
   e.preventDefault();
   const msg = $("formmsg"); msg.className = "msg"; msg.textContent = "";
-  const body = {link: $("link").value, niche: $("niche_new").value.trim() || $("niche").value, licence: $("licence").value,
-                proof: $("proof").value, campaign: $("campaign").value, campaign_rules: $("rules").value};
+  const body = {link: $("link").value, niche: $("niche_new").value.trim() || $("niche").value,
+                campaign: $("campaign").value, campaign_rules: $("rules").value};
   try {
     const r = await post("/api/jobs", body);
     msg.className = "msg good"; msg.textContent = "Started. Eyes runs one video at a time; the progress shows on the left.";

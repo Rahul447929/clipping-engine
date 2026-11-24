@@ -17,10 +17,12 @@ Turns approved sources into short vertical clips waiting for review. The pipelin
 ## Clip one link by hand
 
 ```bash
-uv run python -m clipper.clip "https://www.youtube.com/watch?v=VIDEO_ID" --niche comedy_entertainment --proof "where the right to clip comes from"
+uv run python -m clipper.clip "https://www.youtube.com/watch?v=VIDEO_ID" --niche comedy_entertainment
 ```
 
+Or use the Eyes control page: `uv run python -m clipper.app`, then http://localhost:8765. Pasting a link (here or on the page) is your confirmation that the video may be clipped; the run records it as the rights proof.
+
 - `--niche` takes a niche id from `prompts/niches/`, or a plain description ("vintage car restoration for US fans"): Claude then drafts a profile for it first and saves it.
-- `--licence` is `campaign` by default; use `cc-by` for a Creative Commons video. `--campaign` and `--campaign-rules` (a file or the text) put a campaign's brief into the editor's instructions.
+- `--campaign` and `--campaign-rules` (a file or the text) put a campaign's brief into the editor's instructions. Optional: `--licence cc-by` for a Creative Commons video (so the credit line names the licence) and `--proof` to record something more specific than your confirmation.
 - A direct video link also needs `--captions` and `--title`.
 - The finished clips land in `data/clips/<title>-<id>/`, pending your approval; the command prints each clip's rank, totals, hook card, title and the alternates.
