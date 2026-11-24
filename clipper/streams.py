@@ -17,11 +17,15 @@ resolved source can have an audio link next to its video link.
 from __future__ import annotations
 
 import json
+import os
+import socket
 import subprocess
 import sys
+import time
 import urllib.parse
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any
 
 from clipper import reframe
@@ -96,10 +100,44 @@ def resolve(source: dict[str, Any], *, extract: Extract | None = None, opens: Op
 # ---------------------------------------------------------------------------
 
 
+# The proof-of-origin token helper (bgutil-ytdlp-pot-provider): a small local server yt-dlp's plugin asks
+# for tokens, so YouTube serves sharp streams instead of refusing them. Installed outside the project.
+TOKEN_HELPER_DIR = Path(
+    os.environ.get("CLIPPER_POT_SERVER") or Path.home() / ".local/share/clipping-engine/pot-provider/bgutil-ytdlp-pot-provider-2.0.2/server"
+)
+TOKEN_HELPER_PORT = 4416
+TOKEN_HELPER_LOG = Path(__file__).resolve().parent.parent / "data" / "logs" / "pot-provider.log"
+
+
+def _port_open(port: int) -> bool:
+    with socket.socket() as sock:
+        sock.settimeout(0.5)
+        return sock.connect_ex(("127.0.0.1", port)) == 0
+
+
+def ensure_token_helper(wait_s: float = 15.0) -> str:
+    """Start the token helper if it is installed and not running. Returns 'running', 'started' or 'missing'."""
+    if _port_open(TOKEN_HELPER_PORT):
+        return "running"
+    main = TOKEN_HELPER_DIR / "build" / "main.js"
+    if not main.exists():
+        return "missing"
+    TOKEN_HELPER_LOG.parent.mkdir(parents=True, exist_ok=True)
+    with open(TOKEN_HELPER_LOG, "a", encoding="utf-8") as log:
+        subprocess.Popen(["node", str(main)], cwd=TOKEN_HELPER_DIR, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+    deadline = time.time() + wait_s
+    while time.time() < deadline:
+        if _port_open(TOKEN_HELPER_PORT):
+            return "started"
+        time.sleep(0.3)
+    return "missing"
+
+
 def extract_info(url: str) -> dict[str, Any]:
     """yt-dlp's description of a YouTube video: formats and captions with their links. Downloads nothing."""
     import yt_dlp  # imported here: only YouTube sources need it
 
+    helper = ensure_token_helper()
     options = {
         "quiet": True,
         "no_warnings": True,
@@ -108,6 +146,8 @@ def extract_info(url: str) -> dict[str, Any]:
         "js_runtimes": {"node": {}},  # YouTube needs a JavaScript runtime; Node is installed, Deno is not
         "socket_timeout": 30,
     }
+    if helper != "missing":  # with tokens available, also ask as the mobile web player, which uses them
+        options["extractor_args"] = {"youtube": {"player_client": ["default", "mweb"]}}
     try:
         with yt_dlp.YoutubeDL(options) as ydl:
             return ydl.sanitize_info(ydl.extract_info(url, download=False))

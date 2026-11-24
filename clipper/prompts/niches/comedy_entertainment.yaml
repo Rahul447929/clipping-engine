@@ -24,9 +24,15 @@ supply:
   open_content: none
   campaigns: likely
   notes: "Campaign-fed: Content Rewards' Entertainment clipping campaigns (83 clipping-only, $1.00 median, Nov 2026), comedian and creator programmes on Clyper, comedy-podcast campaigns. Record each campaign's brief, rate, tags and disclosure as the rights proof. Streamer campaigns go to the gaming account."
+owner_reference:
+  - "Short skits and pranks that are one complete bit: setup, escalation, punchline, reaction, in 15-40 s"
+  - "Pickup-line and street or campus crowd interviews: one question, a quick answer, the crowd losing it"
+  - "Sitcom-style scenes and relatable couple moments where the situation alone is the joke"
+  - "No hook card over the joke: the first line or the first frame is the hook; at most one short line of text at the top"
 extra_look_for:
   - "A crowd-work exchange that becomes a mini-story with a punchline"
   - "A challenge or skit whose stakes and reveal both fit in under 45 seconds"
+  - "A street or campus interview answer that makes the crowd lose it"
 extra_avoid:
   - "Pranks that frighten or humiliate anyone (gate dangerous_act)"
   - "Jokes about recent tragedies or vulnerable groups"

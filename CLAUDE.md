@@ -43,7 +43,7 @@ Pace: 20+ hours/week, full system in about 5–6 weeks.
 - **Schema:** numbered migrations in `db/migrations/`; a daily GitHub Actions ping keeps the free project from pausing
 - **Auth:** Supabase Auth
 - **Hosting:** GitHub (private repo), Vercel free tier
-- **Scraping:** YouTube Creative Commons (CC BY) videos found with the YouTube Data API v3 (YOUTUBE_API_KEY). A video is approved only if its channel is in `agents/trusted_channels.yaml` and shows no re-upload signs; others wait for my review (`python -m scraper.review`, not runnable by agents). yt-dlp (Node as JS runtime) resolves stream and captions links for approved sources only, once per source, at clip time, on the Mac only; never saving the video (YouTube's terms forbid automated access: an accepted risk). Instagram videos only with a campaign or written permission; Instagram trend data needs Facebook Login and a Page, so not used. NASA is no longer a source. Later: Playwright (campaign and CC listing pages)
+- **Scraping:** YouTube Creative Commons (CC BY) videos found with the YouTube Data API v3 (YOUTUBE_API_KEY). A video is approved only if its channel is in `agents/trusted_channels.yaml` and shows no re-upload signs; others wait for my review (`python -m scraper.review`, not runnable by agents). yt-dlp (Node as JS runtime) resolves stream and captions links for approved sources only, once per source, at clip time, on the Mac only; never saving the video (YouTube's terms forbid automated access: an accepted risk). A proof-of-origin token helper (bgutil-ytdlp-pot-provider plugin + its Node server in ~/.local/share/clipping-engine/pot-provider, started on demand on 127.0.0.1:4416) keeps YouTube from refusing sharp streams. Instagram videos only with a campaign or written permission; Instagram trend data needs Facebook Login and a Page, so not used. NASA is no longer a source. Later: Playwright (campaign and CC listing pages)
 - **Clipping:** the source's own captions (for YouTube, the uploader's English captions or YouTube's automatic ones; mlx-whisper later, for sources without usable captions), ffmpeg (cut/encode from the link), MediaPipe + OpenCV (9:16 reframing), ASS word-by-word captions burned in with ffmpeg, plus a story layer and motion on every clip
 - **Posting:** YouTube Data API v3 (resumable uploads), Instagram Graph API (Reels via Supabase Storage signed URL)
 
@@ -68,6 +68,7 @@ Hybrid: local Llama for volume, Claude for quality. `models.yaml` maps each AI t
 
 - Llama size follows the Mac's memory: 3B on 8 GB, 8B on 16 GB, larger on 32 GB+. Current Mac (M2, 8 GB) uses `llama3.2:3b`.
 - Eyes' sight: the judge sees one contact sheet per candidate (4 frames, ~700 image tokens) and the editor 3 frames per kept clip, from the approved source only (`models.yaml` → `eyes`).
+- The owner's saved Instagram Reels, sorted by niche, are the taste bar: summarised per niche as `owner_reference` in `clipper/prompts/niches/`, shown to the screen, the judge and the editor.
 - Grok is not used.
 - After the first two weeks, compare Llama shortlists with Claude's final picks and adjust the split if Llama misses good moments.
 

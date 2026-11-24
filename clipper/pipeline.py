@@ -347,7 +347,7 @@ def clip_from_link(
     candidates, screen_notes = first_set, []
     if pl.needs_screening(lib, candidates):
         say(f"Claude screens {len(candidates)} candidates down to about {lib.taxonomy['shortlist']['target_total']}")
-        screen = pl.build_screen(lib, c["genre"], source, lines, candidates)
+        screen = pl.build_screen(lib, c["genre"], source, lines, candidates, niche_id)
         candidates, screen_notes = pl.apply_screen(lib, pl.parse_json(ask_claude(screen, None, log)), candidates)
 
     sight = {"url": url, "info": info, "dir": out_dir / "eyes"}

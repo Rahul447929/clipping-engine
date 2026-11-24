@@ -310,6 +310,7 @@ NICHE_SCHEMA = _obj(
         "youtube_tags": _strs(),
         "post_footer": {"type": "string", "maxLength": 120},
         "supply": _obj({"open_content": {"enum": list(SUPPLY_OPEN)}, "campaigns": {"enum": list(SUPPLY_CAMPAIGNS)}, "notes": _STR}),
+        "owner_reference": _strs(),
         "extra_look_for": _strs(0, 3),
         "extra_avoid": _strs(),
         "title_rules": _strs(),
@@ -326,6 +327,7 @@ NICHE_SCHEMA = _obj(
         "youtube_tags",
         "post_footer",
         "supply",
+        "owner_reference",
         "extra_look_for",
         "extra_avoid",
         "title_rules",
@@ -1616,8 +1618,32 @@ def needs_screening(lib: Library, candidates: list[dict[str, Any]]) -> bool:
 # --------------------------------------------------------------------------
 
 
+def owner_bar(lib: Library, niche_id: str | None) -> str:
+    """The owner's saved Reels for this niche, as the bar a clip must meet ('' when there are none)."""
+    refs = lib.niches.get(niche_id, {}).get("owner_reference") if niche_id else None
+    if not refs:
+        return ""
+    return "\n".join(
+        [
+            "",
+            (
+                "The owner keeps reference Reels for this niche. These are the clips they want; a clip that would not sit "
+                "next to them is not good enough, however well it scores otherwise. Prefer clips like these, and keep "
+                "fewer rather than ones that miss this bar:"
+            ),
+            _bullets(refs),
+            "",
+        ]
+    )
+
+
 def build_screen(
-    lib: Library, genre_id: str, source: dict[str, Any], lines: list[dict[str, Any]], candidates: list[dict[str, Any]]
+    lib: Library,
+    genre_id: str,
+    source: dict[str, Any],
+    lines: list[dict[str, Any]],
+    candidates: list[dict[str, Any]],
+    niche_id: str | None = None,
 ) -> Prompt:
     """Ask Claude which candidates deserve a full look. Cheap: each candidate is
     shown with only the lines the small model marked."""
@@ -1641,6 +1667,7 @@ def build_screen(
             "genre_summary": gen["summary"],
             "audience_intent": gen["audience_intent"],
             "moment_types": _bullets([f"{m['name']}: {m['description']}" for m in gen["moment_types"]]),
+            "owner_bar": owner_bar(lib, niche_id),
         },
     )
     user = render(
@@ -1852,6 +1879,8 @@ def _niche_block(lib: Library, niche: dict[str, Any]) -> str:
         f"Write hook cards, annotations, titles and captions in: {niche['language']['write']}.",
         f"Main audience: {', '.join(niche.get('markets', ['GLOBAL']))}. Use that audience's spelling, currency and references.",
     ]
+    if niche.get("owner_reference"):
+        rows += ["", "## The bar: what the owner saves in this niche", owner_bar(lib, niche["id"]).rstrip()]
     for label, key in (
         ("Title rules", "title_rules"),
         ("Caption rules", "caption_rules"),
@@ -2854,7 +2883,7 @@ def _compose(lib: Library, args: argparse.Namespace) -> Prompt:
     if args.stage == "niche_draft":
         return build_niche_draft(lib, args.description or "")
     if args.stage == "screen":
-        return build_screen(lib, genre, source, lines, data.get("candidates", []))
+        return build_screen(lib, genre, source, lines, data.get("candidates", []), niche_id=args.niche)
     classification = data.get("classification") or {"second_genre": args.second_genre}
     return build_final_pick(
         lib,

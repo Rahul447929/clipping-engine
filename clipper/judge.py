@@ -224,7 +224,11 @@ def _niche_line(lib: pl.Library, niche_id: str | None) -> str:
         return ""
     niche = lib.niches[niche_id]
     markets = ", ".join(niche.get("markets", []))
-    return f"Account niche: {niche['name']}. Audience: {niche.get('audience', '')} Markets: {markets}.\n"
+    line = f"Account niche: {niche['name']}. Audience: {niche.get('audience', '')} Markets: {markets}.\n"
+    bar = pl.owner_bar(lib, niche_id)
+    if bar:  # the judge scores a clip that misses the owner's saved Reels low on hook, emotion and shareability
+        line += "\n## The bar: what the owner saves in this niche\n" + bar
+    return line
 
 
 def build_judge(

@@ -147,3 +147,18 @@ def test_music_led_niches_accept_captions_that_are_mostly_music(tmp_path):
         pipeline.read_captions(lib, str(concert), 1800)
     lines, _, _ = pipeline.read_captions(lib, str(concert), 1800, pipeline.min_words_per_min(lib, "music_live"))
     assert lines
+
+
+def test_the_token_helper_is_started_only_when_installed_and_not_running(monkeypatch, tmp_path):
+    started = []
+    monkeypatch.setattr(streams, "_port_open", lambda port: bool(started))
+    monkeypatch.setattr(streams.subprocess, "Popen", lambda *a, **k: started.append(a[0]))
+    monkeypatch.setattr(streams, "TOKEN_HELPER_LOG", tmp_path / "pot.log")
+    monkeypatch.setattr(streams, "TOKEN_HELPER_DIR", tmp_path / "missing")
+    assert streams.ensure_token_helper(wait_s=0.1) == "missing" and started == []
+    server = tmp_path / "server"
+    (server / "build").mkdir(parents=True)
+    (server / "build" / "main.js").write_text("// helper")
+    monkeypatch.setattr(streams, "TOKEN_HELPER_DIR", server)
+    assert streams.ensure_token_helper(wait_s=1) == "started" and started[0][0] == "node"
+    assert streams.ensure_token_helper() == "running" and len(started) == 1

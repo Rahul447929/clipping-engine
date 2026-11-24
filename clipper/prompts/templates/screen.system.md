@@ -8,7 +8,7 @@ Why people watch and share this kind of clip: {{audience_intent}}
 
 Strong moments in this genre:
 {{moment_types}}
-
+{{owner_bar}}
 Keep a candidate when a stranger would stop scrolling for it, could follow it without having seen the video, and it has a payoff (an answer, a punchline, a lesson, a reveal). Look at the lines shown, not at the small model's description or score.
 
 Drop a candidate when it is a greeting, small talk, logistics, a sponsor read, a plug for the channel, a reference to something said earlier, generic advice with nothing specific in it, or a duplicate of a better candidate.

@@ -185,7 +185,9 @@ def cut(video: str | Path, audio: str | Path | None, info: dict[str, Any], drop:
         f"fade=t=in:st=0:d=0.15,fade=t=out:st={fade_out:.2f}:d=0.4"
     )
     audio_input = 1 if audio else 0
-    audio_filter = f"[{audio_input}:a]loudnorm=I=-14:TP=-1.5:LRA=11,afade=t=in:st=0:d=0.2,afade=t=out:st={fade_out:.2f}:d=0.4,aresample=48000[aout]"
+    audio_filter = (
+        f"[{audio_input}:a]loudnorm=I=-14:TP=-1.5:LRA=11,afade=t=in:st=0:d=0.2,afade=t=out:st={fade_out:.2f}:d=0.4,aresample=48000[aout]"
+    )
     out_dir.mkdir(parents=True, exist_ok=True)
     ffmpeg = reframe.ffmpeg_path()
     cmd = [ffmpeg, "-y", "-v", "error", "-ss", f"{start:.3f}", "-t", f"{seconds:.3f}", *reframe.input_args(video), "-i", str(video)]
@@ -268,7 +270,11 @@ def run(
         "niche": niche_id,
         "classification": {"format": "live performance", "genre": "music_dance", "format_confidence": "rule", "genre_confidence": "rule"},
         "first_set": [{"id": f"d{i:02d}", "at": d.at} for i, d in enumerate(drops, 1)],
-        "judge": {"kept": [c["folder"] for c in clips], "cards": {}, "comparison": f"{len(drops)} drops heard; kept the {len(best)} with the biggest bass jump, crowd noise and crowd motion."},
+        "judge": {
+            "kept": [c["folder"] for c in clips],
+            "cards": {},
+            "comparison": f"{len(drops)} drops heard; kept the {len(best)} with the biggest bass jump, crowd noise and crowd motion.",
+        },
         "shortlist_notes": [f"drops heard: {len(drops)}", f"kept: {len(best)}"],
         "model_calls": [],
         "video_link": None,
