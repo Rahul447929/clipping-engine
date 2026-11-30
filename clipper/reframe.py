@@ -356,6 +356,7 @@ def face_crop_path(
 
 SHOT_CUT_DIFF = 28.0  # mean grey-level change between two samples (0-255) that means the source cut to another camera
 SAME_FACE = 0.08  # faces this close (share of the width) are the same person within a shot
+MIN_FACE_W = 0.05  # smaller "faces" are detector noise (bottles, lamps, textures)
 
 
 def find_shots(times: list[float], frames: list[Any], new_segment: list[bool]) -> list[int]:
@@ -382,6 +383,8 @@ def speaker_in_shot(faces: list[list[Face]], frames: list[Any]) -> float | None:
     groups: list[dict[str, Any]] = []
     for i, found in enumerate(faces):
         for face in found:
+            if face.w < MIN_FACE_W:
+                continue
             group = next((g for g in groups if abs(g["cx"] - face.cx) < SAME_FACE), None)
             if group is None:
                 group = {"cx": face.cx, "hits": [], "talk": []}
@@ -389,7 +392,9 @@ def speaker_in_shot(faces: list[list[Face]], frames: list[Any]) -> float | None:
             group["hits"].append((i, face))
     if not groups:
         return None
-    steady = [g for g in groups if len(g["hits"]) >= max(2, len(faces) // 3)] or [max(groups, key=lambda g: len(g["hits"]))]
+    steady = [g for g in groups if len(g["hits"]) >= max(2, len(faces) // 3)]
+    if not steady:  # nothing held its place through the shot: not a face we can trust
+        return None
     if len(steady) == 1:
         return float(np.median([f.cx for _, f in steady[0]["hits"]]))
     for group in steady:
@@ -408,6 +413,19 @@ def speaker_in_shot(faces: list[list[Face]], frames: list[Any]) -> float | None:
         group["talk"] = float(np.mean(moves)) if moves else 0.0
     best = max(steady, key=lambda g: g["talk"])
     return float(np.median([f.cx for _, f in best["hits"]]))
+
+
+def motion_centre(frames: list[Any]) -> float | None:
+    """Where things move in a shot (share of the width): people move, shelves and walls do not."""
+    import numpy as np
+
+    if len(frames) < 2:
+        return None
+    grey = [f.astype(np.float32).mean(axis=2) for f in frames]
+    columns = np.sum([np.abs(b - a).sum(axis=0) for a, b in itertools.pairwise(grey)], axis=0)
+    if columns.sum() <= 0:
+        return None
+    return float((columns * np.arange(len(columns))).sum() / columns.sum() / len(columns))
 
 
 def locked_crop_path(source: str | Path, segments: list[Any], info: dict[str, Any], params: dict[str, Any], fps_out: int = 30) -> CropPath:
@@ -437,6 +455,8 @@ def locked_crop_path(source: str | Path, segments: list[Any], info: dict[str, An
     for k, start in enumerate(starts):
         end = starts[k + 1] if k + 1 < len(starts) else len(times)
         cx = speaker_in_shot(faces[start:end], frames[start:end])
+        if cx is None:  # no face we trust (a side-on face, a wide shot): frame where people move
+            cx = motion_centre(frames[start:end])
         found_samples += sum(1 for f in faces[start:end] if f)
         centre = (cx if cx is not None else 0.5) * src_w
         x = int(round(min(max(centre - crop_w / 2, 0), max_x) / 2) * 2)
