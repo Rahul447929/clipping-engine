@@ -89,6 +89,8 @@ def test_boxed_style_boxes_the_spoken_word(lib):
 def test_kicker_title_and_top_title(lib):
     timeline = build_timeline(lib, clip_for(LINES, 1, 3), LINES, pl.resolve_edit_defaults(lib, "multi_speaker_seated", "storytelling"))
     punch = pl.resolve_edit_defaults(lib, "multi_speaker_seated", "storytelling")
+    assert punch["hook"]["type"] == "title_top" and punch["hook"]["seconds"] == "whole"  # house style: a hook line on top
+    punch = {**punch, "hook": {**punch["hook"], "type": "kicker_title", "seconds": 2.5}}  # the older types still render
     ass = cap.build_ass(lib, clip_for(LINES, 1, 3, hook_card="REMEMBERING | MATT PUCINO"), timeline, punch, punch["caption_style"])[0]
     assert any(",Kicker," in line and "REMEMBERING" in line for line in ass.splitlines())
     assert any(",Headline," in line and "MATT PUCINO" in line for line in ass.splitlines())
@@ -145,7 +147,8 @@ def test_validation_catches_bad_styles(lib):
 
 
 def test_captions_move_above_a_kicker_title_while_it_shows(lib):
-    explainer = pl.resolve_edit_defaults(lib, "documentary_broll", "education_science")  # captions sit where the title goes
+    explainer = pl.resolve_edit_defaults(lib, "documentary_broll", "education_science")
+    explainer = {**explainer, "hook": {**explainer["hook"], "type": "kicker_title", "seconds": 3}}  # a short title, captions after
     timeline = build_timeline(lib, clip_for(LINES, 1, 3), LINES, explainer)
     two_lines = clip_for(LINES, 1, 3, hook_card="HOW A DYING STAR | BECOMES A BLACK HOLE")  # the headline wraps to two lines
     ass = cap.build_ass(lib, two_lines, timeline, explainer, explainer["caption_style"])[0]

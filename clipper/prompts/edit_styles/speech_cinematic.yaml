@@ -7,10 +7,10 @@ caption_style: speech_stacked
 colour_policy: keyword
 max_accents: 4
 hook:
-  type: box_center
+  type: title_top                # house style (Nov 30, 2026): a hook line on top for the whole clip
   box_color: "111111"
   text_color: "FFFFFF"
-  seconds: 3
+  seconds: whole
   rule: Speak to the viewer's situation in 3-6 words (IF YOU FEEL BEHIND, WATCH THIS).
   examples: ["IF YOU FEEL BEHIND, WATCH THIS", "THEY SAID SHE COULDN'T", "NOBODY TELLS YOU THIS AT 25"]
 framing: {tightness: 1.0}

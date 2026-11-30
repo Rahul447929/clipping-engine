@@ -528,7 +528,7 @@ def build_ass(
         ),
         _style_line("Kicker", hook_font, 54, ass_color("FFFFFF"), black, ass_color("00000099"), 1, 4, 2, 2, 0),
         _style_line("Headline", headline_font, 92, ass_color(accent), black, ass_color("00000099"), 1, 7, 3, 8, 0),
-        _style_line("TopTitle", native_font, 54, ass_color("FFFFFF"), black, black, 1, 3, 0, 8, 0),
+        _style_line("TopTitle", native_font, 72, ass_color("FFFFFF"), black, ass_color("00000099"), 1, 5, 2, 8, 0),
         _style_line(
             "Note",
             note_font,
@@ -597,8 +597,8 @@ def build_ass(
         events += text_events(3, 0, hook_end, "Headline", WIDTH // 2, headline_top, head_lines, hook_motion, deva)
         hook_band = (top, HOOK_BOTTOM)
     elif hook["type"] == "title_top":
-        lines = _card_lines(text.replace("|", " "), 30)
-        top_title_bottom = TOP_TITLE_Y + len(lines) * 66
+        lines = _card_lines(text.replace("|", " "), 22)
+        top_title_bottom = TOP_TITLE_Y + len(lines) * 88
         events += text_events(3, 0, hook_end, "TopTitle", WIDTH // 2, TOP_TITLE_Y, lines, hook_motion, deva)
     else:
         box_lines = _card_lines(text.replace("|", " "), 20)

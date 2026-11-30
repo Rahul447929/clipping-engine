@@ -7,8 +7,8 @@ caption_style: clean_sentence
 colour_policy: keyword          # colour only on numbers and the key phrase
 max_accents: 3
 hook:
-  type: box_center               # dark text on a light solid box, middle of the frame
-  seconds: 3
+  type: title_top                # house style (Nov 30, 2026): a hook line on top for the whole clip
+  seconds: whole
   rule: The story in 4-7 words, upper case, as the stakes or the question (HOW IT FEELS TO LOSE MILLIONS OVERNIGHT).
   examples: ["HOW IT FEELS TO LOSE MILLIONS OVERNIGHT", "THE BEST MONEY ADVICE I EVER GOT", "WHY HE TURNED DOWN $1 BILLION"]
 framing: {tightness: 1.15}

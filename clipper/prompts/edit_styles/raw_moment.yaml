@@ -7,8 +7,8 @@ caption_style: boxed_small
 colour_policy: none
 max_accents: 2
 hook:
-  type: title_top
-  seconds: 3
+  type: title_top                # house style (Nov 30, 2026): a hook line on top for the whole clip
+  seconds: whole
   rule: The stakes or what to watch for, in a few plain words (1 HP VS 4 PLAYERS, WAIT FOR THE ALPACA).
   examples: ["1 HP VS 4 PLAYERS", "WAIT FOR THE LAST SECOND", "MOST AUSSIE INTERACTION EVER"]
 framing: {tightness: 1.0}

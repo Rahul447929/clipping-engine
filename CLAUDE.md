@@ -69,7 +69,7 @@ Hybrid: local Llama for volume, Claude for quality. `models.yaml` maps each AI t
 - Llama size follows the Mac's memory: 3B on 8 GB, 8B on 16 GB, larger on 32 GB+. Current Mac (M2, 8 GB) uses `llama3.2:3b`.
 - Eyes' sight: the judge sees one contact sheet per candidate (4 frames, ~700 image tokens) and the editor 3 frames per kept clip, from the approved source only (`models.yaml` → `eyes`).
 - The owner's saved Instagram Reels, sorted by niche, are the taste bar: summarised per niche as `owner_reference` in `clipper/prompts/niches/`, shown to the screen, the judge and the editor. Their most-liked ones were studied (`clipper/prompts/research/owner_saved_reels_2026_11.yaml`) and set the house style in `shared/platform_rules.md`: one plain white text at a time, a premise not clickbait, wide shots letterboxed.
-- Eyes picks the niche and mode itself from the video's title, channel, description and tags (`pick_niche`, Opus 5.5 medium); choosing one by hand overrides it. Music drops letterbox wide crowd shots instead of cropping them.
+- Eyes picks the niche and mode itself from the video's title, channel, description and tags (`pick_niche`, Opus 5.5 medium); choosing one by hand overrides it. Music drops letterbox wide crowd shots instead of cropping them. The 9:16 frame is locked per camera shot on whoever is speaking (never follows a moving head), and every clip has one hook line on top for its whole length with subtitles underneath; nothing else is stacked on screen.
 - Grok is not used.
 - After the first two weeks, compare Llama shortlists with Claude's final picks and adjust the split if Llama misses good moments.
 

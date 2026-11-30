@@ -7,7 +7,7 @@ caption_style: native_lower
 colour_policy: none
 max_accents: 0
 hook:
-  type: title_top                # lowercase title in native text style, top of the frame, whole clip
+  type: title_top                # house style (Nov 30, 2026): a hook line on top for the whole clip
   seconds: whole
   rule: A lowercase description of the moment with the celebrity's name, like a viewer would write it (jennifer lawrence's reaction to every wing).
   examples: ["jennifer lawrence's reaction to every wing", "julie walters vs the concept of talk shows", "the moment ryan gosling broke"]

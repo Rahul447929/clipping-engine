@@ -299,10 +299,15 @@ def face_crop_path(
 ) -> CropPath:
     """Track the main face through the clip's segments and return the crop path.
 
+    With ``params["lock"] == "shot"`` (the default, see layouts.yaml) the camera is fixed per shot instead:
+    see ``locked_crop_path``.
+
     ``params["tightness"]`` above 1 frames tighter than the full height (faces
     fill more of the frame, as in the most-shared podcast clips); the window
     then sits at a fixed height chosen from where the face usually is.
     """
+    if params.get("lock") == "shot":
+        return locked_crop_path(source, segments, info, params, fps_out)
     src_w, src_h = info["width"], info["height"]
     tightness = max(1.0, float(params.get("tightness", 1.0)))
     crop_h = int(src_h / tightness) // 2 * 2
@@ -347,6 +352,105 @@ def face_crop_path(
         keyframes.append((round(path[-1][0], 3), path[-1][1]))
     compact = [kf for i, kf in enumerate(keyframes) if i == 0 or kf[1] != keyframes[i - 1][1]]
     return CropPath(crop_w, crop_h, compact or [(0.0, (src_w - crop_w) // 2)], share, detector.kind, crop_y=crop_y)
+
+
+SHOT_CUT_DIFF = 28.0  # mean grey-level change between two samples (0-255) that means the source cut to another camera
+SAME_FACE = 0.08  # faces this close (share of the width) are the same person within a shot
+
+
+def find_shots(times: list[float], frames: list[Any], new_segment: list[bool]) -> list[int]:
+    """Indexes where a new camera shot starts: our own edit points, and cuts in the source (a big picture change)."""
+    import numpy as np
+
+    starts = [0] if times else []
+    grey = [f.astype(np.float32).mean(axis=2) for f in frames]
+    for i in range(1, len(times)):
+        if new_segment[i] or float(np.abs(grey[i] - grey[i - 1]).mean()) > SHOT_CUT_DIFF:
+            starts.append(i)
+    return starts
+
+
+def speaker_in_shot(faces: list[list[Face]], frames: list[Any]) -> float | None:
+    """Where the speaker sits in one shot (centre x as a share of the width), or None when no face holds.
+
+    Faces are grouped by position. With one person, it is them. With several, it is whoever's mouth
+    moves most (the lower half of the face box changes most between samples), so the frame holds on
+    the one talking, not the one listening.
+    """
+    import numpy as np
+
+    groups: list[dict[str, Any]] = []
+    for i, found in enumerate(faces):
+        for face in found:
+            group = next((g for g in groups if abs(g["cx"] - face.cx) < SAME_FACE), None)
+            if group is None:
+                group = {"cx": face.cx, "hits": [], "talk": []}
+                groups.append(group)
+            group["hits"].append((i, face))
+    if not groups:
+        return None
+    steady = [g for g in groups if len(g["hits"]) >= max(2, len(faces) // 3)] or [max(groups, key=lambda g: len(g["hits"]))]
+    if len(steady) == 1:
+        return float(np.median([f.cx for _, f in steady[0]["hits"]]))
+    for group in steady:
+        moves = []
+        for (i, a), (j, _b) in itertools.pairwise(group["hits"]):
+            if j != i + 1:
+                continue
+            h, w = frames[i].shape[:2]
+            x0, x1 = int((a.cx - a.w / 2) * w), int((a.cx + a.w / 2) * w)
+            y0, y1 = int(a.cy * h), int((a.cy + a.h / 2) * h)  # the lower half of the face: the mouth
+            if x1 - x0 < 4 or y1 - y0 < 4:
+                continue
+            before = frames[i][max(y0, 0) : y1, max(x0, 0) : x1].astype(np.float32)
+            after = frames[j][max(y0, 0) : y1, max(x0, 0) : x1].astype(np.float32)
+            moves.append(float(np.abs(after - before).mean()))
+        group["talk"] = float(np.mean(moves)) if moves else 0.0
+    best = max(steady, key=lambda g: g["talk"])
+    return float(np.median([f.cx for _, f in best["hits"]]))
+
+
+def locked_crop_path(source: str | Path, segments: list[Any], info: dict[str, Any], params: dict[str, Any], fps_out: int = 30) -> CropPath:
+    """A fixed camera: one frame per camera shot, on whoever is speaking in it. It never follows a head that
+    moves or nods; it changes only where the source cuts to another shot (or at our own edit points)."""
+    src_w, src_h = info["width"], info["height"]
+    tightness = max(1.0, float(params.get("tightness", 1.0)))
+    crop_h = int(src_h / tightness) // 2 * 2
+    crop_w = min(src_w, int(round(crop_h * 9 / 16 / 2) * 2))
+    crop_h = min(crop_h, int(round(crop_w * 16 / 9 / 2) * 2))
+    detector = FaceDetector()
+    times, frames, faces, new_segment, heights = [], [], [], [], []
+    for seg in segments:
+        first = True
+        for src_t, frame in sample_frames(source, seg.src_start, seg.src_end, info=info):
+            found = detector.detect(frame)
+            times.append(seg.out_start + (src_t - seg.src_start))
+            frames.append(frame)
+            faces.append(found)
+            new_segment.append(first)
+            heights += [f.cy * src_h for f in found]
+            first = False
+    starts = find_shots(times, frames, new_segment)
+    max_x = max(src_w - crop_w, 0)
+    keyframes: list[tuple[float, int]] = []
+    found_samples = 0
+    for k, start in enumerate(starts):
+        end = starts[k + 1] if k + 1 < len(starts) else len(times)
+        cx = speaker_in_shot(faces[start:end], frames[start:end])
+        found_samples += sum(1 for f in faces[start:end] if f)
+        centre = (cx if cx is not None else 0.5) * src_w
+        x = int(round(min(max(centre - crop_w / 2, 0), max_x) / 2) * 2)
+        at = 0.0 if k == 0 else (times[start - 1] + times[start]) / 2  # switch halfway between the samples around the cut
+        if not keyframes or keyframes[-1][1] != x:
+            keyframes.append((round(at, 3), x))
+    crop_y = 0
+    if crop_h < src_h:
+        heights.sort()
+        centre_y = heights[len(heights) // 2] if heights else src_h * 0.4
+        crop_y = int(min(max(centre_y - crop_h * 0.4, 0), src_h - crop_h)) // 2 * 2
+    share = found_samples / len(times) if times else 0.0
+    notes = [f"locked camera: {len(starts)} shots"]
+    return CropPath(crop_w, crop_h, keyframes or [(0.0, max_x // 2)], share, detector.kind, notes, crop_y=crop_y)
 
 
 def grab_frame(source: str | Path, at: float, info: dict[str, Any], width: int = SAMPLE_WIDTH):

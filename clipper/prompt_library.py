@@ -1828,7 +1828,7 @@ def _style_block(lib: Library, style: dict[str, Any]) -> str:
     where = {
         "kicker_title": "a two-line title in the middle of the frame: a small white kicker over a big headline in the accent colour",
         "box_center": "a solid box in the middle of the frame",
-        "title_top": "a lower-case title at the top of the frame, like the platform's own text",
+        "title_top": "a short hook line at the top of the frame, big plain white, on screen for the whole clip, that says what the clip is about (subtitles run underneath)",
     }[hook["type"]]
     seconds = "the whole clip" if hook["seconds"] == "whole" else f"the first {hook['seconds']} s"
     colour = {

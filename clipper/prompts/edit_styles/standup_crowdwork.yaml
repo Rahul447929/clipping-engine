@@ -7,10 +7,10 @@ caption_style: speaker_colour
 colour_policy: speaker          # comedian white, audience member or panel in the accent colour; no keyword colour
 max_accents: 0
 hook:
-  type: box_center
+  type: title_top                # house style (Nov 30, 2026): a hook line on top for the whole clip
   box_color: "D62828"             # red box, white text
   text_color: "FFFFFF"
-  seconds: 2
+  seconds: whole
   rule: The set-up in 2-4 upper-case words, never the punchline (WITNESS A MIRACLE).
   examples: ["WITNESS A MIRACLE", "HE PICKED THE WRONG GUY", "NEVER TELL A COMEDIAN THIS"]
 framing: {tightness: 1.1}

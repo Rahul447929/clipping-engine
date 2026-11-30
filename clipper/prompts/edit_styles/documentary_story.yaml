@@ -7,8 +7,8 @@ caption_style: story_serif
 colour_policy: keyword
 max_accents: 3
 hook:
-  type: kicker_title
-  seconds: 3
+  type: title_top                # house style (Nov 30, 2026): a hook line on top for the whole clip
+  seconds: whole
   rule: A question or a chilling fact as "KICKER | HEADLINE" (IN 1971 | A MAN VANISHED MID-AIR).
   examples: ["IN 1971 | A MAN VANISHED MID-AIR", "THE DOOR | WAS LOCKED FROM INSIDE", "NASA | NEARLY LOST APOLLO 11"]
 framing: {tightness: 1.0}

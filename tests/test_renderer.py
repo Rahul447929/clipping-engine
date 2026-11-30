@@ -170,7 +170,8 @@ def test_hook_card_and_annotations(lib):
         {"line": 3, "text": "$450 million", "kind": "number"},
     ]
     clip = clip_for(LINES, 1, 3, annotations=notes)
-    defaults = defaults_for(lib)  # business: the clean interview style, a box hook card for 3 s
+    defaults = defaults_for(lib)
+    defaults = {**defaults, "hook": {**defaults["hook"], "type": "box_center", "seconds": 3}}  # a box hook card for 3 s
     ass, _notes = cap.build_ass(lib, clip, timeline, defaults, defaults["caption_style"])
     dialogue = [line for line in ass.splitlines() if line.startswith("Dialogue")]
     hook = next(line for line in dialogue if ",Hook," in line)
@@ -348,3 +349,26 @@ def test_one_text_at_a_time():
     out = cap.one_text_at_a_time(events)
     assert not any("hidden under" in e for e in out) and any("shown alone" in e for e in out) and any(",Shape," in e for e in out)
     assert next(e for e in out if ",Beat," in e).startswith("Dialogue: 2,0:00:02.50,0:00:05.00")
+
+
+def test_the_camera_is_locked_per_shot_on_whoever_talks():
+    import numpy as np
+
+    from clipper import reframe
+
+    dark, bright = np.zeros((90, 160, 3), np.uint8), np.full((90, 160, 3), 200, np.uint8)
+    frames = [dark, dark, dark, bright, bright]
+    assert reframe.find_shots([0, 0.25, 0.5, 0.75, 1.0], frames, [True, False, False, False, False]) == [0, 3]  # a cut
+    # one person nodding around x=0.30: the frame holds still on them
+    nodding = [[reframe.Face(cx, 0.4, 0.2, 0.3)] for cx in (0.28, 0.31, 0.30, 0.33, 0.29)]
+    assert abs(reframe.speaker_in_shot(nodding, [dark] * 5) - 0.30) < 0.02
+    # two people: the one whose mouth moves is framed, not the listener
+    rng = np.random.default_rng(1)
+    talking = []
+    for _ in range(4):
+        f = np.zeros((90, 160, 3), np.uint8)
+        f[36:50, 104:128] = rng.integers(0, 255, (14, 24, 3))  # the right-hand face's mouth changes every sample
+        talking.append(f)
+    two = [[reframe.Face(0.25, 0.4, 0.15, 0.3), reframe.Face(0.725, 0.4, 0.15, 0.3)] for _ in range(4)]
+    assert abs(reframe.speaker_in_shot(two, talking) - 0.725) < 0.01
+    assert reframe.speaker_in_shot([[], []], [dark, dark]) is None

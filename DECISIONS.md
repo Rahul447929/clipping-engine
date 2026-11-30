@@ -123,6 +123,8 @@ All tools are free. Each is the most widely used option in its area.
 - Music drops keep wide shots wide (decided Nov 30, 2026): when the crowd's movement spreads across the frame, a drop clip is letterboxed (full width, black bars) instead of cropped, so the size of the crowd and the stage shows.
 - Cutting and encoding: ffmpeg, reading only the needed seconds from the source link (for YouTube, from the separate video and audio streams)
 - Reframing to 9:16: MediaPipe face detection with OpenCV, so the speaker stays centred
+- Locked camera (decided Nov 30, 2026): the 9:16 frame does not follow a moving head. Each camera shot in the source gets one fixed frame on whoever is speaking (with two people in a shot, the one whose mouth moves); the frame changes only where the source cuts to another shot or at our own edit points.
+- A hook line on top (decided Nov 30, 2026): every clip carries one short hook line at the top for its whole length, big plain white, saying what the clip is about; subtitles run underneath. No other text is added on top of those two
 - Burned-in captions: word-by-word animated subtitles as ASS files, rendered with ffmpeg
 
 ### Eyes control page (decided Nov 24, 2026)

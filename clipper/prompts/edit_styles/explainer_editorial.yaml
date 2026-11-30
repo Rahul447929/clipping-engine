@@ -7,8 +7,8 @@ caption_style: serif_minimal
 colour_policy: keyword
 max_accents: 3
 hook:
-  type: kicker_title
-  seconds: 3
+  type: title_top                # house style (Nov 30, 2026): a hook line on top for the whole clip
+  seconds: whole
   rule: A question or a striking claim, as "KICKER | HEADLINE" (WHY DO | ALL ANIMALS JUMP THE SAME HEIGHT?).
   examples: ["WHY DO | ANIMALS JUMP THE SAME HEIGHT?", "CHINA JUST | CONTROLLED 1,000 DRONES BY HAND", "THE SHOES | THAT MAKE YOU 250% FASTER"]
 framing: {tightness: 1.35}
