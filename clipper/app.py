@@ -204,6 +204,22 @@ def form_problem(form: dict[str, Any]) -> str | None:
     return None
 
 
+_CLAUDE: dict[str, Any] = {"checked": 0.0, "connected": None}
+NOT_CONNECTED = "Connect your Claude first: in Terminal run `claude auth login` and approve it in the browser with your own account."
+
+
+def claude_connected(max_age_s: float = 60.0) -> bool:
+    """Whether Claude Code is signed in on this Mac. Eyes uses that account (never anyone else's) for every Claude call."""
+    if _CLAUDE["connected"] is None or time.time() - _CLAUDE["checked"] > max_age_s:
+        try:
+            out = subprocess.run(["claude", "auth", "status", "--json"], capture_output=True, text=True, timeout=20, check=False)
+            _CLAUDE["connected"] = bool(json.loads(out.stdout or "{}").get("loggedIn"))
+        except (OSError, ValueError, subprocess.TimeoutExpired):
+            _CLAUDE["connected"] = False
+        _CLAUDE["checked"] = time.time()
+    return bool(_CLAUDE["connected"])
+
+
 _PICKED = re.compile(r"\] niche: ([a-z0-9_]+) \(picked by Claude")
 
 
@@ -387,7 +403,7 @@ class Handler(BaseHTTPRequestHandler):
             jobs += earlier_runs({j["out_dir"] for j in self.jobs.items.values()})
             kept = kept_runs()
             jobs = [{**job, "kept": job["out_dir"] in kept} for job in jobs]
-            return self._json({"niches": self.niches, "jobs": jobs})
+            return self._json({"niches": self.niches, "jobs": jobs, "claude": claude_connected()})
         if path.startswith("/api/jobs/"):
             job_id = unquote(path.removeprefix("/api/jobs/"))
             job = self._job(job_id)
@@ -430,6 +446,8 @@ class Handler(BaseHTTPRequestHandler):
         path = urlparse(self.path).path
         try:
             if path == "/api/jobs":
+                if not claude_connected(max_age_s=0):
+                    return self._json({"error": NOT_CONNECTED}, 400)
                 return self._json({"job": self.jobs.add(body)})
             if path == "/api/stop":
                 return self._json({"stopped": self.jobs.stop(str(body.get("id")))})

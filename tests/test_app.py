@@ -170,3 +170,14 @@ def test_the_page_uses_no_browser_pop_ups():
     # The app's built-in browser silently cancels confirm() and alert(), which made Delete do nothing.
     page = (app.Path(app.__file__).parent / "app.html").read_text()
     assert "confirm(" not in page and "alert(" not in page and "Yes, move to Trash" in page
+
+
+def test_runs_start_only_when_this_macs_claude_is_signed_in(monkeypatch):
+    class Out:
+        def __init__(self, text):
+            self.stdout = text
+
+    monkeypatch.setattr(app.subprocess, "run", lambda *a, **k: Out('{"loggedIn": false}'))
+    assert app.claude_connected(max_age_s=0) is False
+    monkeypatch.setattr(app.subprocess, "run", lambda *a, **k: Out('{"loggedIn": true, "authMethod": "claude.ai"}'))
+    assert app.claude_connected(max_age_s=0) is True

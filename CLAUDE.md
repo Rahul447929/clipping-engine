@@ -85,6 +85,10 @@ Hybrid: local Llama for volume, Claude for quality. `models.yaml` maps each AI t
 - **Guardrails:** the scraper approves a source only from a recorded licence with proof; Eyes clips only `rights_status = 'approved'` sources and produces only `approval_status = 'pending'` clips; no agent posts; the agents' database code has no delete function.
 - **Dry runs:** `CLIPPING_DB=local` runs either agent against `data/local_db.json` instead of Supabase.
 
+## Sharing
+
+- The repo is public so friends can install Eyes on their own Mac (`install.sh`, see README.md). Their copy uses their own Claude account; the Eyes page refuses runs until this Mac's Claude is signed in. Never commit secrets: the repo is public.
+
 ## Accounts
 
 - All 10 accounts (5 YouTube, 5 Instagram) are created by hand, never by automation. This is a one-time job of about 2 hours.
