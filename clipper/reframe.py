@@ -215,6 +215,7 @@ class CropPath:
     detector: str
     notes: list[str] = field(default_factory=list)
     crop_y: int = 0  # top of the crop window (non-zero when framing tighter than full height)
+    wide: list[tuple[float, float]] = field(default_factory=list)  # output times shown full width (letterboxed), not cropped
 
 
 def choose_face(faces: list[Face], previous_cx: float | None) -> Face | None:
@@ -415,6 +416,24 @@ def speaker_in_shot(faces: list[list[Face]], frames: list[Any]) -> float | None:
     return float(np.median([f.cx for _, f in best["hits"]]))
 
 
+def shot_is_wide(faces: list[list[Face]], crop_share: float) -> bool:
+    """A shot a 9:16 crop cannot hold: several people spread wider than the crop window, or no face to hold on."""
+    spots: list[list[float]] = []
+    for found in faces:
+        for face in found:
+            if face.w < MIN_FACE_W:
+                continue
+            spot = next((s for s in spots if abs(s[0] - face.cx) < SAME_FACE), None)
+            if spot is None:
+                spots.append([face.cx, 1])
+            else:
+                spot[1] += 1
+    steady = [cx for cx, hits in spots if hits >= max(2, len(faces) // 3)]
+    if not steady:
+        return True
+    return len(steady) >= 2 and max(steady) - min(steady) > 0.8 * crop_share
+
+
 def motion_centre(frames: list[Any]) -> float | None:
     """Where things move in a shot (share of the width): people move, shelves and walls do not."""
     import numpy as np
@@ -451,9 +470,18 @@ def locked_crop_path(source: str | Path, segments: list[Any], info: dict[str, An
     starts = find_shots(times, frames, new_segment)
     max_x = max(src_w - crop_w, 0)
     keyframes: list[tuple[float, int]] = []
+    wide: list[tuple[float, float]] = []
     found_samples = 0
+    clip_end = segments[-1].out_end if segments else 0.0
     for k, start in enumerate(starts):
         end = starts[k + 1] if k + 1 < len(starts) else len(times)
+        if params.get("letterbox_wide", True) and shot_is_wide(faces[start:end], crop_w / src_w):
+            t0 = 0.0 if k == 0 else (times[start - 1] + times[start]) / 2
+            t1 = clip_end if end >= len(times) else (times[end - 1] + times[end]) / 2
+            if wide and abs(wide[-1][1] - t0) < 1e-3:
+                wide[-1] = (wide[-1][0], t1)
+            else:
+                wide.append((round(t0, 3), round(t1, 3)))
         cx = speaker_in_shot(faces[start:end], frames[start:end])
         if cx is None:  # no face we trust (a side-on face, a wide shot): frame where people move
             cx = motion_centre(frames[start:end])
@@ -469,8 +497,8 @@ def locked_crop_path(source: str | Path, segments: list[Any], info: dict[str, An
         centre_y = heights[len(heights) // 2] if heights else src_h * 0.4
         crop_y = int(min(max(centre_y - crop_h * 0.4, 0), src_h - crop_h)) // 2 * 2
     share = found_samples / len(times) if times else 0.0
-    notes = [f"locked camera: {len(starts)} shots"]
-    return CropPath(crop_w, crop_h, keyframes or [(0.0, max_x // 2)], share, detector.kind, notes, crop_y=crop_y)
+    notes = [f"locked camera: {len(starts)} shots" + (f", {len(wide)} wide (letterboxed)" if wide else "")]
+    return CropPath(crop_w, crop_h, keyframes or [(0.0, max_x // 2)], share, detector.kind, notes, crop_y=crop_y, wide=wide)
 
 
 def grab_frame(source: str | Path, at: float, info: dict[str, Any], width: int = SAMPLE_WIDTH):

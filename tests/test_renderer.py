@@ -11,7 +11,7 @@ import pytest
 from clipper import captions as cap
 from clipper import prompt_library as pl
 from clipper import reframe, render
-from clipper.timeline import TimedWord, build_timeline
+from clipper.timeline import TimedWord, Timeline, build_timeline
 
 
 @pytest.fixture(scope="module")
@@ -372,3 +372,17 @@ def test_the_camera_is_locked_per_shot_on_whoever_talks():
     two = [[reframe.Face(0.25, 0.4, 0.15, 0.3), reframe.Face(0.725, 0.4, 0.15, 0.3)] for _ in range(4)]
     assert abs(reframe.speaker_in_shot(two, talking) - 0.725) < 0.01
     assert reframe.speaker_in_shot([[], []], [dark, dark]) is None
+
+
+def test_wide_shots_are_letterboxed_not_cropped():
+    from clipper import reframe
+    from clipper.timeline import Segment
+
+    three_people = [[reframe.Face(0.15, 0.4, 0.1, 0.2), reframe.Face(0.5, 0.4, 0.1, 0.2), reframe.Face(0.85, 0.4, 0.1, 0.2)]] * 4
+    one_person = [[reframe.Face(0.5, 0.4, 0.2, 0.35)]] * 4
+    assert reframe.shot_is_wide(three_people, 0.32) and not reframe.shot_is_wide(one_person, 0.32)
+    assert reframe.shot_is_wide([[], [], []], 0.32)  # nobody to hold on: show the whole frame
+    path = reframe.CropPath(608, 1080, [(0.0, 650)], 0.5, "test", wide=[(4.0, 9.5)])
+    timeline = Timeline([Segment(100.0, 112.0, 0.0, "main")], [])
+    graph = render.build_filtergraph(timeline, 100.0, "face_track", {"width": 1920, "height": 1080}, 30, True, path, "", True)
+    assert "pad=1080:1920" in graph and "enable='between(t,4.000,9.500)'" in graph and "crop@track=608:1080" in graph

@@ -229,10 +229,18 @@ def build_filtergraph(
                 f"sendcmd=f=crop.cmd,crop@track={crop_path.crop_w}:{crop_path.crop_h}:{x0}:{crop_path.crop_y},"
                 f"scale={OUT_W}:{OUT_H}:flags=lanczos"
             )
+            if crop_path.wide:  # shots too wide to crop: the whole frame with black bars, as the saved Reels do
+                when = "+".join(f"between(t,{a:.3f},{b:.3f})" for a, b in crop_path.wide)
+                parts.append(f"[vc]fps={fps},split=2[vcrop][vwide]")
+                parts.append(f"[vcrop]{frame},setsar=1[vc_c]")
+                parts.append(f"[vwide]scale={OUT_W}:-2:flags=lanczos,pad={OUT_W}:{OUT_H}:(ow-iw)/2:(oh-ih)/2:black,setsar=1[vc_w]")
+                parts.append(f"[vc_c][vc_w]overlay=0:0:enable='{when}',{tail}[vout]")
+                frame = ""
         else:
             cw, ch = crop_box(width, height)
             frame = f"crop={cw}:{ch}:(iw-{cw})/2:(ih-{ch})/2,scale={OUT_W}:{OUT_H}:flags=lanczos"
-        parts.append(f"[vc]fps={fps},{frame},setsar=1,{tail}[vout]")
+        if frame:
+            parts.append(f"[vc]fps={fps},{frame},setsar=1,{tail}[vout]")
     audio_in = "[ac]" if has_audio else "[1:a]"
     parts.append(f"{audio_in}loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000,aformat=channel_layouts=stereo[aout]")
     return ";\n".join(parts)
@@ -283,7 +291,7 @@ def render_clip(
     if layout == "face_track":
         params = {**lib.layouts["face_track"]["params"], "tightness": defaults.get("tightness", 1.0)}
         crop_path = reframe.face_crop_path(source_path, timeline.segments, info, params)
-        if crop_path.face_share < MIN_FACE_SHARE:
+        if crop_path.face_share < MIN_FACE_SHARE and not crop_path.wide:  # wide shots are letterboxed, not lost
             notes.append(f"face_track → center_crop (a face was found in only {crop_path.face_share:.0%} of samples)")
             layout, crop_path = "center_crop", None
         else:
@@ -347,7 +355,12 @@ def render_clip(
         "why": clip.get("why"),
         "layout": {"requested": requested, "used": layout},
         "face_tracking": (
-            {"detector": crop_path.detector, "face_share": round(crop_path.face_share, 2), "keyframes": len(crop_path.keyframes)}
+            {
+                "detector": crop_path.detector,
+                "face_share": round(crop_path.face_share, 2),
+                "keyframes": len(crop_path.keyframes),
+                "letterboxed": crop_path.wide,
+            }
             if crop_path
             else None
         ),
