@@ -58,7 +58,7 @@
 <body>
 <header>
   <h1>Eyes</h1>
-  <span>Paste a link, pick the niche, get the best clips. Ollama finds the moments, Claude judges and edits them, you approve.</span>
+  <span>Paste a link, get the best clips. Eyes works out the niche itself. Ollama finds the moments, Claude judges and edits them, you approve.</span>
 </header>
 <main>
   <section>
@@ -70,9 +70,10 @@
         <label for="niche">Niche</label>
         <select id="niche"></select>
         <input id="niche_new" placeholder="or describe a new niche, e.g. vintage car restoration for US fans" style="margin-top:6px">
-        <div class="hint">A description makes Claude draft a new niche profile first.</div>
+        <div class="hint">Leave it on "Eyes decides" and Claude picks the niche from the video. A description makes Claude draft a new niche profile first.</div>
         <label for="mode">Mode</label>
         <select id="mode">
+          <option value="auto">Eyes decides: follows the niche (recommended)</option>
           <option value="moments">Best moments: reads the words (podcasts, interviews, comedy, talks)</option>
           <option value="drops">Music drops: listens and looks, no text (concerts, DJ sets)</option>
         </select>
@@ -110,7 +111,7 @@ async function post(url, body) { const r = await fetch(url, {method: "POST", hea
 async function loadState(first) {
   state = await (await fetch("/api/state")).json();
   if (first) {
-    $("niche").replaceChildren(...state.niches.map(n => el("option", {value: n.id}, `${n.name} (${n.id})`)));
+    $("niche").replaceChildren(el("option", {value: "auto"}, "Eyes decides (recommended)"), ...state.niches.map(n => el("option", {value: n.id}, `${n.name} (${n.id})`)));
   }
   renderRuns();
 }
@@ -211,7 +212,7 @@ $("form").addEventListener("submit", async (e) => {
   } catch (err) { msg.className = "msg err"; msg.textContent = err.message; }
 });
 
-$("niche").addEventListener("change", () => { $("mode").value = $("niche").value === "music_live" ? "drops" : "moments"; });
+$("niche").addEventListener("change", () => { $("mode").value = $("niche").value === "auto" ? "auto" : $("niche").value === "music_live" ? "drops" : "moments"; });
 loadState(true);
 setInterval(async () => {
   await loadState();

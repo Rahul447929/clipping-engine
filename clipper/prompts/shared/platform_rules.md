@@ -73,3 +73,11 @@ A stranger who has never seen the source must understand the clip. Pronouns with
 - No medical, legal or financial advice in our voice. Attribute: "He says...", "A sleep scientist explains...".
 - Skip graphic violence, slurs, sexual content, minors in sensitive situations, and personal details of private people.
 - Titles and cards never state as fact something the clip only alleges.
+
+## House style, from the owner's most-liked saved Reels (Nov 2026)
+
+- One text element on screen at a time. Never a hook card and captions fighting each other.
+- Text is plain white, no box; colour only for one pop word at most.
+- The opening text is a premise in plain words ("It's called Shadow Hunt", "What do you mean / this is only 1 of 13 stages?"), never a clickbait claim. A theme label may stay on screen for the whole clip.
+- Wide shots stay wide (stages, crowds, award shows): full width with black bars, text in the bars. One person fills the frame.
+- Most top Reels run 27 to 47 s; a ranked list can run longer.

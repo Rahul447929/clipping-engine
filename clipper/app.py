@@ -23,6 +23,7 @@ import errno
 import json
 import mimetypes
 import queue
+import re
 import shutil
 import subprocess
 import sys
@@ -86,7 +87,7 @@ class Jobs:
             "niche": form["niche"].strip(),
             "proof": owner_confirmation(),
             "licence": "campaign",
-            "mode": form.get("mode") if form.get("mode") in ("moments", "drops") else "moments",
+            "mode": form.get("mode") if form.get("mode") in ("auto", "moments", "drops") else "auto",
             "campaign": (form.get("campaign") or "").strip(),
             "campaign_rules": (form.get("campaign_rules") or "").strip(),
             "status": "queued",
@@ -102,7 +103,7 @@ class Jobs:
 
     def command(self, job: dict[str, Any]) -> list[str]:
         cmd = [sys.executable, "-m", "clipper.clip", job["link"], "--niche", job["niche"], "--proof", job["proof"]]
-        cmd += ["--licence", job["licence"], "--out", str(REPO / job["out_dir"]), "--mode", job.get("mode", "moments")]
+        cmd += ["--licence", job["licence"], "--out", str(REPO / job["out_dir"]), "--mode", job.get("mode", "auto")]
         if job["campaign_rules"]:
             cmd += ["--campaign", job["campaign"] or "campaign", "--campaign-rules", job["campaign_rules"]]
         return cmd
@@ -199,8 +200,21 @@ def form_problem(form: dict[str, Any]) -> str | None:
     if not link.startswith(("https://", "http://")):
         return "paste a full link that starts with https://"
     if not str(form.get("niche") or "").strip():
-        return "pick a niche or describe one"
+        form["niche"] = "auto"  # Eyes picks it
     return None
+
+
+_PICKED = re.compile(r"\] niche: ([a-z0-9_]+) \(picked by Claude")
+
+
+def shown_niche(job: dict[str, Any]) -> str:
+    """The niche to show for a run: the one Claude picked, once it has, for runs left to Eyes."""
+    if job.get("niche") != "auto":
+        return job.get("niche") or "-"
+    if not job.get("log") or not (REPO / job["log"]).exists():
+        return "Eyes is picking the niche"
+    match = _PICKED.search((REPO / job["log"]).read_text(encoding="utf-8", errors="replace")[:20000])
+    return f"{match.group(1)} (picked by Eyes)" if match else "Eyes is picking the niche"
 
 
 def tail(path: Path, lines: int = 12) -> list[str]:
@@ -363,7 +377,13 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/state":
             jobs = []
             for job in sorted(self.jobs.items.values(), key=lambda j: j["created_at"], reverse=True)[:30]:
-                jobs.append({**job, "progress": tail(REPO / job["log"]) if job["status"] in ("running", "failed", "stopped") else []})
+                jobs.append(
+                    {
+                        **job,
+                        "niche": shown_niche(job),
+                        "progress": tail(REPO / job["log"]) if job["status"] in ("running", "failed", "stopped") else [],
+                    }
+                )
             jobs += earlier_runs({j["out_dir"] for j in self.jobs.items.values()})
             kept = kept_runs()
             jobs = [{**job, "kept": job["out_dir"] in kept} for job in jobs]
@@ -374,7 +394,7 @@ class Handler(BaseHTTPRequestHandler):
             if job is None:
                 return self._json({"error": "no such run"}, 404)
             log = tail(REPO / job["log"], 40) if job.get("log") else []
-            job = {**job, "kept": job["out_dir"] in kept_runs()}
+            job = {**job, "niche": shown_niche(job), "kept": job["out_dir"] in kept_runs()}
             return self._json({"job": job, "results": results(REPO / job["out_dir"]), "progress": log})
         if path.startswith("/media/"):
             job_id, _, rel = unquote(path.removeprefix("/media/")).partition("/")

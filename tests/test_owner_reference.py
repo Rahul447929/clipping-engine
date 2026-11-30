@@ -19,6 +19,6 @@ def test_the_screen_and_the_judge_see_the_bar():
     cands = [{"id": f"c{i}", "start_line": i, "end_line": i + 4, "approx_s": 15} for i in range(0, 15, 5)]
     source = {"title": "t", "duration_seconds": 60, "rights_status": "approved"}
     screen = pl.build_screen(lib, "comedy", source, lines, cands, niche_id="comedy_entertainment")
-    assert "Pickup-line" in screen.system
-    assert "Pickup-line" not in pl.build_screen(lib, "comedy", source, lines, cands).system
-    assert "Pickup-line" in jd._niche_line(lib, "comedy_entertainment")
+    assert "Pickup lines" in screen.system
+    assert "Pickup lines" not in pl.build_screen(lib, "comedy", source, lines, cands).system
+    assert "Pickup lines" in jd._niche_line(lib, "comedy_entertainment")

@@ -11,7 +11,8 @@ in the words, so this mode listens and looks instead of reading:
      how much the crowd moves and where on screen the action is.
   3. Rank and cut. The best 10-15 drops that do not overlap become 15-20 s
      clips: a few seconds of build, then the drop and the crowd. Each is
-     cropped to the action, given a light colour lift and levelled loudness,
+     cropped to the action (or, when the crowd moves across the whole frame,
+     shown full width with black bars, so the size of it shows), given a light colour lift and levelled loudness,
      with no hook and no text: the drop is the hook.
 
     uv run python -m clipper.clip LINK --mode drops --niche music_live
@@ -48,6 +49,7 @@ class Drop:
     motion: float = 0.0
     brightness: float = 0.0
     centre_x: float = 0.5  # where the action is, 0 = left edge, 1 = right edge
+    spread: float = 0.0  # how widely the movement spreads across the frame: 0 = one spot, about 0.29 = evenly everywhere
     score: float = 0.0
 
 
@@ -136,7 +138,10 @@ def look(video: str | Path, info: dict[str, Any], drop: Drop) -> Drop:
     motion = float(np.mean([d.mean() for d in diffs]))
     columns = np.sum([d.sum(axis=0) for d in diffs], axis=0)
     centre = float((columns * np.arange(len(columns))).sum() / max(columns.sum(), 1e-6) / len(columns))
+    weights = columns / max(columns.sum(), 1e-6)
+    spread = float(np.sqrt((weights * (np.arange(len(columns)) / len(columns) - centre) ** 2).sum()))
     drop.motion, drop.brightness, drop.centre_x = round(motion, 2), round(float(np.mean(frames)), 1), round(centre, 3)
+    drop.spread = round(spread, 3)
     return drop
 
 
@@ -162,6 +167,14 @@ def rank(drops: list[Drop]) -> list[Drop]:
 # ---------------------------------------------------------------------------
 
 
+WIDE_SPREAD = 0.2  # movement spread wider than this is a crowd or a stage: show it full width (letterbox), not a crop
+
+
+def letterboxed(info: dict[str, Any], drop: Drop) -> bool:
+    """Keep a wide shot wide: a landscape source whose movement spreads across the frame."""
+    return info["width"] / info["height"] > 1.2 and drop.spread >= WIDE_SPREAD
+
+
 def crop_x(info: dict[str, Any], centre: float) -> tuple[int, int, int]:
     """A 9:16 window around the action: (width, height, left edge)."""
     width, height = info["width"], info["height"]
@@ -178,9 +191,15 @@ def cut(video: str | Path, audio: str | Path | None, info: dict[str, Any], drop:
     end = min(info["duration"], drop.at + POST_S)
     seconds = end - start
     cw, ch, left = crop_x(info, drop.centre_x)
+    wide = letterboxed(info, drop)
+    frame = (
+        f"scale={render.OUT_W}:-2:flags=lanczos,pad={render.OUT_W}:{render.OUT_H}:(ow-iw)/2:(oh-ih)/2:black"
+        if wide
+        else f"crop={cw}:{ch}:{left}:0,scale={render.OUT_W}:{render.OUT_H}:flags=lanczos"
+    )
     fade_out = max(seconds - 0.4, 0)
     video_filter = (
-        f"crop={cw}:{ch}:{left}:0,scale={render.OUT_W}:{render.OUT_H}:flags=lanczos,setsar=1,"
+        f"{frame},setsar=1,"
         "eq=contrast=1.08:saturation=1.18:brightness=0.02,fps=30,format=yuv420p,"
         f"fade=t=in:st=0:d=0.15,fade=t=out:st={fade_out:.2f}:d=0.4"
     )
@@ -201,7 +220,13 @@ def cut(video: str | Path, audio: str | Path | None, info: dict[str, Any], drop:
     cover_at = min(PRE_S + 1.0, seconds / 2)
     subprocess.run([ffmpeg, "-y", "-v", "error", "-ss", f"{cover_at:.2f}", "-i", "clip.mp4", "-frames:v", "1", "-q:v", "2", "cover.jpg"],
                    cwd=out_dir, capture_output=True, check=False)  # fmt: skip
-    return {"start": round(start, 2), "end": round(end, 2), "seconds": round(seconds, 2), "crop": [cw, ch, left]}
+    return {
+        "start": round(start, 2),
+        "end": round(end, 2),
+        "seconds": round(seconds, 2),
+        "crop": None if wide else [cw, ch, left],
+        "framing": "letterbox" if wide else "crop",
+    }
 
 
 def clock(seconds: float) -> str:

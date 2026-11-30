@@ -14,11 +14,22 @@ from clipper import app
 from tests.test_clipper_agent import SRT, make_run
 
 
-def test_the_form_needs_a_link_a_niche_and_rights_proof():
+def test_the_form_needs_only_a_link():
     good = {"link": "https://www.youtube.com/watch?v=a", "niche": "comedy_entertainment"}
     assert app.form_problem(good) is None  # no rights question: pasting the link is the owner's confirmation
     assert "full link" in app.form_problem({**good, "link": "javascript:alert(1)"})
-    assert "niche" in app.form_problem({**good, "niche": " "})
+    blank = {**good, "niche": " "}
+    assert app.form_problem(blank) is None and blank["niche"] == "auto"  # Eyes picks the niche
+
+
+def test_a_run_left_to_eyes_shows_the_niche_it_picked(tmp_path, monkeypatch):
+    monkeypatch.setattr(app, "REPO", tmp_path)
+    log = tmp_path / "run.log"
+    job = {"niche": "auto", "log": "run.log"}
+    assert app.shown_niche(job) == "Eyes is picking the niche"
+    log.write_text("[20:01:02] niche: music_live (picked by Claude: a festival DJ set)\n")
+    assert app.shown_niche(job) == "music_live (picked by Eyes)"
+    assert app.shown_niche({"niche": "us_sports", "log": "run.log"}) == "us_sports"
 
 
 def test_jobs_are_queued_with_the_clip_command(tmp_path):

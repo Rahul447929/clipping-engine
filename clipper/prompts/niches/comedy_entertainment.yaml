@@ -25,14 +25,15 @@ supply:
   campaigns: likely
   notes: "Campaign-fed: Content Rewards' Entertainment clipping campaigns (83 clipping-only, $1.00 median, Nov 2026), comedian and creator programmes on Clyper, comedy-podcast campaigns. Record each campaign's brief, rate, tags and disclosure as the rights proof. Streamer campaigns go to the gaming account."
 owner_reference:
-  - "Short skits and pranks that are one complete bit: setup, escalation, punchline, reaction, in 15-40 s"
-  - "Pickup-line and street or campus crowd interviews: one question, a quick answer, the crowd losing it"
-  - "Sitcom-style scenes and relatable couple moments where the situation alone is the joke"
-  - "No hook card over the joke: the first line or the first frame is the hook; at most one short line of text at the top"
+  - "Crowd interviews: one question to a packed crowd, quick answers, the crowd losing it (saved: college crowd battle, 329K likes, 45 s)"
+  - "Pickup lines and pranks on strangers: the line, the reaction, done (saved: 2M and 141K likes, about 45 s)"
+  - "Sitcom-style scenes played whole, with full sentence subtitles mid-frame and nothing else (saved: Friends and Brooklyn 99 scenes, 187K, 36 s)"
+  - "'Wait for the end' bits whose last second flips the joke (saved: 996K)"
+  - "Text: one premise line at the top or one big word at a time mid-frame; never a hook card over the joke"
 extra_look_for:
   - "A crowd-work exchange that becomes a mini-story with a punchline"
   - "A challenge or skit whose stakes and reveal both fit in under 45 seconds"
-  - "A street or campus interview answer that makes the crowd lose it"
+  - "A crowd interview answer that makes the crowd lose it"
 extra_avoid:
   - "Pranks that frighten or humiliate anyone (gate dangerous_act)"
   - "Jokes about recent tragedies or vulnerable groups"

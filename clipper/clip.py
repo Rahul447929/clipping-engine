@@ -1,5 +1,7 @@
 """Clip one video from a link, for a niche, in one command. For the owner's hands-on tests.
 
+    uv run python -m clipper.clip "https://www.youtube.com/watch?v=VIDEO_ID"      # Claude picks the niche
+
     uv run python -m clipper.clip "https://www.youtube.com/watch?v=VIDEO_ID" --niche comedy_entertainment
 
     uv run python -m clipper.clip LINK --niche "vintage cars and restoration for US car fans"
@@ -8,7 +10,9 @@
         --campaign "Artist X live clips" --campaign-rules brief.txt
 
 What happens, all for this niche:
-  1. A niche id from the library is used as it is. Anything else is read as a
+  1. With no --niche (or --niche auto), Claude picks the niche and the mode
+     from the video's title, channel, description and tags. A niche id from
+     the library is used as it is. Anything else is read as a
      description: Claude drafts a niche profile from it (one call) and it is
      saved to clipper/prompts/niches/ for next time.
   2. A YouTube link is resolved to stream and captions links with yt-dlp
@@ -52,6 +56,31 @@ def owner_confirmation(today: dt.date | None = None) -> str:
     return f"Added by the owner on {(today or dt.date.today()).isoformat()}, who confirms the right to clip this video."
 
 
+def video_facts(args: argparse.Namespace) -> dict[str, Any]:
+    """What is known about the video before clipping: from YouTube (one lookup, reused later) or from the arguments."""
+    facts = {"title": args.title or "", "channel": args.creator or "", "description": args.description or "", "tags": []}
+    if streams.is_youtube_url(args.link):
+        links = streams.resolve_youtube(args.link, streams=False, need_captions=False)
+        facts.update(
+            title=facts["title"] or links.title, channel=facts["channel"] or links.channel, duration=links.duration,
+            description=facts["description"] or links.description, tags=links.tags,
+        )  # fmt: skip
+    return facts
+
+
+def pick_niche(args: argparse.Namespace, log: list[dict[str, Any]]) -> tuple[str, str, str]:
+    """Claude picks the niche and the mode from the video's title, channel, description and tags."""
+    lib = pl.load_library()
+    facts = video_facts(args)
+    if not (facts["title"] or facts["description"]):
+        raise pipeline.PipelineError("cannot pick a niche without the video's title: pass --title or --niche")
+    answer = pl.check_pick_niche(lib, pl.parse_json(pipeline.ask_claude(pl.build_pick_niche(lib, facts), None, log)))
+    if answer is None:
+        raise pipeline.PipelineError("Claude did not name a niche from the library; pick one by hand")
+    niche_id, mode, why = answer
+    return niche_id, mode, f"picked by Claude: {why}" if why else "picked by Claude"
+
+
 def resolve_niche(text: str, log: list[dict[str, Any]]) -> tuple[str, str]:
     """A niche id from the library, or a new profile drafted by Claude from a description. Returns (id, how)."""
     lib = pl.load_library()
@@ -84,7 +113,14 @@ def read_rules(value: str | None) -> str | None:
 def run(args: argparse.Namespace) -> dict[str, Any]:
     log: list[dict[str, Any]] = []
     started = time.time()
-    niche_id, niche_how = resolve_niche(args.niche, log)
+    if (args.niche or "auto").strip().lower() == "auto":
+        niche_id, picked_mode, niche_how = pick_niche(args, log)
+        pipeline.say(f"niche: {niche_id} ({niche_how})")
+    else:
+        niche_id, niche_how = resolve_niche(args.niche, log)
+        picked_mode = "drops" if niche_id in pl.MUSIC_LED_NICHES else "moments"
+    if getattr(args, "mode", "auto") in (None, "auto"):
+        args.mode = picked_mode
     source = {
         "title": args.title or "",
         "creator": args.creator or "",
@@ -173,7 +209,9 @@ def report(result: dict[str, Any]) -> None:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m clipper.clip", description=__doc__.split("\n\n")[0])
     parser.add_argument("link", help="a YouTube page link, or a direct video link (then also --captions and --title)")
-    parser.add_argument("--niche", required=True, help="a niche id (see clipper/prompts/niches/), or a description of a new niche")
+    parser.add_argument("--niche", default="auto",
+                        help="auto (default: Claude picks it from the title, channel and description), a niche id "
+                        "(see clipper/prompts/niches/), or a description of a new niche")  # fmt: skip
     parser.add_argument("--proof", help="optional: where the right to clip comes from (default: your confirmation, with today's date)")
     parser.add_argument("--licence", "--license", dest="licence", default="campaign", choices=LICENCES, help="optional (default: campaign)")
     parser.add_argument("--campaign", help="the campaign's name")
@@ -185,8 +223,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--layout", choices=render.IMPLEMENTED_LAYOUTS, help="force a layout")
     parser.add_argument("--min-height", type=int, default=streams.MIN_HEIGHT, help="lowest stream quality to accept (default 720)")
     parser.add_argument("--out", help="output folder (default data/clips/<title>-<id>)")
-    parser.add_argument("--mode", choices=["moments", "drops"], default="moments",
-                        help="moments: read the words and pick the best talk moments (default); drops: music, concerts and DJ sets, "
+    parser.add_argument("--mode", choices=["auto", "moments", "drops"], default="auto",
+                        help="auto (default: follows the niche); moments: read the words and pick the best talk moments; "
+                        "drops: music, concerts and DJ sets, "
                         "cut where the drop lands and the crowd goes off, no text, no AI calls")  # fmt: skip
     parser.add_argument("--count", type=int, default=12, help="drops mode: how many clips (default 12)")
     args = parser.parse_args(argv)

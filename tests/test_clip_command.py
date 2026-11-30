@@ -63,7 +63,7 @@ def test_a_youtube_link_reaches_the_pipeline_with_the_niche_and_the_campaign(mon
 def test_every_claude_call_uses_opus_at_medium_effort(monkeypatch):
     claude = pipeline.models()["claude"]
     assert {t: (c["model"], c["effort"]) for t, c in claude.items()} == dict.fromkeys(
-        ("screen", "judge", "final_pick", "niche_draft"), ("claude-opus-5-5", "medium")
+        ("screen", "judge", "final_pick", "niche_draft", "pick_niche"), ("claude-opus-5-5", "medium")
     )
     seen = {}
 
@@ -80,3 +80,41 @@ def test_every_claude_call_uses_opus_at_medium_effort(monkeypatch):
     cmd = seen["cmd"]
     assert cmd[cmd.index("--model") + 1] == "claude-opus-5-5" and cmd[cmd.index("--effort") + 1] == "medium"
     assert log[0]["model"] == "claude-opus-5-5" and log[0]["effort"] == "medium"
+
+
+def test_with_no_niche_claude_picks_the_niche_and_the_mode(monkeypatch, tmp_path):
+    info = streams.Links(video="", captions=[], via="youtube", title="Dom Dolla b2b live at a festival", channel="Festival TV",
+                         description="Full DJ set", tags=["techno", "live"], duration=5400)  # fmt: skip
+    monkeypatch.setattr(streams, "resolve_youtube", lambda url, **kw: info)
+    asked = {}
+
+    def fake_claude(prompt, user, log, **kw):
+        asked["prompt"] = prompt
+        return '{"niche": "music_live", "mode": "drops", "why": "a festival DJ set"}'
+
+    monkeypatch.setattr(pipeline, "ask_claude", fake_claude)
+    ran = {}
+    monkeypatch.setattr(clip, "run_drops", lambda a, source, niche, how, started: ran.update(niche=niche, how=how, mode=a.mode) or {})
+    clip.run(args(niche="auto", mode="auto", out=str(tmp_path)))
+    assert ran == {"niche": "music_live", "how": "picked by Claude: a festival DJ set", "mode": "drops"}
+    assert asked["prompt"].stage == "pick_niche" and "Dom Dolla" in asked["prompt"].user and "music_live" in asked["prompt"].system
+
+
+def test_a_chosen_niche_or_mode_overrides_the_pick(monkeypatch, tmp_path):
+    monkeypatch.setattr(pipeline, "ask_claude", lambda *a, **k: (_ for _ in ()).throw(AssertionError("no call expected")))
+    ran = {}
+    monkeypatch.setattr(clip, "run_drops", lambda a, source, niche, how, started: ran.update(niche=niche, mode=a.mode) or {})
+    clip.run(args(niche="music_live", mode="auto", out=str(tmp_path)))
+    assert ran == {"niche": "music_live", "mode": "drops"}
+
+
+def test_an_answer_outside_the_library_is_refused():
+    from clipper import prompt_library as pl
+
+    lib = pl.load_library()
+    assert pl.check_pick_niche(lib, {"niche": "cooking_food", "mode": "weird", "why": "a recipe"}) == (
+        "cooking_food",
+        "moments",
+        "a recipe",
+    )
+    assert pl.check_pick_niche(lib, {"niche": "made_up"}) is None

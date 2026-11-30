@@ -54,6 +54,8 @@ class Links:
     title: str = ""
     channel: str = ""
     channel_id: str = ""
+    description: str = ""
+    tags: list[str] = field(default_factory=list)
 
     @property
     def captions_link(self) -> str:
@@ -133,8 +135,17 @@ def ensure_token_helper(wait_s: float = 15.0) -> str:
     return "missing"
 
 
+_INFO: dict[str, dict[str, Any]] = {}  # one lookup per video per run (picking the niche, then clipping), never more
+
+
 def extract_info(url: str) -> dict[str, Any]:
     """yt-dlp's description of a YouTube video: formats and captions with their links. Downloads nothing."""
+    if url not in _INFO:
+        _INFO[url] = _extract_info(url)
+    return _INFO[url]
+
+
+def _extract_info(url: str) -> dict[str, Any]:
     import yt_dlp  # imported here: only YouTube sources need it
 
     helper = ensure_token_helper()
@@ -256,6 +267,8 @@ def resolve_youtube(
         title=info.get("title") or "",
         channel=info.get("channel") or info.get("uploader") or "",
         channel_id=info.get("channel_id") or "",
+        description=info.get("description") or "",
+        tags=[str(t) for t in (info.get("tags") or [])][:30],
     )
     if not streams:
         return links

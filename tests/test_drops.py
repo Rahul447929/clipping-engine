@@ -54,3 +54,9 @@ def test_a_drop_run_cuts_vertical_clips_with_no_text(set_with_a_drop, tmp_path):
 def test_drops_refuse_unapproved_sources(tmp_path):
     with pytest.raises(PermissionError):
         drops.run("x", None, {"rights_status": "pending"}, tmp_path, say=lambda m: None)
+
+
+def test_wide_crowd_shots_are_letterboxed_not_cropped():
+    wide, spot = drops.Drop(at=10, bass_jump_db=6, crowd_db=3, spread=0.27), drops.Drop(at=10, bass_jump_db=6, crowd_db=3, spread=0.08)
+    landscape, vertical = {"width": 1920, "height": 1080}, {"width": 1080, "height": 1920}
+    assert drops.letterboxed(landscape, wide) and not drops.letterboxed(landscape, spot) and not drops.letterboxed(vertical, wide)
