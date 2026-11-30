@@ -1,0 +1,40 @@
+id: music_live
+kind: niche
+name: Music and live performance
+summary: Live performances, award-show moments, vocal runs and the stories behind songs, from music clipping campaigns. Led by Instagram, where most music campaigns post.
+accounts: {youtube: "", instagram: ""}
+markets: [US, UK, AU, EU]
+default_genre: music_dance
+allowed_genres: [music_dance, celebrity_pop_culture, storytelling]
+usual_formats: [stage_talk, multi_speaker_seated, scripted_scene]
+language: {speech: [en], write: English}
+audience: Music fans aged 16 to 35 who discover songs through short clips and share the moments that give them chills.
+voice: Fan with good taste, short and warm. Example "That last note was fully live."
+brand:
+  caption_highlight_color: "FFFFFF"
+  emphasis_color: "A855F7"
+  hook_card: {text_color: "FFFFFF", box_color: "1E1B4B"}
+hashtags:
+  always: ["#livemusic"]
+  pool: ["#music", "#concert", "#newmusic", "#singer", "#livevocals", "#musicvideo", "#awardshow", "#songwriter"]
+youtube_category: 10
+youtube_tags: [live music, concert clips, live vocals]
+post_footer: ""
+supply:
+  open_content: low
+  campaigns: likely
+  notes: "Campaign-fed: Content Rewards' Music category (105 campaigns, $1.00 median, Nov 2026), of which 82 accept Instagram and only 30 YouTube. Filter to clipping briefs, never 'sound' campaigns. Store each brief's footage scope: every clip stays inside it."
+owner_reference:
+  - "The drop landing and the crowd going off: 15-35 s, wide shots kept wide with black bars so the size of the crowd shows (saved: festival stages 120K, DJ crowd 59K)"
+  - "At most one premise line split across the black bars in the first seconds ('What do you mean / this is only 1 of 13 stages?'), then only music and crowd"
+  - "Lights, pyro and the DJ or artist in frame at the peak; no story cards, no captions"
+extra_look_for:
+  - "An unplanned live moment: a crowd sing-along, a mistake, a surprise guest"
+  - "The artist telling the story behind the song"
+extra_avoid:
+  - "Songs or footage outside the brief (gate music_rights)"
+  - "Clips over 60 s with commercial music on YouTube"
+title_rules:
+  - "Name the artist and the event"
+caption_rules:
+  - "Credit the artist, song and event; use the campaign's required tags and disclosure exactly"

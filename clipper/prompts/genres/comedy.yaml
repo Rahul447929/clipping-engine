@@ -1,0 +1,82 @@
+id: comedy
+kind: genre
+name: Comedy (stand-up, funny podcast moments, sketches, banter)
+summary: The goal is a laugh in the first seconds and a bigger one at the end. Timing is everything, so cuts must be more precise here than in any other genre.
+
+classify_cues:
+  metadata: ["stand-up", "standup", "comedy", "comedian", "special", "funny", "roast", "sketch", "crowd work", "open mic"]
+  transcript: ["[laughter] after lines", "setups followed by punchlines", "exaggeration and absurd comparisons", "crowd work ('where are you from?', 'what do you do?')"]
+
+audience_intent: Laugh, then send it to the friend who will get it. Shares by DM are the main growth signal here.
+moment_signals: [laughter, applause]
+
+shortlist:
+  look_for:
+    - "A setup followed by a punchline that gets a laugh"
+    - "The comedian talks to someone in the audience and it gets funny"
+    - "A short funny story with a twist at the end"
+    - "Someone gets roasted or gives a sharp comeback"
+    - "An everyday situation described in an absurd way"
+  skip:
+    - "Jokes that only work if you heard an earlier joke"
+    - "Laughter with no clear joke before it"
+    - "Jokes that insult a group of people or a private person"
+
+length_s: {min: 12, ideal: [18, 40], max: 75}
+pacing: {silence_trim: "off", punch_in: sparse}
+caption_style: punchline_reveal
+
+moment_types:
+  - {name: one_liner, description: "A tight setup and punchline, 10 to 25 seconds."}
+  - {name: story_bit, description: "A short anecdote with escalating laughs and a final punch, 30 to 70 seconds."}
+  - {name: crowd_work, description: "An unscripted exchange with an audience member. The reactions are the gold."}
+  - {name: roast_or_comeback, description: "Someone gets a sharp comeback. Keep the line that provoked it."}
+  - {name: relatable_observation, description: "An 'everyone does this' observation. Very shareable."}
+
+hook_formulas:
+  - {pattern: "Open on the most absurd line of the setup, not the polite lead-in.", example: "Starts at 'My dad thinks Wi-Fi is a person' instead of 'So, my dad...'"}
+  - {pattern: "Cold open on one second of the biggest laugh line's setup, then cut to the start of the bit.", example: "'...and that is why I am banned from that temple.' then back to the beginning"}
+  - {pattern: "Hook card frames the situation without touching the punchline.", example: "Card: 'He asked the front row ONE question'"}
+
+structure:
+  - "0-2 s: the strongest setup line, or a teaser"
+  - "Build: only lines that escalate; drop tangents with drop_lines"
+  - "Punchline: nothing removed between setup and punchline, pauses included"
+  - "Hold the laugh 2 to 4 seconds, end before it dies"
+
+ending: End 2 to 4 seconds after the biggest laugh, never inside it. Keep a tag line only if it lands within about 5 seconds of the punchline.
+
+hook_card:
+  rule: Describe the setup or the stakes in our words, 3 to 6 words. Never reveal or hint at the punchline. Hide it after 3 seconds.
+  examples: ["Never tell a comedian this", "He picked the wrong guy", "The front row regretted this"]
+
+annotations:
+  rule: Rarely. Only to name the comedian or set the scene (city, show, year). Never explain the joke.
+  examples: ["Crowd work, Mumbai", "<Comedian>, 2019 special"]
+
+emphasis_words: Only the punch word or phrase. More emphasis than that kills the timing.
+
+title:
+  max_chars: 60
+  patterns: ["when <relatable situation> 💀", "<Comedian> on <topic>", "<The situation, deadpan>"]
+  examples: ["when your dad discovers voice notes 💀", "He asked the front row one question"]
+
+caption:
+  pattern: Our own reaction in one line, then a specific question the viewer can answer from their own life. Never retell the joke, never ask for a tag.
+  example: "the dad voice-note era is undefeated 😭\nwhat's the strangest voice note your parents ever sent?"
+
+hashtags:
+  seeds: ["#standupcomedy", "#comedy", "#crowdwork", "#funny", "#comedyclips"]
+
+value_add:
+  - "A hook card that frames the situation in our words"
+  - "split_stack so the target's reaction plays next to the joke"
+  - "A restructure: cold open on the tease, tangents dropped, laugh held"
+
+score_weights: {hook: 0.25, standalone: 0.2, payoff: 0.3, emotion: 0.1, shareability: 0.15}
+
+avoid:
+  - "Captions or cards that show the punchline before it is said"
+  - "Trimming the pause before a punchline or cutting the laugh short"
+  - "Punch-in zooms during the setup"
+  - "Jokes that punch down at protected groups"

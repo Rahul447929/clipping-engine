@@ -1,0 +1,29 @@
+id: interview_clean
+kind: edit_style
+name: Clean interview (The Diary of a CEO style)
+summary: Calm, premium interview clips. A big hook card in a solid box sets up the story, the guest gets a name label, the key figure appears as a callout, and small sentence-case captions stay out of the way.
+learned_from: [eMnyT7e1F_8, 0GxSnWSp3VM, 32WlVPP8Q_o, gm3ITLOJkFc, wxxJlOoPSnw]
+caption_style: clean_sentence
+colour_policy: keyword          # colour only on numbers and the key phrase
+max_accents: 3
+hook:
+  type: title_top                # house style (Nov 30, 2026): a hook line on top for the whole clip
+  seconds: whole
+  rule: The story in 4-7 words, upper case, as the stakes or the question (HOW IT FEELS TO LOSE MILLIONS OVERNIGHT).
+  examples: ["HOW IT FEELS TO LOSE MILLIONS OVERNIGHT", "THE BEST MONEY ADVICE I EVER GOT", "WHY HE TURNED DOWN $1 BILLION"]
+framing: {tightness: 1.15}
+remove_fillers: true
+annotations:
+  rule: Always a name label for the guest with their role ("WeWork co-founder"). The key money figure or statistic as a callout in the accent colour ("for $450 million").
+  prefer: [who, number]
+cutaways: Cut between host and guest only when the host's line adds tension; otherwise stay on the guest.
+structure:
+  - "0-3 s: the host's set-up or the guest's most surprising line, under the hook card"
+  - "The answer with one concrete example"
+  - "End on the line people will quote"
+ending: End on the quotable line. Longer clips (up to about 2 minutes) are fine when the story keeps building.
+title: Calm and specific, sentence case, the guest's role or name, a number when there is one ("The WeWork co-founder on losing $450 million").
+avoid:
+  - "Shouty all-caps captions"
+  - "More than one accent word per caption"
+  - "End cards or 'full episode' plugs"

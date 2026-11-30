@@ -1,0 +1,43 @@
+# The owner's saved Instagram Reels, 30 November 2026.
+#
+# Method: every Reel in the owner's saved collections for comedy, movies and
+# music, sports, gaming, self-growth and business was read for its likes and
+# caption (from its public page). Instagram's web page shows no view counts, so
+# likes stand in for reach: 10K+ likes is roughly 200K+ views. Ten of the
+# most-liked were watched in Chrome (nothing downloaded) and studied at the
+# first second and later in the clip for layout, text, length and hook.
+# Observations are ours, in our words. `id` is the Reel's shortcode.
+#
+# Most-liked saves per collection (likes):
+#   comedy: pickup lines 2M, comeback meme 1M, "wait for the end" 996K, college crowd interviews 329K,
+#           sitcom scenes 187K and 35K, pickup-line prank 141K, awkward call skit 101K
+#   movies and music: Best Picture Oscar winners 486K, gangster films list 250K, NYT best films list 182K,
+#           "movies set in the same time" 150K, festival stages 120K, DJ crowd 59K, most-watched DJ sets 14K
+#   sports: cricket legend 1M, NBA players meet fans 735K, football emotion 353K, NBA rookie intro 94K,
+#           basketball drill 138K
+#   gaming: irl manhunt game 849K, controller gear 372K, top 10 story games 213K, "games to play once" 38K
+#   self-growth: short speeches over B&W footage 431K and 334K, "what did it cost" 296K, habits list 189K,
+#           "4 habits got me promoted" 112K, book lists 97K
+#   business: "lock in" text reel 2M, savings tip 527K, career steps 309K, "$5M a year at 27" 87K
+
+shorts:
+  - {id: CwXzP7ph_fn, channel: hyperfitx, market: IN, niche: comedy crowd interviews, likes: 329000, seconds: 45, style: raw_moment,
+     notes: "Native vertical, handheld mic in a packed college crowd. One big white word at a time mid-frame with a yellow pop word ('COLLEGE', 'WOW'). The question is the hook; the crowd's reaction is the payoff."}
+  - {id: CoM1Lm6Ao7k, channel: thatanimemom, market: US, niche: comedy pickup lines, likes: 2000000, seconds: 47, style: raw_moment,
+     notes: "Native vertical, close and handheld. One line of white text in quotes at the top as the premise ('*NEW TARGET LOCATED*'). No other text."}
+  - {id: CaMNsJblg8I, channel: chandlerandjoey, market: global, niche: sitcom scene, likes: 187000, seconds: 36, style: raw_moment,
+     notes: "The scene played whole. Full sentence-case white subtitles, two lines, mid-frame, no box, no colour. Nothing else on screen."}
+  - {id: DRcm7triPoK, channel: rinne_anime_yt, market: global, niche: film list, likes: 486000, seconds: 99, style: talkshow_moments,
+     notes: "Award-show footage kept 16:9 with black bars (letterbox). One white title mid-lower ('Oscar for the Best Picture (1990 - 2025)'). A ranked run-through can run to 100 s."}
+  - {id: CzMxNFuxTPD, channel: hoop.source, market: US, niche: sports fan moments, likes: 735000, seconds: 59, style: raw_moment,
+     notes: "Theme compilation: one small white label stays on for the whole clip ('NBA Players Meeting Their Biggest Fans'). Raw courtside phone footage, emotion first."}
+  - {id: DfXhNFnB7RK, channel: worldclubdome, market: EU, niche: music festival, likes: 120000, seconds: 34, style: raw_moment,
+     notes: "Wide drone and stage shots kept full width with black bars. Text split across the bars: top 'What do you mean', bottom 'this is only 1 of 13 stages?'. Text only in the first seconds, then pure footage and music."}
+  - {id: DHtgNoSMRqG, channel: imangadzhireels, market: US, niche: motivation speech, likes: 431000, seconds: 28, style: speech_cinematic,
+     notes: "Black and white, dark, the speaker to camera. One small white serif word at a time, centred low ('CLOSELY', 'IT'S THERE'). Slow, no colour, no hook card."}
+  - {id: DfAw3aoMhGC, channel: shadowhunt.fun, market: IN, niche: irl game, likes: 849000, seconds: 27, style: raw_moment,
+     notes: "Shaky action footage from the first frame. Plain white sentence text mid-frame explaining the premise in a few words ('It's called Shadow Hunt', 'and some are Shadows')."}
+  - {id: DE8RoFdCSFI, channel: eliteswealthh, market: global, niche: business quote, likes: 2000000, seconds: 11, style: speech_cinematic,
+     notes: "Black screen, spaced white caps, one word or one quoted question at a time ('WHAT'S YOUR BIGGEST FEAR?'), key word bold. 11 seconds; loops."}
+  - {id: DV_akzKk95p, channel: f2frame, market: global, niche: film list, likes: 250000, seconds: 0, style: talkshow_moments,
+     notes: "A carousel, not a video: a serif title card ('Great Gangster Films You Shouldn't Miss') over a poster collage. Lists are a top saved format, but they need many films, so they cannot come from one long video."}

@@ -1,0 +1,37 @@
+id: personal_finance_india
+kind: niche
+name: Personal finance for India
+summary: Clear money lessons for Indian earners about salary, saving, tax, loans and investing basics, without tips or hype.
+accounts: {youtube: "", instagram: ""}
+markets: [IN]
+default_genre: business_money
+allowed_genres: [business_money, news_opinion]
+usual_formats: [single_speaker_to_camera, multi_speaker_seated, screen_or_slides]
+language: {speech: [hi, en], write: Hinglish in Roman script}
+audience: Salaried Indians aged 22 to 40, first-generation investors, people confused by tax, EMIs and credit cards.
+voice: Friendly elder sibling who explains money in plain Hinglish with rupee numbers. Example "₹50,000 salary pe bhi saving possible hai. Formula simple hai."
+brand:
+  caption_highlight_color: "4ADE80"
+  emphasis_color: "FACC15"
+  hook_card: {text_color: "FFFFFF", box_color: "14532D"}
+hashtags:
+  always: ["#personalfinance"]
+  pool: ["#moneytips", "#financeindia", "#saving", "#incometax", "#creditcard", "#salary", "#investing", "#financialfreedom"]
+youtube_category: 27
+youtube_tags: [personal finance india, money tips hindi, saving money, income tax]
+post_footer: "Educational only, not financial advice."
+supply:
+  open_content: low
+  campaigns: possible
+  notes: Almost no Indian finance content is openly licensed. Fintech apps and finance creators sometimes run campaigns; check that they are registered and avoid any that promise returns.
+extra_look_for:
+  - "A salary, EMI or credit card example worked out in rupees"
+  - "A common money myth corrected with a simple rule"
+extra_avoid:
+  - "Stock, crypto or fund tips and guaranteed returns"
+  - "Trading course or app promotions that are not a campaign"
+title_rules:
+  - "Use rupee amounts as digits"
+  - "Never promise returns or riches"
+caption_rules:
+  - "Attribute the advice to the speaker"

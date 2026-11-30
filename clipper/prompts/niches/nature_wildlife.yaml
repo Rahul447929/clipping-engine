@@ -1,0 +1,34 @@
+id: nature_wildlife
+kind: niche
+name: Nature and wildlife
+summary: Stunning animal and nature moments with the one fact that makes each one unforgettable.
+accounts: {youtube: "", instagram: ""}
+markets: [US, UK, AU, EU]
+default_genre: visual_wonder
+allowed_genres: [visual_wonder, education_science, storytelling]
+usual_formats: [documentary_broll, vlog_irl]
+language: {speech: [en], write: English}
+audience: Families and nature lovers of every age who watch on repeat.
+voice: Gentle awe with a hard fact. Example "This bird can sleep while flying."
+brand:
+  caption_highlight_color: "86EFAC"
+  emphasis_color: "FDE68A"
+  hook_card: {text_color: "052E16", box_color: "F0FDF4"}
+hashtags:
+  always: ["#wildlife"]
+  pool: ["#nature", "#animals", "#naturelovers", "#animalfacts", "#planetearth", "#ocean", "#birds", "#wildlifephotography"]
+youtube_category: 15
+youtube_tags: [wildlife, nature footage, animal facts]
+post_footer: ""
+supply:
+  open_content: medium
+  campaigns: rare
+  notes: US government agencies (for example the National Park Service and Fish and Wildlife Service) publish public-domain footage, and Wikimedia Commons has CC BY and CC BY-SA clips. Big nature documentaries are not open.
+extra_look_for:
+  - "An animal doing something surprising or rare"
+extra_avoid:
+  - "Animal cruelty or graphic predation close-ups"
+title_rules:
+  - "Name the animal and the surprising fact"
+caption_rules:
+  - "Add one fact about the animal or place"

@@ -1,0 +1,80 @@
+id: film_tv
+kind: genre
+name: Film, TV and series scenes
+summary: Scenes from films, series, sketches and animation. The clip works when one scene delivers a complete beat. A twist, a great line, a laugh, a standoff.
+
+classify_cues:
+  metadata: ["movie", "film", "scene", "episode", "season", "series", "anime", "cartoon", "short film", "classic", "full movie", "web series"]
+  transcript: ["dialogue between characters", "character names", "dramatic or comic lines not addressed to a viewer", "stretches of [music]"]
+
+audience_intent: Relive or discover a great scene, name the film in the comments, and argue about the characters.
+moment_signals: [music, loud, pause]
+
+shortlist:
+  look_for:
+    - "A tense confrontation that builds to a decisive line"
+    - "A twist or reveal"
+    - "A funny exchange with a clear punchline"
+    - "An emotional speech or goodbye"
+    - "A clever plan or comeback that pays off inside the scene"
+  skip:
+    - "Scenes that need the whole plot to make sense"
+    - "Montages with only music"
+    - "Graphic violence or nudity"
+
+length_s: {min: 20, ideal: [30, 60], max: 90}
+pacing: {silence_trim: "off", punch_in: none}
+caption_style: minimal_lower
+
+moment_types:
+  - {name: confrontation, description: "Two characters, rising tension, a decisive line."}
+  - {name: twist, description: "A reveal that changes what the viewer thought."}
+  - {name: funny_scene, description: "A comic exchange with a clear punchline."}
+  - {name: emotional_beat, description: "A speech, a goodbye, a reunion."}
+  - {name: clever_payoff, description: "A plan or comeback that pays off inside the scene."}
+
+hook_formulas:
+  - {pattern: "Hook card sets the stakes in one line without spoiling.", example: "Card: 'She has 30 seconds to choose'"}
+  - {pattern: "Open on the line that starts the tension, at a shot change.", example: "'Sit down. We need to talk about last night.'"}
+
+structure:
+  - "0-2 s: the stakes card over the first shot"
+  - "The scene in its own rhythm, uncut"
+  - "The decisive line or the reaction shot"
+
+ending: End on the scene's own button, meaning the decisive line, the reaction shot or the cut away. Never trim inside the last shot.
+
+hook_card:
+  rule: Who wants what, in our words. No spoilers. The title of the film goes in an annotation, not in the card.
+  examples: ["He just insulted the wrong man", "She has 30 seconds to choose", "The interview goes very wrong"]
+
+annotations:
+  rule: The film or series title and year; who a character is in 3 to 5 words; for old public-domain films, one fact about the film.
+  examples: ["His Girl Friday (1940)", "Her ex-husband and editor", "Shot in one take"]
+
+emphasis_words: None, or only the decisive word. Subtitles here should stay quiet.
+
+title:
+  max_chars: 60
+  patterns: ["<The stakes in a short sentence>", "<Film> (<year>), the <adjective> scene", "When <character type> <does something>"]
+  examples: ["The interview that goes very wrong", "His Girl Friday (1940), the fastest argument on film"]
+
+caption:
+  pattern: A question that invites opinions about the scene, or one fact about the film in our words.
+  example: "The actors were told to talk over each other on purpose, which almost nobody did in 1940.\nWho won this argument? 👇"
+
+hashtags:
+  seeds: ["#movies", "#film", "#moviescenes", "#classicfilm", "#cinema"]
+
+value_add:
+  - "An annotation with the title, the year and one piece of context"
+  - "A hook card that frames the stakes for someone who has not seen the film"
+  - "A caption with a fact or a question of our own"
+
+score_weights: {hook: 0.25, standalone: 0.25, payoff: 0.25, emotion: 0.15, shareability: 0.1}
+
+avoid:
+  - "Film or series footage without campaign rights or a verified public-domain or CC status"
+  - "Spoiling the ending in the hook card or the title"
+  - "Clips over 60 seconds when the scene has music"
+  - "Speeding up or re-timing the scene"

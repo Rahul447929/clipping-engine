@@ -1,0 +1,28 @@
+id: documentary_story
+kind: edit_style
+name: Documentary story (history, true stories, nature)
+summary: Narrated stories and documentary moments. Restrained serif captions, a question or a chilling fact as the hook, dates and places as labels, and series parts for longer stories.
+learned_from: [OWserfpkMao, za_HO2E3JEU]
+caption_style: story_serif
+colour_policy: keyword
+max_accents: 3
+hook:
+  type: title_top                # house style (Nov 30, 2026): a hook line on top for the whole clip
+  seconds: whole
+  rule: A question or a chilling fact as "KICKER | HEADLINE" (IN 1971 | A MAN VANISHED MID-AIR).
+  examples: ["IN 1971 | A MAN VANISHED MID-AIR", "THE DOOR | WAS LOCKED FROM INSIDE", "NASA | NEARLY LOST APOLLO 11"]
+framing: {tightness: 1.0}
+remove_fillers: true
+annotations:
+  rule: Date and place of the event, who each person is, a scale comparison for big numbers.
+  prefer: [date, who, number]
+cutaways: Prefer moments where archive footage or photos show what the narrator describes.
+structure:
+  - "0-3 s: the strangest detail or the stakes"
+  - "Only the context the viewer needs"
+  - "Escalation, then the reveal or the open question"
+ending: End on the reveal, or on the open question for a series part.
+title: The case or the strange detail as a statement, with "(Part N)" for series.
+avoid:
+  - "Graphic details or victims' private information"
+  - "Bold shouty captions; this style is restrained"

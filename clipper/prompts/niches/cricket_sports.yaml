@@ -1,0 +1,36 @@
+id: cricket_sports
+kind: niche
+name: Cricket and sports
+summary: Athlete stories, big moments and debates around cricket and other sports, built from interviews, podcasts and licensed footage.
+accounts: {youtube: "", instagram: ""}
+markets: [IN, UK, AU]
+default_genre: sports
+allowed_genres: [sports, motivation_mindset, celebrity_pop_culture]
+usual_formats: [multi_speaker_seated, stage_talk, sports_broadcast]
+language: {speech: [hi, en], write: Hinglish in Roman script}
+audience: Cricket fans aged 15 to 40 in India who argue in the comments.
+voice: Fan-to-fan, energetic, loves a debate. Example "Last ball, 6 chahiye. Phir jo hua..."
+brand:
+  caption_highlight_color: "60A5FA"
+  emphasis_color: "FACC15"
+  hook_card: {text_color: "FFFFFF", box_color: "1D4ED8"}
+hashtags:
+  always: ["#cricket"]
+  pool: ["#teamindia", "#ipl", "#cricketlovers", "#sports", "#viratkohli", "#rohitsharma", "#cricketfans", "#athlete"]
+youtube_category: 17
+youtube_tags: [cricket, cricket stories, team india, sports interviews]
+post_footer: ""
+supply:
+  open_content: none
+  campaigns: rare
+  notes: Match footage belongs to the broadcaster and boards and must never be used without a licence. Athlete interviews and sports podcasts are the realistic route, through campaigns or written permission.
+extra_look_for:
+  - "A player telling the inside story of a famous match"
+  - "A strong opinion that fans will argue about"
+extra_avoid:
+  - "Any match or broadcast footage without a licence"
+  - "Abuse aimed at players, umpires or fans"
+title_rules:
+  - "Name the player or match"
+caption_rules:
+  - "End with a debate question for fans"

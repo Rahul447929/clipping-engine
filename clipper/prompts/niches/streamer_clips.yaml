@@ -1,0 +1,42 @@
+id: streamer_clips
+kind: niche
+name: Gaming and streamer clips
+summary: Funny, chaotic and clutch moments from live streams, gameplay and IRL streams, for fans who missed the stream. Footage comes only from the streamer programmes and gaming campaigns the owner has joined.
+accounts: {youtube: "", instagram: ""}
+markets: [US, UK, AU, EU]
+default_genre: streamer_irl
+allowed_genres: [streamer_irl, comedy, gaming]
+usual_formats: [stream_reaction, vlog_irl, gameplay_facecam]
+language: {speech: [en], write: English}
+audience: Fans aged 14 to 28 who follow streamers and want the highlight without the 6-hour VOD.
+voice: Casual fan account, lowercase, in on the jokes. Example "chat really set him up 💀"
+brand:
+  caption_highlight_color: "22D3EE"
+  emphasis_color: "F472B6"
+  hook_card: {text_color: "000000", box_color: "22D3EE"}
+hashtags:
+  always: ["#streamclips"]
+  pool: ["#streamer", "#twitch", "#kick", "#justchatting", "#irl", "#livestream", "#funny", "#streamhighlights"]
+youtube_category: 24
+youtube_tags: [streamer clips, stream highlights, just chatting]
+post_footer: ""
+supply:
+  open_content: low
+  campaigns: likely
+  notes: "The deepest campaign pool: about 20 streamer programmes on Clyper and Content Rewards' Gaming and Roblox categories (Nov 2026). Prefer mid-size streamers over the biggest names, where about 1,000 clippers compete. Clip only the streamers whose campaign you joined, follow their tag, length and disclosure rules, and skip programmes tied to gambling sponsors."
+owner_reference:
+  - "An irl game or challenge explained in a few plain words over the action from the first frame (saved: irl manhunt, 849K likes, 27 s)"
+  - "One reaction or one play from start to peak, the streamer's face and the game both visible"
+  - "Game picks said one by one ('top 10 story games', 213K): the list format, when a streamer ranks games"
+extra_look_for:
+  - "A chat message or donation that triggers a big reaction"
+  - "An argument or comeback during a call"
+extra_avoid:
+  - "Drama that spreads unverified accusations about a person"
+  - "Content where another creator's video is the main thing on screen"
+  - "Gambling sponsors, codes or links (gate gambling_promo)"
+  - "Roblox or other young-audience clips that would count as made for kids (gate made_for_kids)"
+title_rules:
+  - "Name the streamer, because fans search by name"
+caption_rules:
+  - "Use the campaign's required tags exactly"

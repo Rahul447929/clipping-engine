@@ -1,0 +1,31 @@
+id: standup_crowdwork
+kind: edit_style
+name: Stand-up and crowd work
+summary: How the biggest US stand-up and crowd-work clips look. A punchy hook card on a red box for the first 2 seconds, short captions with colour showing who is speaking (comedian in white, the audience or panel in a second colour), cuts to the person being talked to, and the laugh held at the end.
+learned_from: [VMXMP_FTAGA, PIQ0msnUrRY, MsxW0o7aONs]
+caption_style: speaker_colour
+colour_policy: speaker          # comedian white, audience member or panel in the accent colour; no keyword colour
+max_accents: 0
+hook:
+  type: title_top                # house style (Nov 30, 2026): a hook line on top for the whole clip
+  box_color: "D62828"             # red box, white text
+  text_color: "FFFFFF"
+  seconds: whole
+  rule: The set-up in 2-4 upper-case words, never the punchline (WITNESS A MIRACLE).
+  examples: ["WITNESS A MIRACLE", "HE PICKED THE WRONG GUY", "NEVER TELL A COMEDIAN THIS"]
+framing: {tightness: 1.1}
+remove_fillers: false            # comic timing lives in the pauses
+annotations:
+  rule: Rarely. A label for an audience member only when the joke needs it ("his first date"). Never explain the joke.
+  prefer: [context]
+cutaways: Cut to the audience member or the panel when they answer or react; the laugh on their face is part of the joke.
+structure:
+  - "0-2 s: the set-up line under the hook card"
+  - "Escalation: only the lines that build"
+  - "The punchline, then hold the laugh 2-4 s"
+ending: Hold the laugh, end before it fades. Crowd-work stories can run 2-3 minutes when every exchange escalates.
+title: Lower case and deadpan, or the comedian's name and the situation ("matt rife meets a miracle").
+avoid:
+  - "Colouring keywords: colour is for who is speaking"
+  - "Showing the punchline in the hook card or a caption early"
+  - "Trimming pauses before punchlines"

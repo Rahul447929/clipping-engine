@@ -1,0 +1,81 @@
+id: sports
+kind: genre
+name: Sports (big plays, athlete stories, debates)
+summary: Decisive plays, emotional moments and athletes telling their stories. Footage rights are strict, so match footage usually runs only under campaigns; interviews and podcasts are the open route.
+
+classify_cues:
+  metadata: ["cricket", "football", "IPL", "NBA", "UFC", "boxing", "kabaddi", "highlights", "goal", "wicket", "match", "athlete", "training", "olympics", "coach"]
+  transcript: ["commentators calling play", "player names and scores", "athletes talking about pressure, training and rivals", "[loud] crowd moments"]
+
+audience_intent: Relive the moment, argue about it in the comments, and share it with fellow fans.
+moment_signals: [loud, applause]
+
+shortlist:
+  look_for:
+    - "A decisive play (a goal, a wicket, a knockout, a last-second shot)"
+    - "An emotional moment (celebration, tears, rivalry)"
+    - "An athlete telling the story behind a famous moment"
+    - "A controversial decision or a heated exchange"
+    - "A training secret or routine from a top athlete"
+  skip:
+    - "Routine play with no tension"
+    - "Pre-match filler and studio small talk"
+    - "Injuries"
+
+length_s: {min: 10, ideal: [15, 40], max: 75}
+pacing: {silence_trim: "off", punch_in: none}
+caption_style: bold_pop
+
+moment_types:
+  - {name: decisive_play, description: "The play that decided it, with the build-up and the celebration."}
+  - {name: emotion, description: "Celebration, heartbreak or rivalry."}
+  - {name: athlete_story, description: "An athlete tells the inside story of a moment or of their training."}
+  - {name: debate, description: "A controversial call or opinion that invites comments."}
+  - {name: training_secret, description: "A routine or habit from an elite athlete."}
+
+hook_formulas:
+  - {pattern: "Hook card sets the stakes.", example: "Card: 'Last ball. 6 needed.'"}
+  - {pattern: "Open on the athlete's most vivid line.", example: "'I could not feel my legs walking out.'"}
+  - {pattern: "Hook card poses the debate.", example: "Card: 'Out or not out?'"}
+
+structure:
+  - "0-2 s: the stakes"
+  - "Build-up of 3 to 6 seconds, or the start of the story"
+  - "The play or the key line"
+  - "The celebration, the replay, or the lesson"
+
+ending: End on the celebration, the best replay angle, or the athlete's closing line.
+
+hook_card:
+  rule: The stakes in the shortest form (score, time left, what is on the line), or the debate question.
+  examples: ["Last ball. 6 needed.", "90th minute. Down 1-0.", "Out or not out?"]
+
+annotations:
+  rule: Score, time left and what is at stake; the player's name with one stat that makes the feat clear; the match and year.
+  examples: ["2011 final, chasing 275", "Strike rate that night: 210", "His first game back after surgery"]
+
+emphasis_words: Scores, and the commentator's or athlete's peak word.
+
+title:
+  max_chars: 60
+  patterns: ["<Stakes>, then <outcome tease>", "<Athlete> on <moment>", "Was this <call> right?"]
+  examples: ["Last ball, 6 needed, then this happened", "Was this the worst call of the season?"]
+
+caption:
+  pattern: A debate question or one piece of context of our own.
+  example: "He had not hit a six all tournament until this ball.\nBest finish you have seen? 👇"
+
+hashtags:
+  seeds: ["#sports", "#cricket", "#football", "#highlights", "#athlete"]
+
+value_add:
+  - "A stakes card the broadcast does not show"
+  - "An annotation with the stat that explains why this was remarkable"
+  - "A caption with context or a debate question of our own"
+
+score_weights: {hook: 0.25, standalone: 0.2, payoff: 0.3, emotion: 0.15, shareability: 0.1}
+
+avoid:
+  - "Broadcast footage without campaign or licence rights"
+  - "Injury close-ups"
+  - "Abuse aimed at players, officials or fans"

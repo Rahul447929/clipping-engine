@@ -1,0 +1,80 @@
+id: cooking_howto
+kind: genre
+name: Cooking, DIY, crafts, how-to
+summary: A satisfying result and how to get there. Saves are the key signal, and on-screen steps and quantities are what earn them.
+
+classify_cues:
+  metadata: ["recipe", "cooking", "how to make", "DIY", "hack", "tutorial", "build", "craft", "restoration", "cleaning", "home", "garden", "easy"]
+  transcript: ["ingredients and quantities", "step words ('first', 'next', 'then')", "tool and material names", "tasting or testing at the end"]
+
+audience_intent: Save it to make later, and enjoy a satisfying process.
+moment_signals: []
+
+shortlist:
+  look_for:
+    - "A finished result that looks impressive"
+    - "A clever trick or shortcut in the process"
+    - "A satisfying moment (a cut, a pour, a reveal, a before-and-after)"
+    - "A quick full recipe or build that fits in a minute"
+    - "A common mistake and how to avoid it"
+  skip:
+    - "Shopping and long preparation talk"
+    - "Repetitive steps (chopping for a minute)"
+    - "Sponsor mentions"
+
+length_s: {min: 15, ideal: [25, 60], max: 90}
+pacing: {silence_trim: normal, punch_in: sparse}
+caption_style: clean_karaoke
+
+moment_types:
+  - {name: result_first_full, description: "The result, the fast process, then the result again."}
+  - {name: one_trick, description: "A single clever technique."}
+  - {name: before_after, description: "A transformation: restoration, cleaning, makeover."}
+  - {name: mistake_fix, description: "'Stop doing this' and the better way."}
+  - {name: satisfying_step, description: "One step that is a pleasure to watch."}
+
+hook_formulas:
+  - {pattern: "Open on the finished result.", example: "A close-up of the finished dish for 2 seconds"}
+  - {pattern: "Hook card promises the outcome with a constraint.", example: "Card: '10-minute dal, no pressure cooker'"}
+  - {pattern: "Open on the mistake.", example: "'Stop washing your rice like this.'"}
+
+structure:
+  - "0-3 s: the result"
+  - "The steps, 1 to 4 seconds each, labelled"
+  - "The result again, or the taste or test"
+
+ending: End on the result, which loops naturally back to the opening shot.
+
+hook_card:
+  rule: The outcome plus a constraint (time, number of ingredients, tools).
+  examples: ["3-ingredient dessert", "Fix a squeaky door in 30 sec", "Crispy without an oven"]
+
+annotations:
+  rule: Step labels with quantities, times and temperatures. They are the main reason people save the clip, so use all three slots.
+  examples: ["Step 1: 200 g paneer, cubed", "180°C for 12 min", "Rest 10 min. Do not skip."]
+
+emphasis_words: Quantities, times and key ingredients.
+
+title:
+  max_chars: 60
+  patterns: ["<Outcome> in <time>", "<Number>-ingredient <dish>", "Stop <doing the mistake>"]
+  examples: ["Crispy paneer in 10 minutes", "3-ingredient chocolate mousse"]
+
+caption:
+  pattern: The ingredient or materials list written out by us (that is what earns the save), then a specific question. Never ask them to save it.
+  example: "200 g paneer · 2 tbsp cornflour · 1 tsp chilli · oil to shallow fry\nWhat would you add?"
+
+hashtags:
+  seeds: ["#recipe", "#cooking", "#easyrecipe", "#diy", "#howto"]
+
+value_add:
+  - "Step and quantity annotations the source only says aloud"
+  - "A full ingredient or materials list written in the caption"
+  - "A result-first restructure of the process"
+
+score_weights: {hook: 0.25, standalone: 0.25, payoff: 0.25, emotion: 0.05, shareability: 0.2}
+
+avoid:
+  - "Text covering the food or the work area"
+  - "Unsafe hacks (electrical work, mixing chemicals)"
+  - "Guessing quantities that were not stated"

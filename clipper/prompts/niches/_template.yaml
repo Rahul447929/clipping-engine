@@ -1,0 +1,51 @@
+# Niche profile template.
+# Copy to niches/<id>.yaml (the id must equal `sources.niche` and `accounts.niche`
+# in the database) and fill it in. Files starting with "_" are ignored.
+# A niche profile sits above the genre playbook: it gives the account its own
+# voice, language and look, and narrows what the classifier may choose.
+# Public information only. Never put passwords, tokens or keys here.
+
+id: example_niche
+kind: niche
+name: Example niche
+summary: One sentence saying who this account is for and what they get from it.
+
+accounts:
+  youtube: ""        # public handle, e.g. "@example"
+  instagram: ""
+
+markets: [US, UK, AU, EU]                     # where the audience is; the first is the main market
+edit_style: ""                                 # optional: force one edit style (see edit_styles/); empty = chosen per video
+default_genre: business_money
+allowed_genres: [business_money, tech_ai]      # the genre classifier chooses only among these (plus general)
+usual_formats: [multi_speaker_seated]          # what sources in this niche usually look like
+
+language:
+  speech: [en]                                 # languages spoken in the sources
+  write: English                               # language for hook cards, titles and captions, e.g. "Hinglish in Roman script"
+
+audience: Who watches, their age and what they care about.
+voice: How our hook cards, titles and captions sound. Two or three adjectives and one example sentence.
+
+brand:                                         # optional overrides so each account has its own look
+  caption_highlight_color: "FDE047"
+  emphasis_color: "22C55E"
+  hook_card: {text_color: "000000", box_color: "FFFFFF"}
+
+hashtags:
+  always: []                                   # at most 2, added to every clip
+  pool: []                                     # the model picks from these first
+
+youtube_category: 27                           # optional: overrides the genre's YouTube category (see taxonomy.yaml)
+youtube_tags: []                               # optional: added to every YouTube upload's tags
+post_footer: ""                                # optional: one line added under every caption, at most 120 characters
+
+supply:                                        # optional: how much clippable material exists (an estimate; check every source)
+  open_content: low                            # high | medium | low | none: CC BY, CC BY-SA, CC0 or public domain
+  campaigns: possible                          # likely | possible | rare: paid clipping campaigns
+  notes: Where approved material for this niche comes from.
+
+extra_look_for: []                             # up to 3 niche-specific signs of a great moment, in simple words
+extra_avoid: []                                # topics or framings this account never posts
+title_rules: []                                # e.g. "Name the guest in every title"
+caption_rules: []                              # e.g. "End with a question in Hinglish"

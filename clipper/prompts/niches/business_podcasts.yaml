@@ -1,0 +1,40 @@
+id: business_podcasts
+kind: niche
+name: Business and founder podcasts
+summary: The sharpest 30 to 60 seconds from founder, investor and business podcasts, for people building a company or a career.
+accounts: {youtube: "", instagram: ""}
+markets: [US, UK, AU, EU]
+default_genre: business_money
+allowed_genres: [business_money, tech_ai, motivation_mindset]
+usual_formats: [multi_speaker_seated, single_speaker_to_camera, stage_talk]
+language: {speech: [en], write: English}
+audience: Founders, early-career professionals and students aged 20 to 35, mainly in the US, UK, Australia and Europe, who want real numbers and lessons rather than hype.
+voice: Direct, specific and calm, like a smart friend who reads balance sheets. Example "She lost $48,000 in her best month. Here is why."
+brand:
+  caption_highlight_color: "FDE047"
+  emphasis_color: "22C55E"
+  hook_card: {text_color: "000000", box_color: "FFFFFF"}
+hashtags:
+  always: ["#businesspodcast"]
+  pool: ["#startup", "#entrepreneur", "#founder", "#businesstips", "#smallbusiness", "#marketing", "#sales", "#leadership"]
+youtube_tags: [business podcast, startup, entrepreneurship, founder stories]
+post_footer: ""
+supply:
+  open_content: low
+  campaigns: likely
+  notes: "Some founder talks, startup lectures and independent business podcasts on YouTube are CC BY; check each channel before trusting it. Podcasts and founders often run paid clipping campaigns, so this niche is largely campaign-led. Every clip passes the financial-advice gate (UK FCA, Australian ASIC, ESMA): no buy or sell calls, price predictions or 'risk-free' claims."
+owner_reference:
+  - "One concrete money move with the number said out loud (saved: savings tip 527K, career steps 309K)"
+  - "A founder's 'what it cost me' or 'how I make $X' story with the specifics (saved: 87K)"
+  - "'The N laws or rules of...' counted on screen, one at a time"
+extra_look_for:
+  - "A founder admits a mistake and says exactly what it cost"
+  - "A guest reveals how their company really works inside"
+extra_avoid:
+  - "Get-rich-quick claims and course pitches"
+  - "Advice to buy a specific stock or coin, a price prediction, or 'guaranteed' returns"
+  - "Income figures the speaker did not state and nobody can check"
+title_rules:
+  - "Name the guest or the company when viewers would recognise it"
+caption_rules:
+  - "End with a question about the viewer's own work or business"

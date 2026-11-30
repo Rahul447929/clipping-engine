@@ -1,0 +1,33 @@
+id: screen_or_slides
+kind: format
+name: Screen recording or slides
+summary: The picture is mostly a screen, slides, a whiteboard or diagrams, with a voice-over and perhaps a small webcam bubble. Software demos, coding tutorials, lecture slides, chart walk-throughs.
+
+classify_cues:
+  metadata: ["tutorial", "how to", "walkthrough", "demo", "course", "lesson", "slides", "screencast", "step by step", "full course"]
+  transcript: ["'click', 'this button', 'over here', 'on the left'", "reads out text that is on the screen", "one narrator giving steps"]
+  looks_like: Mostly no face, or one tiny face in a corner. The picture is text, slides, code or software and changes slowly.
+  speech_keywords: ["click", "this button", "on the screen", "next slide", "as you can see", "scroll down", "type in"]
+  probe_rules:
+    - {when: "text_heavy_pct >= 0.5", points: 4}
+    - {when: "pct_no_face >= 0.6 and motion <= 0.15", points: 2}
+
+visual_first: true
+default_layout: blur_pad
+allowed_layouts: [blur_pad, center_crop, zoom_pan]
+layout_rules:
+  - "blur_pad keeps the whole screen readable; zoom in as far as the content allows."
+  - "center_crop only when everything that matters stays in one region for the whole clip."
+  - "The webcam bubble can be cropped away: the screen is the content."
+caption_style: clean_karaoke
+silence_trim_allowed: true
+punch_in_allowed: true
+
+cut_rules:
+  - "Clip only self-contained results: one trick, one shortcut, one before-and-after. Multi-step walkthroughs do not survive as shorts."
+  - "Show the result first when possible: a cold open on the final state."
+  - "Punch in on the region being discussed, not on the centre."
+
+pitfalls:
+  - "If the point depends on reading dense code or a table, skip it: it is unreadable on a phone."
+  - "Captions must not cover the part of the screen being discussed."

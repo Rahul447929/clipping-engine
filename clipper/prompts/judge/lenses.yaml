@@ -1,0 +1,349 @@
+# How the judge adjusts for each genre: where a strong clip starts and ends,
+# what hooks work, what the audience worries about or wonders (line 2), what
+# proof it trusts (line 4), what it saves (line 5), which questions earn real
+# replies (line 7), the length that scores 10, what to reject, and how the
+# genre shifts the criteria weights (`emphasis`, 0 to 3, rescaled to 100).
+#
+# From reports/Viral Shorts and Reels by niche.md (Nov 2026), which profiles 15
+# niches; `evidence` says how strong the sources are. Pain-point lists are
+# inferred from what top accounts cover: no survey ranks them for the US, UK,
+# Australia or Europe (except Pew's US data on AI). Hook examples are
+# illustrative unless marked documented. Every number is a starting value to
+# re-fit per account once it has about 30 posted clips.
+#
+# reports/Top 15 Shorts and Reels niches.md adds lenses for six more genres
+# (music_dance, skits_challenges, beauty, fashion_style, pets_animals,
+# parenting) and a provisional news_opinion lens. The earlier report proposes
+# travel, diy_restoration, history_mysteries and podcast_interview lenses;
+# they need their own genres first. Until then travel sits in visual_wonder, DIY and restoration in
+# visual_wonder (the transformation) and cooking_howto (the steps), and history,
+# true crime and podcast stories in storytelling.
+#
+# `length`: the band that scores 10 for length_fit on each platform; within
+# 10 s of it scores 7, beyond that 4. Lenses without it use rubric.length_fit.
+
+default:
+  evidence: inferred
+  in_point: "The most specific line: a claim, a number, a conflict or a sharp question."
+  out_point: "The line that lands the point, then cut."
+  prefer: ["One complete idea", "A turn or surprise in the middle"]
+  reject: ["Backstory openings", "Endings that trail into the next topic"]
+
+business_money:
+  evidence: regulator, vendor and practitioner
+  in_point: "A specific number, a costly mistake, a real person's money drama, or a famous name tied to an unexpected tactic, in the speaker's first person."
+  out_point: "The specific fix or tactic at about 60-80 % of the clip, closing on a quotable rule."
+  prefer: ["Specific figures the speaker states", "Inside knowledge a co-founder would forward", "Mistakes that cost money"]
+  hooks: ["Number plus mistake", "Third-person money drama (documented: 'She Got Arrested On Financial Audit', 2.4M)", "Famous figure plus unexpected lesson", "An analogy that makes a number visible"]
+  pain_points: ["Paycheck to paycheck on a decent salary", "Debt and buy-now-pay-later", "Housing costs", "Where to start investing", "Scams and bad finfluencers", "Side income without grift", "Stalled pay", "First customers and pricing", "Money in relationships", "Feeling behind peers"]
+  proof: ["A verifiable role (founder of a named company, author of a named book)", "A public, sourced number", "A result stated together with how it was done; never income or returns the speaker did not say"]
+  saves: "Exact steps, negotiation or pricing scripts, rules with numbers."
+  comment_questions: ["Would you take the £5K or the equity?", "Which of these three did your last job do?"]
+  length: {youtube: [30, 55], instagram: [35, 75]}
+  emphasis: {practical_value: 2, proof: 2, emotion: 0.75, loop: 0.5}
+  reject: ["Buy or sell calls, price predictions, 'guaranteed' or 'risk-free', CFD, forex or leveraged crypto, referral or trading links, even with 'not financial advice' (gate financial_advice)", "Income claims nobody can check (gate unverifiable_claim)", "Generic hustle advice (failure generic)"]
+
+tech_ai:
+  evidence: survey (Pew), vendor and press
+  in_point: "The result on screen (demo first), or a claim tied to the viewer's job, money or privacy from a credible builder."
+  out_point: "What it means for the viewer, said plainly, or the practical step."
+  prefer: ["A demo or a concrete example", "A prediction with a date or a number", "Counter-hype from someone who builds it"]
+  hooks: ["Demo first", "Stakes for you (your job, your inbox)", "Insider reveal", "Counter-hype"]
+  pain_points: ["Losing a job to AI (Pew 2026: 71 % of US adults expect fewer jobs)", "Falling behind peers", "Too many tools", "Time lost to tasks a tool could do", "Deepfakes and scams", "Privacy", "Paying for tools they don't need", "Hype fatigue", "Kids and cheating", "What builders really believe"]
+  proof: ["The builder's role, only as the source states it", "A number with its source", "Best of all, the demo on screen"]
+  saves: "A step-by-step tip, a shortcut, a prompt or a settings change; only when the clip contains the usable item."
+  comment_questions: ["Which tool did I miss?", "Would you trust it with your inbox?"]
+  length: {youtube: [20, 45], instagram: [20, 60]}
+  emphasis: {practical_value: 2, proof: 2, topic: 1.25, loop: 0.5}
+  reject: ["Product launches read from a script", "Benchmarks with no meaning for a layperson", "Overstated claims ('this AI is conscious')", "Jargon nobody defines", "AI politics and regulation on Instagram (gate not_recommendable_instagram)", "Realistic AI visuals without a label (gate synthetic_media)"]
+
+motivation_mindset:
+  evidence: press and practitioner
+  in_point: "A named rule of three words or fewer, or a direct second-person challenge about a feeling."
+  out_point: "The rule restated more sharply as a quotable line that loops to the opening."
+  prefer: ["A personal story with one concrete detail", "A named rule (documented: Mel Robbins' 'Let Them', 33M+ views)", "A plan or routine to reread"]
+  hooks: ["Named rule or theory", "'You're not lazy, you're...' challenge", "A season or deadline frame (lock-in, new year)"]
+  pain_points: ["Procrastination", "Phone distraction", "Discipline versus motivation", "Feeling behind in life", "Burnout from hustle culture", "Loneliness", "Self-worth", "Habits that stick", "Fear of what others think", "Purpose"]
+  proof: ["A personal story with one concrete detail", "The speaker's own failure; lived experience counts more than titles"]
+  saves: "A routine, a plan or a rule to reread."
+  comment_questions: ["What's the one thing you keep putting off?", "Which rule would you add?"]
+  length: {youtube: [15, 40], instagram: [20, 60]}
+  emphasis: {added_value: 1.5, practical_value: 1.5, emotion: 1.25, loop: 1.5, proof: 0.5}
+  reject: ["Grindset cliches ('rise and grind', 'sleep is for the weak', Lambo framing) (failure generic)", "Compilations of other people's speeches", "Anything that reads as mass-produced: speech plus stock footage plus music (failure not_ours)", "UK viewers find American hype a little intense"]
+
+spirituality_wisdom:
+  evidence: inferred
+  in_point: "The teaching stated plainly, or the question a seeker asks."
+  out_point: "The one instruction or insight, then silence."
+  prefer: ["One instruction a viewer can use today", "Calm certainty"]
+  reject: ["Mocking other faiths (gate harmful)", "Health promises (gate medical_misinformation)"]
+
+relationships_psychology:
+  evidence: press, practitioner and peer-reviewed
+  in_point: "A behaviour the viewer recognises ('If they...'), a named test, or a credentialed speaker naming a pattern."
+  out_point: "Exact words to say or a clear boundary; a closing line someone would send."
+  prefer: ["'This is so you' sends", "A named pattern with a clear example", "A credentialed practitioner (documented: Dr Julie Smith)"]
+  hooks: ["Behaviour decoding", "Named theory", "'You'll recognise this person'. Never 'Women today...' or 'Men are...'"]
+  pain_points: ["Mixed signals and situationships", "Dating-app burnout", "Attachment anxiety", "Spotting manipulation", "Getting over an ex", "Conflict in long relationships", "Loneliness", "Boundaries with family", "Choosing the wrong people", "Why people act as they do"]
+  proof: ["A clinical or academic credential in the clip or source facts ('Clinical psychologist')", "A named study", "Hedged wording ('this can be a sign of') counts in its favour"]
+  saves: "Exact words to say in a hard conversation; a boundary script."
+  comment_questions: ["Has this happened to you?", "What was the text that told you it was over?"]
+  length: {youtube: [25, 55], instagram: [30, 75]}
+  emphasis: {shareability: 1.75, practical_value: 1.5, proof: 1.5, discussion: 1.25, loop: 0.5}
+  reject: ["Diagnosing absent people ('your partner is a narcissist') (gate harmful)", "Clinical labels used as certainties", "Fast-cure promises", "Gender-war generalisations, 'body count' or 'high-value' talk (gate harmful)", "Humiliating a guest"]
+
+health_fitness:
+  evidence: platform, peer-reviewed and vendor
+  in_point: "A myth-bust or a named problem from an identifiable expert, specific and not absolute."
+  out_point: "The protocol with numbers (dose, timing, sets), then a caveat or 'who this is for' line."
+  prefer: ["A specific, safe, practical tip", "A credentialed speaker", "The caveat spoken in the clip"]
+  hooks: ["Myth-bust", "Surprising result", "A quick fix stated safely", "A study citation"]
+  pain_points: ["Fat loss without starving", "Strength when short of time", "Sleep", "Afternoon crashes", "Which supplements work", "Ageing well", "Gut health", "Conflicting advice", "Menopause and women-specific training", "Back and knee pain"]
+  proof: ["A licensed or academic credential ('Cardiologist', 'Sports scientist')", "A named study and its result", "A number the speaker gives; never 'doctors hate this' or guaranteed outcomes"]
+  saves: "A protocol with dose, timing or sets; this niche is saved more than sent."
+  comment_questions: ["Do you train before or after work?", "Which of these do you already do?"]
+  length: {youtube: [20, 45], instagram: [20, 60]}
+  emphasis: {practical_value: 2, proof: 2.5, emotion: 0.75, loop: 0.5}
+  reject: ["Contradicting health-authority guidance, cure or guarantee language, supplements sold with health claims, extreme fasting, body comparison (gate medical_misinformation)", "Dangerous technique (gate unsafe_technique)", "Absolute causal language and single-study hype"]
+
+education_science:
+  evidence: peer-reviewed, press and practitioner
+  in_point: "The most striking visual plus a specific question within 2-3 s, or a misconception flipped plainly."
+  out_point: "The 'aha' line at about 50-70 % of the clip, then a kicker fact or implication. One idea only."
+  prefer: ["Awe paired with an answer the viewer can grasp (awe alone can lower people's sense they understand science)", "A question everyone has wondered about", "A visual that shows the idea"]
+  hooks: ["Awe image first", "'What happens if...'", "Misconception flip", "Scale or number shock with a concrete unit"]
+  pain_points: ["'What would happen if...'", "Scale", "What school taught wrong", "Alien life", "Black holes and the end of the universe", "Body and brain oddities", "Whether a discovery is real or hype", "Asteroid and climate risk", "How everyday tech works", "Feeling 'too dumb for science'"]
+  proof: ["An institution (NASA, CERN)", "The scientist's role", "A named mission or study", "Awe footage shown is itself proof"]
+  saves: "A mental model or a counter-intuitive fact worth repeating; saved less than sent."
+  comment_questions: ["Guess the answer before the end.", "Which fact surprised you most?"]
+  length: {youtube: [30, 59], instagram: [30, 90]}
+  emphasis: {emotion: 1.75, shareability: 1.5, proof: 1.25, discussion: 0.75}
+  reject: ["Two or more ideas", "Equation and jargon chains", "Speculative 'might' claims as fact (gate unverifiable_claim)", "Old news presented as new", "A cut that reverses the speaker's meaning", "Joining passages into an argument the speaker never made", "NASA insignia used as decoration"]
+
+storytelling:
+  evidence: practitioner, vendor and platform
+  in_point: "The stakes or the most specific detail (date, place, anomaly) in one breath, or the most provocative complete sentence, even mid-answer; never host preamble or backstory."
+  out_point: "The reveal, answer, number or regret in the last 20-30 %, then cut; an open question only if the case itself is unresolved."
+  prefer: ["Stakes in the first sentence", "A story that turns on a dime (MrBallen's rule)", "A credentialed guest telling it first-hand", "A reveal in the final third"]
+  hooks: ["Contrarian claim", "Confession or regret", "Number reveal", "Insider secret from a credentialed guest", "Specific detail plus stakes (documented: 'Ohio's 1986 Balloon Disaster', 21M)", "Unresolved question", "Twist foreshadow"]
+  pain_points: ["Money and career anxiety", "Feeling behind peers", "Insider knowledge from people who've done it", "What really happened", "Unsolved cases", "How they were caught", "'Could this happen to me'", "Documented cover-ups", "Forgotten events", "Why nobody stopped it"]
+  proof: ["The guest's credential in under 10 words ('Ex-FBI negotiator')", "A historian's, detective's or archaeologist's role", "A named document, date or record", "A number or first-hand result the speaker states; never popularity"]
+  saves: "A numbered method or a script from a guest; reading and watching lists for history. Stories are mostly sent, not saved."
+  comment_questions: ["Would you have taken the deal?", "What's your theory about the second set of footprints?", "Which detail would you have missed?"]
+  length: {youtube: [25, 59], instagram: [30, 120]}
+  emphasis: {payoff: 1.25, emotion: 1.25, proof: 1.5, standalone: 1.25, discussion: 1.25, practical_value: 0.75, loop: 0.75}
+  reject: ["Opening on backstory", "Ending before the reveal", "Answers that depend on an earlier question", "Unnamed people with no label", "A fake 'part 2'", "Simulated victims' voices, graphic detail as the focus, victim photos as the hook, naming private people as suspects, recent or ongoing cases (gate victim_dignity)", "Fabricated or unverifiable cases (gate unverifiable_claim)"]
+
+news_opinion:
+  evidence: platform and vendor (provisional; this niche was not profiled)
+  in_point: "The new fact or claim, with a date or a number, in the first sentence."
+  out_point: "What it means for the viewer, or the strongest counterpoint."
+  prefer: ["Explanation over outrage", "Moderate, debatable takes", "Publishers' own footage under a campaign or permission"]
+  hooks: ["The fact with a number", "'What changed today'", "A plain-language answer to the question everyone is asking"]
+  pain_points: ["Understanding fast", "The cost-of-living effect on me", "Knowing what's true", "No time for full bulletins"]
+  proof: ["The named outlet or official document, with its date, on screen; never 'breaking' without a date"]
+  saves: "Explainers. Sends: 'did you see this'."
+  comment_questions: ["What's the one question this leaves unanswered?", "Which part of this affects you most?"]
+  length: {youtube: [20, 45], instagram: [20, 60]}
+  emphasis: {emotion: 0.75, proof: 1.75, standalone: 1.25, added_value: 1.25, topic: 1.75, discussion: 1.25, loop: 0.5}
+  reject: ["Politics and social issues on Instagram (gate not_recommendable_instagram: route to YouTube only)", "Attacks on groups (gate harmful)", "News footage the source's licence does not cover (gate embedded_third_party_media)", "Unlabelled AI visuals (gate synthetic_media)", "Recent or ongoing crime cases (gate victim_dignity)", "Stale news"]
+
+comedy:
+  evidence: practitioner and peer-reviewed
+  in_point: "The first word of the setup, or the audience member's surprising answer; the setup is about 60-70 % of the clip; never the walk-on or the host intro."
+  out_point: "2-4 s after the biggest laugh; keep a tag only if it comes within about 5 s."
+  prefer: ["Crowd work and back-and-forth (documented: Matt Rife crowd work, 30M+)", "Mild mishaps, absurdity, self-deprecation", "Real audience laughter: never add a laugh track"]
+  hooks: ["A premise line ('My wife thinks...')", "A surprising crowd answer", "A nationality or relationship comparison"]
+  pain_points: ["A quick laugh after work", "Relationship and dating-app frustrations", "Parenting chaos", "Office absurdity", "Regional and national identity", "Family gatherings", "Ageing", "Money stress", "Feeling seen"]
+  proof: ["The comedian's name", "The real laugh is the proof; credentials barely matter"]
+  saves: "Rare; do not chase saves."
+  comment_questions: ["Worst job answer you've heard at a show?", "Which country does this worst?"]
+  length: {youtube: [15, 45], instagram: [15, 60]}
+  emphasis: {emotion: 2, shareability: 1.5, practical_value: 0.25, proof: 0.5}
+  reject: ["Callbacks that need the earlier set (failure inside_joke)", "Cutting before the laugh", "Jokes about recent tragedies or vulnerable groups (gate harmful)", "Venue music under the clip (gate embedded_third_party_media)", "Visual gags outside the 9:16 frame"]
+
+celebrity_pop_culture:
+  evidence: press and platform
+  in_point: "The celebrity's face plus a name label in the first second; the surprising answer or reaction."
+  out_point: "Hold the reaction 1-3 s, or the laugh line."
+  prefer: ["Famous names", "Unscripted breaks in composure", "Progressions (rounds, questions, wings)", "Chemistry between two stars"]
+  hooks: ["An unscripted break in composure", "A reveal", "A famous person failing at something ordinary", "A one-line comeback"]
+  pain_points: ["Closeness to a favourite star", "Being first to the news", "The real person behind the PR", "Nostalgia and reunions", "Fandom identity", "Gossip", "Wholesome relief"]
+  proof: ["The celebrity's name and the show: fame is the proof", "Never 'the clip everyone's talking about'"]
+  saves: "Rare, except a star's list of books or routines."
+  comment_questions: ["Who handled the wings better, X or Y?", "Which answer surprised you most?"]
+  length: {youtube: [15, 40], instagram: [15, 45]}
+  emphasis: {emotion: 1.75, topic: 1.5, shareability: 1.25, practical_value: 0.25, proof: 0.5}
+  reject: ["Network watermarks (gate third_party_marks)", "Broadcast footage over 60 s (gate claim_over_60)", "Music performances and film or TV scenes (gate embedded_third_party_media)", "Promo plugs (gate sponsor_or_promo)", "Political monologues (gate not_recommendable_instagram)"]
+
+film_tv:
+  evidence: platform and press
+  in_point: "The line or beat the scene is known for."
+  out_point: "The reaction to it."
+  prefer: ["Iconic lines", "Scenes that stand alone"]
+  hooks: ["The iconic line", "A behind-the-scenes reveal from the cast"]
+  proof: ["The actor's or director's name and role"]
+  comment_questions: ["Which line would you quote?"]
+  length: {youtube: [15, 40], instagram: [15, 45]}
+  emphasis: {emotion: 1.75, topic: 1.5, shareability: 1.25, practical_value: 0.25, proof: 0.5}
+  reject: ["Anything over 60 s with claimable footage (gate claim_over_60)", "Film or TV scenes the source does not own (gate embedded_third_party_media)", "Spoilers in the hook"]
+
+gaming:
+  evidence: vendor, press and peer-reviewed
+  in_point: "The reaction or the action already underway, about 1 s before the trigger; never menus, walking or silent play."
+  out_point: "The peak reaction held 1-3 s, then cut; never trail into chat-reading."
+  prefer: ["A big reaction on the facecam with its cause in frame", "A moment readable after the 9:16 crop", "Launch-day firsts"]
+  hooks: ["Disbelief tease (documented: 'No way he guess that way at the end', 43.2M)", "Launch-day firsts", "Rival collisions"]
+  pain_points: ["Missing live moments", "No time for a six-hour stream", "The best part of a launch", "Being in on the meme", "Rivals and collabs", "Skill they can't match", "Fails and rage", "A trick for a new game", "Whether a game is worth buying"]
+  proof: ["A named streamer", "A record or 'first time on stream'", "Live viewer counts visible in frame; never '2M people watched this'"]
+  saves: "Rare; game tips from a skilled player (a hidden location, settings, a strategy)."
+  comment_questions: ["W or L call?", "Who wins this?", "What would you have picked?"]
+  length: {youtube: [12, 40], instagram: [12, 45]}
+  emphasis: {emotion: 2, shareability: 1.5, standalone: 1.25, practical_value: 0.25, proof: 0.5}
+  reject: ["Long build-up", "Gameplay unreadable when cropped, or the facecam cropped out", "Story-ending spoilers, cutscene compilations, plain copies of gameplay or game music (gate publisher_terms)", "Audible licensed music (gate embedded_third_party_media)", "Reactions that are mostly non-verbal (YouTube does not monetise them)"]
+
+streamer_irl:
+  evidence: vendor and press
+  in_point: "The moment things go wrong, or the line that starts it, about 1 s before the trigger."
+  out_point: "The peak reaction held 1-3 s, then cut."
+  prefer: ["Chaos with a clear cause", "Chat or crowd reactions", "Rival collisions"]
+  hooks: ["Disbelief tease", "'[Streamer] [verb] [streamer]!'", "A first that just happened"]
+  pain_points: ["Missing live moments", "No time for long streams", "Being in on the meme", "Defending a favourite streamer"]
+  proof: ["A named streamer", "'First time on stream'"]
+  comment_questions: ["W or L call?", "Who was right?"]
+  length: {youtube: [12, 40], instagram: [12, 45]}
+  emphasis: {emotion: 2, shareability: 1.5, standalone: 1.25, practical_value: 0.25, proof: 0.5}
+  reject: ["Inside jokes from the community (failure inside_joke)", "Long waits for something to happen", "Audible licensed music (gate embedded_third_party_media)"]
+
+sports:
+  evidence: press, league and platform
+  in_point: "Talk: the most contrarian or quotable claim from a named person. Licensed highlights: the crowd roar, the commentator's call or the decisive frame."
+  out_point: "The debate punchline, or the celebration and crowd peak."
+  prefer: ["Athlete and pundit talk in their own words (fewer rights problems)", "Debates with a clear take", "Never-told anecdotes about famous teammates"]
+  hooks: ["GOAT or ranking claims", "A never-told anecdote", "A co-host disagreement", "Money, contract or locker-room reveals"]
+  pain_points: ["Missing the game (time zones for UK, Australian and European fans of US leagues)", "The decisive moment without three hours", "Arguing a take", "Rivalry identity", "The human side of athletes", "GOAT debates", "Refereeing and VAR grievances", "Nostalgia for legends"]
+  proof: ["A legend's or pundit's name", "A record ('first since 1998')", "The scoreline, stated by the speaker"]
+  saves: "Technique breakdowns and drills; highlights are rarely saved."
+  comment_questions: ["Foul or clean?", "Is he right about this player?", "Your top three strikers right now?"]
+  length: {youtube: [25, 55], instagram: [25, 60]}
+  emphasis: {discussion: 2, emotion: 1.5, topic: 1.25, practical_value: 0.5}
+  reject: ["Broadcast or match footage inside a podcast or interview (gate embedded_third_party_media)", "Anything over 60 s on Shorts with broadcast audio (gate claim_over_60)", "Injury moments", "Betting or prediction-market promotion (gate sponsor_or_promo)"]
+
+cooking_howto:
+  evidence: vendor and peer-reviewed
+  in_point: "The food in its most appetising state in frame 1 (finished, molten, sizzling, cut), or the worst 'before' of a fix; a talking head saying 'today we're making...' fails."
+  out_point: "The re-reveal, the bite, the reaction or the finished fix, ideally matching the opening so it loops."
+  prefer: ["A result shown first", "One technique a viewer can copy", "A human moment (documented: 'Rose Makes Brownies', 277M)"]
+  hooks: ["Payoff image first", "Fail, then fix", "A chef's one-sentence secret", "The one product, tool or ratio that made it work"]
+  pain_points: ["Quick weeknight dinners", "Cheap meals", "Restaurant quality at home", "Foolproof technique (steak, eggs, rice)", "High-protein versions", "Using up the fridge", "Fixing rather than replacing", "Fear of ruining something", "Common mistakes"]
+  proof: ["Shown, not claimed: the result on screen", "A chef or tradesperson credential only if the source says so"]
+  saves: "A recipe with quantities, or the one technique, tool or ratio that makes it work."
+  comment_questions: ["Which would you order, A or B?", "What would you add?", "Keep it original or restore it?"]
+  length: {youtube: [15, 30], instagram: [15, 35]}
+  emphasis: {emotion: 1.5, practical_value: 1.75, loop: 1.5, proof: 0.75, discussion: 0.75}
+  reject: ["Ingredient-list preambles and long preparation with no result", "Talking heads with no food or work on screen", "Studio music (gate embedded_third_party_media)", "Unsafe hacks: mixing chemicals, raw-meat shortcuts, fractal burning (gate unsafe_technique)", "Steps that need the earlier video", "Sponsor segments (gate sponsor_or_promo)"]
+
+visual_wonder:
+  evidence: self-reported, peer-reviewed and vendor
+  in_point: "No more than about 1 s before the action peak, or an animal already moving; for travel, a stake line (price, mistake, insider tip) over the striking view; for restoration, the worst 'before'."
+  out_point: "An emotional beat (reunion, success, cute reaction), the reveal held long enough to register, or for travel the takeaway (price, booking rule, verdict)."
+  prefer: ["Awe", "Something never filmed before (documented: Nat Geo's penguin jump, 165M)", "One surprising fact as on-screen text", "A visible transformation"]
+  hooks: ["Suspense resolving into action", "Rare or never-filmed behaviour", "Awe-scale reveal", "Travel cost, mistake or 'is it worth it'", "Superlative 'before' ('Untouched for 40 years')"]
+  pain_points: ["Calm and escape", "Once-in-a-lifetime wildlife", "Surprising animal behaviour", "Not overpaying when travelling", "Scams and tourist traps", "Whether a famous place is worth it", "Uncrowded spots", "What's under the grime", "Stress relief"]
+  proof: ["'First time ever filmed', 'rarest', the filmmaker's effort, the place and a price, only when the source says so", "A before and after shown on screen"]
+  saves: "Travel itineraries, prices, booking windows and routes; restoration products and steps. Nature is sent, rarely saved."
+  comment_questions: ["Would you have jumped?", "Worth it or overrated?", "Guess how long this took?"]
+  length: {youtube: [10, 30], instagram: [10, 30]}
+  emphasis: {emotion: 2, shareability: 1.75, practical_value: 0.5, discussion: 0.75}
+  reject: ["Slow establishing shots and montages with no stake", "Narration that needs the rest of the film", "Human-caused distress, staged-looking rescues, animals endangered for entertainment (gate animal_welfare)", "The source's score or music (gate embedded_third_party_media)", "Sanding marathons with no visible change"]
+
+music_dance:
+  evidence: vendor, platform and law
+  in_point: "The first beat of the most recognisable part (chorus, drop, the move everyone knows), or an unscripted live moment (a mistake, a crowd sing-along, a guest walking on)."
+  out_point: "The resolution (held note, final pose, crowd roar), cut on the beat so the loop back to the start feels seamless."
+  prefer: ["Live, unedited audio", "A crowd moment", "Footage the campaign brief supplies"]
+  hooks: ["Live-vocal flex ('No autotune: the key change at 0:12')", "Backstory reveal ('He wrote this in 10 minutes')", "Crowd moment", "Tutorial promise", "Nostalgia trigger"]
+  pain_points: ["Finding new songs", "Learning a trending dance fast", "Awe at real vocal ability", "Nostalgia", "Behind-the-scenes stories", "Fandom identity: being first to share a moment"]
+  proof: ["Named artist, event and date on screen", "Live, unedited audio", "Crowd scale", "Chart or stream milestones only if the source states them", "The choreographer named for dance"]
+  saves: "Tutorials and song discovery; sends are 'this is your song' and chills moments."
+  comment_questions: ["Live version or studio version: which wins?", "Which song do you know only from a 15-second clip?", "Could you hold that note?"]
+  length: {youtube: [15, 35], instagram: [15, 45]}
+  emphasis: {hook: 1.25, payoff: 1.25, emotion: 2, shareability: 1.5, practical_value: 0.5, proof: 0.75, added_value: 1.25, loop: 2}
+  reject: ["Footage outside the brief, or songs no brief or licence covers (gate music_rights)", "Copied choreography without credit or permission (gate music_rights)", "Minors dancing (gate child_safety)", "Over 60 s with commercial music on YouTube (gate claim_over_60)", "Lip-sync re-uploads with nothing added (failure not_ours)", "A second music bed over performance audio (gate music_rights)"]
+
+skits_challenges:
+  evidence: vendor, press and platform
+  in_point: "The stakes in one line or one image (the prize, the trap set, the target walking in), or a POV setup. Never the intro or the sponsor read."
+  out_point: "The reveal and the first genuine reaction, cut within about 1 s; a skit ends on its turn or its moral line."
+  prefer: ["Stakes with a number", "Setup and reveal in one clip", "Genuine reactions"]
+  hooks: ["Stakes with a number", "POV setup", "A 'what would you do' question", "A countdown or elimination", "A freeze-frame tease (never 'wait for it')"]
+  pain_points: ["Escapism and laughter", "'What would I do' moral tests", "Social currency", "Suspense about who wins"]
+  proof: ["Stakes stated in numbers", "A visible timer or scoreboard", "Reactions that are clearly genuine; skits need none"]
+  saves: "Rare; sends dominate."
+  comment_questions: ["Would you take the $10K or the mystery box?", "What would you have done when he opened the door?", "Who did you think would win at the halfway point?"]
+  length: {youtube: [15, 40], instagram: [15, 45]}
+  emphasis: {hook: 1.75, payoff: 2.5, emotion: 2, shareability: 2, practical_value: 0.25, proof: 0.25, standalone: 1.5, topic: 0.75}
+  reject: ["Pranks that cause fear, distress or alarm, or involve police, weapons, fake emergencies or entering homes (gate dangerous_act)", "Minors or vulnerable people as targets (gate child_safety)", "Challenges with a risk of injury (gate dangerous_act)", "AI-faked prank images (gate synthetic_media)", "Humiliating a participant (gate harmful)", "Ending before the reveal (gate no_payoff)"]
+
+beauty:
+  evidence: vendor, platform, regulator and peer-reviewed
+  in_point: "The 'before' state or an extreme close-up of the problem; or a bold claim from a credentialed speaker ('Your moisturiser is why you're breaking out')."
+  out_point: "The 'after', in the same light and angle, held 1-2 s; or the verdict on a product."
+  prefer: ["Same light and framing for before and after", "A named dermatologist or cosmetic chemist", "Longer clips (breakouts median 56 s)"]
+  hooks: ["Before state first", "Shock statement", "Story tease (documented: a lash-serum tease reached 702x the account's usual views)", "Verdict tease ('The $8 dupe beat the $60 one, except for one thing')", "Expert myth-bust"]
+  pain_points: ["Acne and irritation (sourced: Pediatrics 2025)", "Cost and dupes (sourced)", "Ageing", "Too many products and conflicting advice", "Shade matching", "Whether a viral product works", "Filters against real skin"]
+  proof: ["A board-certified dermatologist or cosmetic chemist named in the source", "The ingredient and its percentage", "Time elapsed ('week 1 vs week 8')", "Unfiltered close-ups in the same light", "A price shown; never a cure claim"]
+  saves: "The main action: routines, product lists, technique steps. Sends: 'you need this' dupes."
+  comment_questions: ["Which product would you rebuy without thinking?", "Did retinol make your skin worse before better?", "Dupe or the original: which one did you keep?"]
+  length: {youtube: [30, 58], instagram: [30, 75]}
+  emphasis: {hook: 1.25, payoff: 1.5, emotion: 0.75, practical_value: 2, proof: 2, topic: 1.25, discussion: 1.25, loop: 0.75}
+  reject: ["Injectables, fillers or surgery (gate not_recommendable_instagram)", "Cure or miracle claims (gate medical_misinformation)", "Filtered results", "Under-18 skincare or makeup routines (gate child_safety)", "Undisclosed sponsored claims (gate sponsor_or_promo)", "DIY acids or lemon juice (gate unsafe_technique)"]
+
+fashion_style:
+  evidence: vendor and platform
+  in_point: "A motion or aesthetic shot of the finished look (walking towards camera, fabric moving, a mirror turn); or a shock or story-tease line from a stylist ('Stop tucking your shirt like this')."
+  out_point: "The complete outfit, full length and held, ideally in the opening pose so the clip loops; or the final item of a 'three ways to wear' list."
+  prefer: ["The look on a real body in motion", "Silent aesthetic clips under 20 s", "A fit rule with a number"]
+  hooks: ["Look first", "Shock statement", "'One item, three outfits'", "A fit rule with a number ('Your trousers should hit here')"]
+  pain_points: ["What suits my body shape", "Looking put-together on a budget", "Capsule wardrobes", "Fit", "Dressing for work or events", "Trends against timeless pieces", "Overconsumption fatigue (hauls underperform)"]
+  proof: ["The look on a real body in motion", "Price and brand shown", "A stylist's or tailor's credential", "Measurements"]
+  saves: "Outfit formulas and fit rules. Sends: 'this is so you'. Comments: 'where is it from'."
+  comment_questions: ["Would you wear look two to the office?", "Which fit rule do you always break?", "What's the one item you wear every week?"]
+  length: {youtube: [12, 30], instagram: [12, 40]}
+  emphasis: {hook: 1.25, payoff: 1.25, shareability: 1.25, practical_value: 1.75, discussion: 1.5, loop: 1.5}
+  reject: ["Body shaming, or 'flattering means thinner' framing (gate harmful)", "Runway or brand footage outside a licence (gate embedded_third_party_media)", "Other accounts' watermarks (gate third_party_marks)", "Minors modelling (gate child_safety)", "Haul or try-on re-uploads (failure not_ours)", "Sexualised try-on framing"]
+
+pets_animals:
+  evidence: vendor, peer-reviewed, NGO and platform
+  in_point: "The animal already doing the thing, with no setup line; for training talk, a how-to promise from a trainer on screen ('Stop leash pulling in one walk')."
+  out_point: "The reaction or reveal (the groomed dog, the trick landing, the owner coming home), held for a beat; or the training result on screen."
+  prefer: ["Motion in the first frame (44 % hit rate in vendor data)", "A named trainer, vet or rescue", "Natural audio"]
+  hooks: ["Motion first", "A behaviour fact ('Your dog yawning isn't tiredness')", "How-to promise from a trainer", "Grooming transformation tease", "A relatable owner moment (never the only hook)"]
+  pain_points: ["Cost of care", "Loneliness and wellbeing (sourced: PDSA 2025, 87 % of UK owners)", "Behaviour and training (sourced)", "Health warning signs", "Grooming", "Choosing products", "Reading body language"]
+  proof: ["A certified trainer's or vet's credential in the source", "The result visible on screen", "A named rescue organisation with follow-up", "Time elapsed in a training arc"]
+  saves: "Training steps, grooming and product tips; sends dominate ('this is literally our dog')."
+  comment_questions: ["Does your dog do this when you pick up your keys?", "What's the strangest thing your cat is scared of?", "Which trick took your dog longest to learn?"]
+  length: {youtube: [15, 35], instagram: [15, 45]}
+  emphasis: {payoff: 1.5, emotion: 2.5, shareability: 2.5, proof: 0.75, standalone: 1.25, topic: 0.75, discussion: 1.25, loop: 1.5}
+  reject: ["Stress signals played for laughs (tucked tail, whale eye, flattened ears, hiding, lip licking) (gate animal_welfare)", "'Scare your pet' or 'prank your dog' challenges (gate animal_welfare)", "Staged rescues, or repeated rescues on one channel with no named organisation (gate animal_welfare)", "Exotic pets handled as toys (gate animal_welfare)", "Fights between pets (gate animal_welfare)", "Dog-child interactions with a stressed dog (gate child_safety)"]
+
+parenting:
+  evidence: press, survey (Pew) and platform
+  in_point: "A moment every parent recognises, named in under 10 words ('When your kid says I hate you...'), or a credentialed reframe ('Tantrums aren't bad behaviour')."
+  out_point: "The exact words to say (a script), or the repair line, then cut."
+  prefer: ["Adults talking to camera", "A clinical credential", "A script a parent can use tonight (documented model: Dr Becky Kennedy)"]
+  hooks: ["Recognisable moment", "Credentialed reframe", "'Say this, not that'", "Guilt relief ('You didn't ruin them by yelling once')", "A number from a study"]
+  pain_points: ["Children's anxiety and depression (sourced: Pew, 40 % of US parents very worried)", "Bullying (sourced: Pew, 35 %)", "Parenting being harder than expected (sourced)", "Tantrums", "Sleep", "Screen time", "Sibling fights", "School refusal", "Guilt after yelling", "Co-parent disagreements"]
+  proof: ["A clinical credential (clinical psychologist, paediatrician, child psychiatrist)", "A named study", "The expert's own parenting mistake told as repair"]
+  saves: "Scripts to use in the moment. Sends: to a partner or co-parent ('let's try this')."
+  comment_questions: ["What's the phrase your parents used that you swore you'd never say?", "What actually works for bedtime in your house?", "How old was your kid when screen-time fights started?"]
+  length: {youtube: [25, 55], instagram: [30, 75]}
+  emphasis: {hook: 1.25, payoff: 1.25, emotion: 1.5, shareability: 2, practical_value: 2, proof: 1.75, discussion: 1.5, loop: 0.5}
+  reject: ["Identifiable minors in distress, crying, punished, in bedrooms or bathrooms, or named with schools or places (gate child_safety)", "Content directed at children (gate made_for_kids)", "Children's medical advice beyond what a credentialed speaker states (gate medical_misinformation)", "Diagnosing children in other people's videos", "Shaming parents or children (gate harmful)", "Family-vlog re-uploads featuring children (failure not_ours, gate child_safety)"]
+
+general:
+  evidence: inferred
+  in_point: "The most specific line."
+  out_point: "The line that lands it."
+  prefer: ["One complete idea"]
+  reject: ["Small talk", "Logistics"]

@@ -1,0 +1,36 @@
+id: gaming_highlights
+kind: niche
+name: Gaming highlights
+summary: Clutches, fails, glitches and big reactions from gameplay streams and videos, for players who want the hype in 20 seconds.
+accounts: {youtube: "", instagram: ""}
+markets: [US, UK, AU, EU, IN]
+default_genre: gaming
+allowed_genres: [gaming, streamer_irl, comedy]
+usual_formats: [gameplay_facecam, stream_reaction]
+language: {speech: [en, hi], write: "English, or Hinglish in Roman script for Hindi streams"}
+audience: Players aged 13 to 28 of mobile and PC games such as BGMI, Free Fire, Valorant, GTA and Minecraft.
+voice: Hype, short and in gamer language. Example "1 HP vs 4 players. He did NOT miss."
+brand:
+  caption_highlight_color: "A3E635"
+  emphasis_color: "F43F5E"
+  hook_card: {text_color: "FFFFFF", box_color: "7C3AED"}
+hashtags:
+  always: ["#gaming"]
+  pool: ["#gamer", "#clutch", "#gamingclips", "#bgmi", "#valorant", "#minecraft", "#gta5", "#funnymoments"]
+youtube_category: 20
+youtube_tags: [gaming highlights, clutch moments, funny gaming moments]
+post_footer: ""
+supply:
+  open_content: low
+  campaigns: likely
+  notes: Streamers commonly run clipping campaigns. Game publishers' own rules on video use still apply, and stream music can trigger claims.
+extra_look_for:
+  - "A win with very low health or against many players"
+  - "A loud, funny reaction to something that went wrong"
+extra_avoid:
+  - "Toxic voice chat or slurs"
+  - "Moments with copyrighted music playing"
+title_rules:
+  - "Name the game"
+caption_rules:
+  - "End with a verdict question about the play (W or L, what would you have done); never ask for a tag"

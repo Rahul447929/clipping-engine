@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "eyes",
+      "runtimeExecutable": "uv",
+      "runtimeArgs": ["run", "python", "-m", "clipper.app"],
+      "port": 8765
+    }
+  ]
+}

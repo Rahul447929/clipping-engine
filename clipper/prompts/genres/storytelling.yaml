@@ -1,0 +1,80 @@
+id: storytelling
+kind: genre
+name: Storytelling (true crime, history, mysteries, personal stories)
+summary: Narratives with suspense. The clip is a complete mini-story or a cliffhanger in a series that pulls viewers to the profile for the next part.
+
+classify_cues:
+  metadata: ["story", "true crime", "case", "mystery", "unsolved", "history", "what happened", "the day", "disappearance", "heist", "scandal", "ancient", "war", "storytime"]
+  transcript: ["past-tense narration", "dates, places and names", "suspense phrases ('but then', 'what they found')", "first-person 'this happened to me' stories"]
+
+audience_intent: Need to know what happens next. Watch to the end and follow for the next part.
+moment_signals: [pause]
+
+shortlist:
+  look_for:
+    - "A story that starts with a strange or shocking detail"
+    - "A twist or reveal"
+    - "A complete short story with a beginning, a turn and an ending"
+    - "A tense moment that stops on an open question"
+    - "A 'this happened to me' story with a surprising end"
+  skip:
+    - "Slow background with no tension (geography, family trees)"
+    - "Graphic descriptions of violence"
+    - "Guesses that name a private person as guilty"
+
+length_s: {min: 30, ideal: [45, 90], max: 150}
+pacing: {silence_trim: light, punch_in: sparse}
+caption_style: story_serif
+
+moment_types:
+  - {name: complete_mini_story, description: "Setup, turn and resolution in one clip."}
+  - {name: cliffhanger_part, description: "Ends on an open question and is marked as a part. Only when the next part can also be clipped from this source."}
+  - {name: twist_reveal, description: "Starts just before a reveal and ends right after it."}
+  - {name: strange_detail, description: "One bizarre fact about a case or event, explained."}
+
+hook_formulas:
+  - {pattern: "Open on the strangest detail.", example: "'The house was locked from the inside.'"}
+  - {pattern: "Open on the stakes.", example: "'In 1971 a man hijacked a plane, took the money and vanished.'"}
+  - {pattern: "Hook card asks the question the story answers.", example: "Card: 'How did he vanish?'"}
+
+structure:
+  - "0-3 s: the strange detail or the stakes"
+  - "Only the context the viewer needs: who, where, when, in one or two sentences"
+  - "Escalation: every beat raises the tension"
+  - "The turn: the reveal, or the open question"
+
+ending: A complete story ends on the reveal. A series part ends on the open question; the next part is clipped from the following beat, uses the same series key, and restates the question in its first 3 seconds.
+
+hook_card:
+  rule: A question or a chilling fact. No spoilers.
+  examples: ["The door was locked from inside", "He was never seen again", "What they found in the attic"]
+
+annotations:
+  rule: The date and place of the event; who a named person is in a few words. Part labels come from `series`, not from annotations.
+  examples: ["Oregon, November 1971", "Her business partner", "The only witness"]
+
+emphasis_words: Names, dates and the word that is the reveal.
+
+title:
+  max_chars: 60
+  patterns: ["The <adjective> case of <name or place>", "<Strange detail as a statement>", "What happened to <name>? (Part N)"]
+  examples: ["The man who vanished with $200,000", "The house that was locked from inside (Part 1)"]
+
+caption:
+  pattern: A one-line teaser in our words, then a question asking what the viewer thinks happened.
+  example: "He took the money, jumped, and no one has found a trace since.\nWhat do you think happened? 👇"
+
+hashtags:
+  seeds: ["#truecrime", "#history", "#mystery", "#storytime", "#unsolved"]
+
+value_add:
+  - "A series structure with part labels across clips"
+  - "Annotations with the date, the place and who each person is"
+  - "A caption that asks the question the story leaves open"
+
+score_weights: {hook: 0.25, standalone: 0.15, payoff: 0.25, emotion: 0.2, shareability: 0.15}
+
+avoid:
+  - "Victims' private details or graphic imagery"
+  - "Stating guilt where the case is unproven"
+  - "A cliffhanger whose answer cannot be clipped from the same source"

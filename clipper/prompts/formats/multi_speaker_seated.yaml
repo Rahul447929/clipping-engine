@@ -1,0 +1,38 @@
+id: multi_speaker_seated
+kind: format
+name: Seated conversation (podcast, interview, panel)
+summary: Two or more people sitting and talking. Video podcasts, sit-down interviews, talk-show desks, panels and debates, filmed wide, multi-camera, or both.
+
+classify_cues:
+  metadata: ["podcast", "episode", "ep.", "interview", "in conversation", "sits down with", "with <guest name>", "panel", "debate", "talk show", "roundtable", "पॉडकास्ट"]
+  transcript: ["two or more voices taking turns", "a host asks questions and a guest gives long answers", "the host introduces a guest", "people laugh and talk over each other"]
+  looks_like: Two or more faces on screen most of the time, or the picture cuts between different single faces. People are seated and the camera does not move.
+  speech_keywords: ["welcome to the podcast", "welcome back to the", "my guest", "today's guest", "thanks for having me", "great question", "on the show"]
+  probe_rules:
+    - {when: "avg_faces >= 1.6", points: 3}
+    - {when: "motion <= 0.25", points: 1}
+
+visual_first: false
+default_layout: speaker_follow
+allowed_layouts: [speaker_follow, split_stack, face_track, blur_pad]
+layout_rules:
+  - "speaker_follow by default: the frame shows whoever is talking."
+  - "split_stack when the listener's reaction is part of the moment (a laugh, a shocked face, a pushback) or the speakers swap faster than every 2 seconds."
+  - "face_track when one person speaks for the whole clip."
+  - "blur_pad only when the moment depends on seeing the whole table at once."
+  - "Never leave a wide shot with tiny faces on screen."
+caption_style: bold_pop
+silence_trim_allowed: true
+punch_in_allowed: true
+
+cut_rules:
+  - "Start on the first strong word of the answer or on a short, sharp question. Never on 'yeah', 'so', 'I mean', 'right', 'that's a great question'."
+  - "Keep the host's question only if it is under about 6 seconds and adds tension. Otherwise drop it and let the hook card ask it."
+  - "Drop host filler ('mm-hmm', 'right', 'wow') unless it is a real reaction."
+  - "One idea per clip. If an answer holds two good ideas, make two clips."
+  - "End on the line that lands, or on the other person's reaction to it (2 seconds at most)."
+
+pitfalls:
+  - "References to earlier in the episode ('like we said', 'that thing you mentioned') break the standalone test."
+  - "Sponsor reads, ad breaks, intros ('welcome back to the show') and outros are never clips."
+  - "A guest quoting someone else can sound like the guest's own view once cut: keep the attribution."

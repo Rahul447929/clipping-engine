@@ -1,0 +1,39 @@
+id: motivation_discipline
+kind: niche
+name: Motivation and discipline
+summary: Talks and conversations that push people to act, with real stories behind the lessons rather than empty quotes.
+accounts: {youtube: "", instagram: ""}
+markets: [US, UK, AU, EU]
+default_genre: motivation_mindset
+allowed_genres: [motivation_mindset, relationships_psychology, health_fitness]
+usual_formats: [stage_talk, multi_speaker_seated, single_speaker_to_camera]
+language: {speech: [en], write: English}
+audience: People aged 18 to 30 who feel stuck or behind and watch late at night looking for a push.
+voice: Warm but firm, second person, short sentences. Example "Nobody is coming. Start anyway."
+brand:
+  caption_highlight_color: "FB923C"
+  emphasis_color: "EF4444"
+  hook_card: {text_color: "FFFFFF", box_color: "111111"}
+hashtags:
+  always: ["#motivation"]
+  pool: ["#discipline", "#mindset", "#selfimprovement", "#success", "#nevergiveup", "#growth", "#lifelessons", "#consistency"]
+youtube_tags: [motivation, discipline, self improvement, life advice]
+post_footer: ""
+supply:
+  open_content: medium
+  campaigns: possible
+  notes: Historic speeches are public domain and some talks are CC BY. Most famous modern speeches (and many TED talks, CC BY-NC-ND) are not allowed.
+owner_reference:
+  - "Black and white, dark and slow; the speaker to camera; one small white serif word at a time (saved: 431K and 334K likes, 28 s)"
+  - "One hard truth in under 30 s, said straight, that loops (saved: 'What's your biggest fear?', 2M likes, 11 s)"
+  - "Habit and book lists counted one by one (saved: habits 189K, 'four habits got me promoted' 112K, books 97K)"
+extra_look_for:
+  - "A personal low point that turns into a lesson"
+  - "One sentence people would screenshot"
+extra_avoid:
+  - "Quotes credited to the wrong person"
+  - "Hustle claims about money or fast success"
+title_rules:
+  - "Speak to the viewer's situation, not the speaker's fame"
+caption_rules:
+  - "One line of the lesson in our own words, then a prompt to send it to someone"

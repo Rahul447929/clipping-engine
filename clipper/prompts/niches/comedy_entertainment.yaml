@@ -1,0 +1,44 @@
+id: comedy_entertainment
+kind: niche
+name: Comedy and creator entertainment
+summary: The funniest skits, crowd work, challenges and comedy-podcast moments, cut from the creators and comedians whose clipping campaigns the owner has joined. The most-viewed niche on YouTube Shorts.
+accounts: {youtube: "", instagram: ""}
+markets: [US, UK, AU, EU]
+default_genre: comedy
+allowed_genres: [comedy, skits_challenges, celebrity_pop_culture, storytelling]
+usual_formats: [stage_talk, scripted_scene, multi_speaker_seated, vlog_irl]
+language: {speech: [en], write: English}
+audience: Adults aged 16 to 35 in the US, UK and Australia who want a quick laugh and something to send to a friend.
+voice: Dry, quick and in on the joke, never explaining it. Example "He asked the front row one question."
+brand:
+  caption_highlight_color: "FACC15"
+  emphasis_color: "FB7185"
+  hook_card: {text_color: "000000", box_color: "FACC15"}
+hashtags:
+  always: ["#comedy"]
+  pool: ["#funny", "#standupcomedy", "#crowdwork", "#skit", "#challenge", "#comedyclips", "#prank", "#relatable"]
+youtube_category: 23
+youtube_tags: [comedy clips, stand up comedy, funny skits]
+post_footer: ""
+supply:
+  open_content: none
+  campaigns: likely
+  notes: "Campaign-fed: Content Rewards' Entertainment clipping campaigns (83 clipping-only, $1.00 median, Nov 2026), comedian and creator programmes on Clyper, comedy-podcast campaigns. Record each campaign's brief, rate, tags and disclosure as the rights proof. Streamer campaigns go to the gaming account."
+owner_reference:
+  - "Crowd interviews: one question to a packed crowd, quick answers, the crowd losing it (saved: college crowd battle, 329K likes, 45 s)"
+  - "Pickup lines and pranks on strangers: the line, the reaction, done (saved: 2M and 141K likes, about 45 s)"
+  - "Sitcom-style scenes played whole, with full sentence subtitles mid-frame and nothing else (saved: Friends and Brooklyn 99 scenes, 187K, 36 s)"
+  - "'Wait for the end' bits whose last second flips the joke (saved: 996K)"
+  - "Text: one premise line at the top or one big word at a time mid-frame; never a hook card over the joke"
+extra_look_for:
+  - "A crowd-work exchange that becomes a mini-story with a punchline"
+  - "A challenge or skit whose stakes and reveal both fit in under 45 seconds"
+  - "A crowd interview answer that makes the crowd lose it"
+extra_avoid:
+  - "Pranks that frighten or humiliate anyone (gate dangerous_act)"
+  - "Jokes about recent tragedies or vulnerable groups"
+title_rules:
+  - "Name the comedian or creator, because fans search by name"
+caption_rules:
+  - "Use the campaign's required tags and disclosure exactly"
+  - "End with a specific question the viewer can answer from their own life; never ask for a tag"

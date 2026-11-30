@@ -1,0 +1,34 @@
+id: scripted_scene
+kind: format
+name: Scripted scene (film, series, sketch, animation)
+summary: Acted or animated scenes with deliberate shots and edits. Films, TV and web series, sketches, cartoons. Several characters, often music and sound design.
+
+classify_cues:
+  metadata: ["scene", "movie", "film", "episode", "season", "S01E", "short film", "sketch", "animation", "cartoon", "full movie", "classic", "public domain classic"]
+  transcript: ["dialogue between characters, never addressed to a viewer", "character names", "dramatic lines with gaps filled by [music] or sound effects"]
+  looks_like: Cinematic shots that change every few seconds, several different faces, sometimes a very wide frame with black bars.
+  speech_keywords: []
+  probe_rules:
+    - {when: "avg_faces >= 1.3 and cuts_per_min >= 12", points: 2}
+    - {when: "aspect_ratio >= 2.2", points: 2}
+
+visual_first: true
+default_layout: speaker_follow
+allowed_layouts: [speaker_follow, face_track, action_crop, center_crop, blur_pad]
+layout_rules:
+  - "speaker_follow for dialogue; action_crop for movement."
+  - "blur_pad for wide compositions where two characters at the edges both matter."
+  - "Crop away the source's black bars before reframing."
+caption_style: minimal_lower
+silence_trim_allowed: false
+punch_in_allowed: false
+
+cut_rules:
+  - "The scene is already edited. Never re-time it, speed it up or trim inside a shot."
+  - "Start and end on the scene's own shot changes."
+  - "Let the scene's last beat play: the reaction shot or the cut away."
+
+pitfalls:
+  - "Film and series footage is rights-restricted unless it comes from a campaign or is verified public domain or CC."
+  - "Soundtracks attract Content ID claims: keep these clips at 60 seconds or less."
+  - "The hook card and title must not spoil the twist."

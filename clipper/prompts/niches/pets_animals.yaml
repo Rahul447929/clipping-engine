@@ -1,0 +1,36 @@
+id: pets_animals
+kind: niche
+name: Pets and animals
+summary: Dogs, cats, training fixes and grooming transformations, always with the animal's welfare first. Sends drive this niche; footage needs campaigns, permission or checked Creative Commons clips.
+accounts: {youtube: "", instagram: ""}
+markets: [US, UK, AU, EU]
+default_genre: pets_animals
+allowed_genres: [pets_animals, visual_wonder, comedy]
+usual_formats: [vlog_irl, hands_on_demo, single_speaker_to_camera]
+language: {speech: [en], write: English}
+audience: Pet owners and animal lovers aged 18 to 50 who see their own pet in every clip.
+voice: Warm and a little funny, never at the animal's expense. Example "He knows the word walk."
+brand:
+  caption_highlight_color: "FFFFFF"
+  emphasis_color: "F97316"
+  hook_card: {text_color: "111827", box_color: "FED7AA"}
+hashtags:
+  always: ["#pets"]
+  pool: ["#dogsofinstagram", "#dog", "#cat", "#puppy", "#dogtraining", "#catsofinstagram", "#rescuedog", "#petlovers"]
+youtube_category: 15
+youtube_tags: [funny pets, dog training, pet tips]
+post_footer: ""
+supply:
+  open_content: low
+  campaigns: rare
+  notes: "Thin: Wikimedia Commons has about 140 dog videos; pet creators by permission. Check every rescue for a named organisation (fake rescues are common)."
+extra_look_for:
+  - "The animal already moving in the first frame"
+  - "A trainer's fix with the result shown"
+extra_avoid:
+  - "Any stress signal played for laughs (gate animal_welfare)"
+  - "Staged or repeated rescues with no named organisation"
+title_rules:
+  - "Name the behaviour or the trick"
+caption_rules:
+  - "End with a question about the viewer's own pet"

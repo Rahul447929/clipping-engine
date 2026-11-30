@@ -1,0 +1,80 @@
+id: relationships_psychology
+kind: genre
+name: Relationships, psychology, human behaviour
+summary: Dating, friendship, family, communication and how the mind works. Highly shareable, because viewers send these to the person they are thinking of.
+
+classify_cues:
+  metadata: ["relationship", "dating", "love", "marriage", "psychology", "therapist", "attachment", "red flag", "friendship", "parenting", "body language", "communication", "breakup"]
+  transcript: ["'when someone does X it means Y'", "feelings and behaviours described", "partner, parent and friend situations", "therapist or psychologist language"]
+
+audience_intent: Recognise themselves or someone they know, then send it with 'this is literally you'.
+moment_signals: [laughter]
+
+shortlist:
+  look_for:
+    - "A common behaviour explained ('if they do this, it means...')"
+    - "A relatable relationship situation with a sharp insight"
+    - "One sign to watch for, with the reason"
+    - "A psychology idea explained with an everyday example"
+    - "A personal story with a relationship lesson"
+  skip:
+    - "Diagnosing a named person"
+    - "Men-versus-women rage bait"
+    - "Therapy jargon with no example"
+
+length_s: {min: 20, ideal: [25, 55], max: 90}
+pacing: {silence_trim: normal, punch_in: normal}
+caption_style: clean_karaoke
+
+moment_types:
+  - {name: behaviour_decoded, description: "Explains what a common behaviour means."}
+  - {name: sign_to_watch, description: "One sign, green or red, with the reason."}
+  - {name: concept_explained, description: "A psychology idea made relatable."}
+  - {name: relatable_scenario, description: "A situation everyone has lived, with a sharp insight."}
+  - {name: personal_lesson, description: "A short personal story that ends in a lesson."}
+
+hook_formulas:
+  - {pattern: "Open on the behaviour.", example: "'If someone always replies late but is always online, here is what is happening.'"}
+  - {pattern: "Open on the reassurance or the call-out.", example: "'You are not too sensitive. You are with the wrong people.'"}
+  - {pattern: "Hook card names who this is for.", example: "Card: 'For the friend who over-apologises'"}
+
+structure:
+  - "0-3 s: the behaviour, the situation or the claim"
+  - "The insight, with one example"
+  - "What it means, or what to do"
+
+ending: End on the insight line people would send to someone.
+
+hook_card:
+  rule: Name the situation the viewer or their friend is in. Second person.
+  examples: ["If they do this, pay attention", "Why you attract the same type", "For the friend who over-apologises"]
+
+annotations:
+  rule: Define the psychology term in plain words; the speaker's credential.
+  examples: ["Anxious attachment: fear of being left", "<Name>, couples therapist"]
+
+emphasis_words: The behaviour and what it means.
+
+title:
+  max_chars: 60
+  patterns: ["What it means when <behaviour>", "Why you <relatable pattern>", "<Expert type> on <situation>"]
+  examples: ["What it means when they reply late but stay online", "Why you keep attracting the same person"]
+
+caption:
+  pattern: The insight in one line of our own, then a specific question the viewer can answer from their own life. Never ask them to send it.
+  example: "Over-apologising is often a habit learned from walking on eggshells.\nWhat do you still apologise for that isn't your fault?"
+
+hashtags:
+  seeds: ["#relationships", "#psychology", "#dating", "#selfgrowth", "#mentalhealth"]
+
+value_add:
+  - "A second-person hook card aimed at a specific viewer situation"
+  - "An annotation that defines the term in plain words"
+  - "A caption that names who to send it to"
+
+score_weights: {hook: 0.25, standalone: 0.2, payoff: 0.2, emotion: 0.15, shareability: 0.2}
+
+avoid:
+  - "Rage bait against a gender or group"
+  - "Clinical diagnoses in titles or cards ('your partner is a narcissist')"
+  - "Advice that encourages controlling or unsafe behaviour"

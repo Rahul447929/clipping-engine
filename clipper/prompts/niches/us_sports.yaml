@@ -1,0 +1,43 @@
+id: us_sports
+kind: niche
+name: US sports talk and collectibles
+summary: Sports talk, athlete stories, debates and trading-card moments from sports campaigns, for fans who want the take and the story without the three-hour broadcast.
+accounts: {youtube: "", instagram: ""}
+markets: [US, UK, AU, EU]
+default_genre: sports
+allowed_genres: [sports, celebrity_pop_culture, motivation_mindset, storytelling]
+usual_formats: [multi_speaker_seated, single_speaker_to_camera, sports_broadcast]
+language: {speech: [en], write: "English (US spelling)"}
+audience: US-sports fans aged 16 to 40 in the US, UK, Australia and Europe, including fans abroad who miss games because of time zones.
+voice: Confident fan with a take, respectful of the athletes. Example "He was never the best player in that locker room."
+brand:
+  caption_highlight_color: "FFFFFF"
+  emphasis_color: "22C55E"
+  hook_card: {text_color: "FFFFFF", box_color: "0F172A"}
+hashtags:
+  always: ["#sports"]
+  pool: ["#nba", "#nfl", "#mlb", "#sportscards", "#sportstalk", "#goat", "#athlete", "#basketball"]
+youtube_category: 17
+youtube_tags: [sports talk, athlete stories, sports debate]
+post_footer: ""
+supply:
+  open_content: low
+  campaigns: possible
+  notes: "Campaign-fed: Sports campaigns (13, $1.50 median, Nov 2026) excluding every betting, casino and prediction-market brief; trading-card programmes (Backyard Breaks, Topps); MLB bounties; sports-talk podcast campaigns. NFL and NBA creator programmes are invite-only. Football (soccer) highlights have no legal route."
+owner_reference:
+  - "Players with fans: emotion first, raw courtside footage, one small label for the whole clip (saved: NBA players meeting their biggest fans, 735K likes, 59 s)"
+  - "A legend's moment told so a newcomer feels it (saved: cricket legend 1M, football emotion 353K)"
+  - "A pro breaking down one drill the viewer can try (saved: basketball drill, 138K)"
+  - "Rookie and player intros with personality (saved: NBA rookie intro, 94K)"
+extra_look_for:
+  - "A never-told anecdote about a famous teammate"
+  - "A clear take two hosts disagree about"
+extra_avoid:
+  - "Broadcast or match footage inside a podcast clip (gate embedded_third_party_media)"
+  - "Betting codes, odds or sponsors (gate gambling_promo)"
+  - "Injury moments"
+title_rules:
+  - "Name the athlete or the team"
+caption_rules:
+  - "Use the campaign's required tags and disclosure exactly"
+  - "End with a take question ('Is he right?')"

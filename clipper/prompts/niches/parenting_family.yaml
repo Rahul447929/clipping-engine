@@ -1,0 +1,36 @@
+id: parenting_family
+kind: niche
+name: Parenting (adults talking)
+summary: Child psychologists and parents on the hard moments of raising children, with the exact words to say. Adults only on screen; no identifiable children.
+accounts: {youtube: "", instagram: ""}
+markets: [US, UK, AU, EU]
+default_genre: parenting
+allowed_genres: [parenting, relationships_psychology, health_fitness]
+usual_formats: [single_speaker_to_camera, multi_speaker_seated]
+language: {speech: [en], write: English}
+audience: Parents aged 25 to 45 who want a script for tonight's hard moment and to share it with their partner.
+voice: Calm, kind and practical, never guilt-tripping. Example "You didn't ruin them by yelling once."
+brand:
+  caption_highlight_color: "FFFFFF"
+  emphasis_color: "0EA5E9"
+  hook_card: {text_color: "0F172A", box_color: "E0F2FE"}
+hashtags:
+  always: ["#parenting"]
+  pool: ["#parentingtips", "#momlife", "#dadlife", "#gentleparenting", "#toddlers", "#raisingkids", "#childpsychology", "#parentinghacks"]
+youtube_category: 22
+youtube_tags: [parenting tips, child psychology, parenting advice]
+post_footer: ""
+supply:
+  open_content: low
+  campaigns: rare
+  notes: "Permission-only today; a later option, not a launch niche. Experts' talks and podcasts, never family vlogs featuring children."
+extra_look_for:
+  - "The exact words to say in a hard moment"
+  - "A credentialed reframe of a behaviour"
+extra_avoid:
+  - "Any identifiable child on screen (gate child_safety)"
+  - "Content aimed at children (gate made_for_kids)"
+title_rules:
+  - "Name the moment ('when your kid says...')"
+caption_rules:
+  - "End with a question about the viewer's own family"

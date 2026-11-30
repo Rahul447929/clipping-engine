@@ -1,0 +1,37 @@
+id: history_mysteries
+kind: niche
+name: History and mysteries
+summary: Gripping true stories, unsolved mysteries and strange moments from history, told as short stories and part series.
+accounts: {youtube: "", instagram: ""}
+markets: [US, UK, AU, EU]
+default_genre: storytelling
+allowed_genres: [storytelling, education_science]
+usual_formats: [documentary_broll, single_speaker_to_camera, multi_speaker_seated]
+language: {speech: [en], write: English}
+audience: Adults aged 18 to 45 who binge stories and follow for 'Part 2'.
+voice: A calm storyteller who saves the twist. Example "The door was locked from the inside."
+brand:
+  caption_highlight_color: "FCA5A5"
+  emphasis_color: "F87171"
+  hook_card: {text_color: "F5F5F4", box_color: "1C1917"}
+hashtags:
+  always: ["#history"]
+  pool: ["#mystery", "#unsolved", "#truecrime", "#storytime", "#historyfacts", "#ancienthistory", "#worldwar2", "#untoldstories"]
+youtube_category: 24
+youtube_tags: [history stories, unsolved mysteries, true stories]
+post_footer: ""
+supply:
+  open_content: high
+  campaigns: rare
+  notes: YouTube Creative Commons history lectures, talks and podcasts from trusted channels today. Public-domain newsreels and archival films (Internet Archive, Prelinger, US government archives) later, checked item by item. Modern true-crime shows are not open.
+extra_look_for:
+  - "A strange detail that makes people need the rest of the story"
+extra_avoid:
+  - "Naming living private people as guilty"
+  - "Graphic violence or victims' personal details"
+  - "Recent or ongoing criminal cases (UK contempt-of-court risk)"
+  - "Simulated or AI voices of real victims"
+title_rules:
+  - "Add '(Part N)' when the clip is part of a series"
+caption_rules:
+  - "End with a specific question about the case or the period ('Which detail would you have missed?'), never one inviting speculation about private people"

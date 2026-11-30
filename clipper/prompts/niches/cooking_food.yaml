@@ -1,0 +1,34 @@
+id: cooking_food
+kind: niche
+name: Quick recipes and food
+summary: Fast, satisfying recipes and kitchen tricks, with every quantity on screen so people save them.
+accounts: {youtube: "", instagram: ""}
+markets: [IN, UK]
+default_genre: cooking_howto
+allowed_genres: [cooking_howto, visual_wonder]
+usual_formats: [hands_on_demo, vlog_irl, single_speaker_to_camera]
+language: {speech: [hi, en], write: Hinglish in Roman script}
+audience: Home cooks, students and young couples aged 18 to 45 cooking on weeknights.
+voice: Warm and quick, ingredient-first. Example "10 minute paneer, no oven, no fuss."
+brand:
+  caption_highlight_color: "FDBA74"
+  emphasis_color: "FDE047"
+  hook_card: {text_color: "431407", box_color: "FFEDD5"}
+hashtags:
+  always: ["#recipe"]
+  pool: ["#cooking", "#easyrecipe", "#indianfood", "#homecooking", "#quickrecipe", "#foodie", "#vegrecipe", "#kitchenhacks"]
+youtube_category: 26
+youtube_tags: [easy recipe, indian recipe, quick cooking, kitchen tips]
+post_footer: ""
+supply:
+  open_content: low
+  campaigns: possible
+  notes: Few recipe channels use open licences. Food brands and kitchen-appliance companies sometimes run campaigns.
+extra_look_for:
+  - "A dish finished in a few simple steps with clear quantities"
+extra_avoid:
+  - "Unsafe food handling or kitchen hacks"
+title_rules:
+  - "Lead with the dish and the time or number of ingredients"
+caption_rules:
+  - "Write the full ingredient list with quantities"

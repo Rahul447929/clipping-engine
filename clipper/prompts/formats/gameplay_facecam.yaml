@@ -1,0 +1,36 @@
+id: gameplay_facecam
+kind: format
+name: Gameplay (with or without facecam)
+summary: Video game footage from live streams or edited gaming videos, usually with the player's facecam in a corner.
+
+classify_cues:
+  metadata: ["gameplay", "let's play", "playthrough", "speedrun", "ranked", "clutch", "walkthrough", "Minecraft", "Valorant", "GTA", "BGMI", "Fortnite", "Free Fire", "Roblox"]
+  transcript: ["reacts to game events ('no way', 'let's go', 'he's one shot')", "game words (kill, round, boss, spawn, lobby)", "short excited shouts, [loud] moments"]
+  looks_like: Fast-moving game graphics with game menus, maps or counters on screen. Often one small face fixed in a corner.
+  speech_keywords: ["one shot", "let's go", "lobby", "respawn", "next round", "clutch", "gg", "he's low", "spawn"]
+  probe_rules:
+    - {when: "corner_face_pct >= 0.5", points: 3}
+    - {when: "motion >= 0.55", points: 2}
+
+visual_first: true
+default_layout: facecam_stack
+allowed_layouts: [facecam_stack, action_crop, center_crop, blur_pad]
+layout_rules:
+  - "facecam_stack when there is a facecam: the face carries the emotion, the game carries the action."
+  - "action_crop or center_crop when there is no facecam and the action is central."
+  - "blur_pad when the action spans the full width (racing, strategy, wide fights)."
+  - "If a HUD element is the point of the moment (kill feed, scoreboard, timer), it must stay visible."
+caption_style: gaming_impact
+silence_trim_allowed: false
+punch_in_allowed: true
+
+cut_rules:
+  - "Start 3 to 8 seconds before the key play so the stakes are clear. Not 30 seconds before."
+  - "End 1 to 3 seconds after the reaction peaks."
+  - "Captions carry the player's reaction words. When nobody speaks, the hook card and annotations carry the clip."
+  - "Keep the game audio: it is part of the moment."
+
+pitfalls:
+  - "Menus, lobbies, loading screens and queue time are never clips."
+  - "Licensed songs playing on stream trigger copyright claims: prefer moments without them."
+  - "Do not linger on chat overlays showing usernames."

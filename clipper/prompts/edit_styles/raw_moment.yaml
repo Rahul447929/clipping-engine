@@ -1,0 +1,28 @@
+id: raw_moment
+kind: edit_style
+name: Raw moment (IRL, streams, gaming, sport, nature)
+summary: Moments that are funny, shocking or impressive on their own. The footage stays raw, captions are small with the spoken word boxed, and a short label at the top gives the stakes. Fan-edit energy is allowed for streams and gaming.
+learned_from: [MruyxDvK_YA, QHQWQrAmaCo, 8ZF2urgjPZw]
+caption_style: boxed_small
+colour_policy: none
+max_accents: 2
+hook:
+  type: title_top                # house style (Nov 30, 2026): a hook line on top for the whole clip
+  seconds: whole
+  rule: The stakes or what to watch for, in a few plain words (1 HP VS 4 PLAYERS, WAIT FOR THE ALPACA).
+  examples: ["1 HP VS 4 PLAYERS", "WAIT FOR THE LAST SECOND", "MOST AUSSIE INTERACTION EVER"]
+framing: {tightness: 1.0}
+remove_fillers: false
+annotations:
+  rule: A stakes number, or a one-word label at the peak moment for fan-edit energy (CRASHED, NO WAY).
+  prefer: [number, context]
+cutaways: None; keep the moment continuous.
+structure:
+  - "0-1 s: the stakes label over the first frame"
+  - "The build-up, short"
+  - "The moment and the reaction"
+ending: End on the reaction peak. Short clips (15-25 s) loop well.
+title: What happened, plainly, with the place or person ("Most Aussie interaction ever").
+avoid:
+  - "Big captions covering the action"
+  - "Explaining the joke or the moment"

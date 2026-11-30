@@ -1,0 +1,224 @@
+# Transformation library: what makes a clip ours, and what stops the scroll.
+#
+# Every clip gets two layers on top of the cut, the crop and the captions.
+#
+# 1. The story layer (originality). Both platforms now cut reach for accounts
+#    that re-upload other people's clips "without significant changes":
+#    YouTube's Shorts recommendations from 1 October 2026, Instagram's
+#    originality rules (2024, widened 30 April 2026). What counts as ours:
+#    commentary, analysis, storytelling, and on-screen text that adds context
+#    beyond what is on screen. What does not count on its own: captions,
+#    reframing, borders, speed changes, a credit line, a logo, or the same
+#    template text on every clip ("template-based bulk changes"). So the story
+#    is written for each clip by Claude, from what is said in that clip.
+#
+# 2. The motion layer (attention). Meta's Reels ranking predicts whether a
+#    viewer passes 3, 5 and 11 seconds; YouTube's first gate is "viewed vs
+#    swiped away". Text on the first frame, contrast and motion in the first
+#    second help a clip survive. Motion is for attention only: it never makes
+#    a clip original, and too much of it reads as spam. Each edit style sets an
+#    energy ceiling that the model cannot go above.
+#
+# Sources: reports/Shorts and Reels clip ranking.md and the notes behind it.
+
+story:
+  max_beats: 3
+  beat_max_words: 9
+  takeaway_max_words: 8
+  min_gap_s: 3.5              # beats at least this far apart, so each can be read
+  bait_phrases: ["wait for it", "watch till the end", "watch to the end", "watch until the end", "comment below",
+                 "comment yes", "like if", "like this if", "follow for more", "tag a friend", "share if", "smash that",
+                 "save this", "save for later", "send this to", "share this with", "drop a comment", "let me know in the comments",
+                 "type yes", "follow for part", "went viral", "millions of views", "everyone is talking about"]
+  beat_kinds:
+    setup: "Who or what this is about, before the clip needs it. ('He'd just raised $47 billion.')"
+    stakes: "What could be won or lost. ('One wrong call would end the company.')"
+    turn: "The moment things change. ('Then the bank called.')"
+    context: "A fact the viewer needs and the speaker skips. ('This was 2008, mid-crash.')"
+    analysis: "Our read on why it matters, in one line. ('Notice: he never blames anyone.')"
+    question: "The question the clip answers, placed before the answer. ('So why is the sea salty?')"
+    reveal: "Names the payoff the instant it lands, never before. ('$450 million. Gone overnight.')"
+    proof: "Why a stranger should listen, from this clip or the source facts only: a credential, a number, a result (line 4). ('Built and sold 3 startups.') Never popularity or income nobody can check."
+    counter: "The other side, for a claim that needs one. ('Most economists disagree.')"
+  takeaway_kinds:
+    lesson: "What a viewer can use. ('Cash flow beats valuation.')"
+    verdict: "Our call on the moment. ('The calmest answer to a brutal question.')"
+    fact: "The number or fact that stays. ('Only 1 in 10 startups survive.')"
+    open_question: "A real, specific question that invites a reply. ('Would you have taken the deal?')"
+  rules:
+    - "Write every beat for this clip from what is said in it. If the same words could sit on any other clip, rewrite them."
+    - "Add what the picture and the captions do not already say: who, when, why it matters, what happens next. Never repeat the line being spoken."
+    - "Never spoil. A reveal appears on or after the line that delivers it; the hook card and beats tease, they do not tell."
+    - "Facts only from the transcript, the source facts, or common knowledge you are sure of. Anything else goes in risks as 'verify: ...'."
+    - "No engagement bait: no 'wait for it', 'watch till the end', 'comment YES', 'like if you agree', 'save this', 'send this to'. Instagram cuts reach for engagement bait."
+    - "The hook card comes from the judge's pain point (line 2): the viewer's problem or question, in their words, direct, no cliche, and never a promise the clip does not keep."
+    - "When the judge found proof (line 4), put it on screen early as a `proof` beat, in our words and only as true as the clip says it."
+    - "The caption ends with one specific question a viewer can answer from their own life or opinion (line 7), built from the judge's comment question. Never 'thoughts?', 'comment below' or a request for a word, number or emoji."
+    - "Never put a beat on the same line as an annotation; one piece of text at a time besides the captions."
+    - "Comedy: never explain the joke. Beats only set up who and where; the takeaway is null or a short verdict after the laugh."
+    - "Calm styles use fewer words: one or two beats, a quiet takeaway."
+    - "The takeaway owns the last 3 seconds. Put beats on lines that start at least 4 s before the clip ends; a reveal that lands at the very end belongs in the takeaway."
+  frames:
+    stakes_reveal:
+      use_for: "Stories with a cost: a loss, a risk, a near miss, a big win."
+      hook: "States the stakes or the result in our words, not the speaker's ('HE LOST $450M OVERNIGHT')."
+      beats: [setup, proof, stakes, reveal]
+      takeaway: [lesson, fact]
+    question_answer:
+      use_for: "A sharp question and a complete answer; explainers and interviews."
+      hook: "The question, or the surprising answer as a claim."
+      beats: [question, proof, context, reveal]
+      takeaway: [fact, lesson]
+    myth_bust:
+      use_for: "A common belief the speaker overturns."
+      hook: "The belief, framed as wrong ('SLEEP 8 HOURS? NOT QUITE')."
+      beats: [proof, context, counter, reveal]
+      takeaway: [fact, lesson]
+    lesson:
+      use_for: "Advice, principles, motivation, a framework."
+      hook: "The promise of the lesson, specific ('THE RULE BEHIND EVERY HIRE'), or the pain it fixes ('SALES UP, CASH GONE?')."
+      beats: [proof, setup, analysis]
+      takeaway: [lesson]
+    hot_take:
+      use_for: "A contrarian or strong opinion that will start a discussion."
+      hook: "The take, stated plainly."
+      beats: [proof, context, counter]
+      takeaway: [open_question, verdict]
+    punchline:
+      use_for: "Comedy, banter, crowd work, funny reactions."
+      hook: "Sets the scene without the joke ('SHE DIDN'T EXPECT THIS QUESTION')."
+      beats: [setup]
+      takeaway: [verdict]
+    progression:
+      use_for: "Something that escalates in steps: rounds, attempts, levels, wings."
+      hook: "The challenge and the count ('HE TRIES 5 WORLD RECORDS')."
+      beats: [setup, turn, reveal]
+      takeaway: [verdict, fact]
+    wonder:
+      use_for: "Science, space, nature, a process or a fact that amazes."
+      hook: "The astonishing fact or the question it answers."
+      beats: [context, reveal]
+      takeaway: [fact, open_question]
+
+motion:
+  text:          # how the hook card, beats and the takeaway come on screen
+    fade: "Fades in over 0.25 s."
+    rise: "Slides up 40 px while fading in over 0.3 s."
+    type: "Types on letter by letter, about 30 letters a second."
+    pop: "Grows from 85 % past 105 % and settles at 100 % in 0.22 s."
+    stamp: "Lands from 130 %, tilted 4 degrees, and settles straight in 0.18 s."
+    slam: "Drops in from 160 % in 0.14 s with a white flash and a short shake."
+  camera:        # the picture under the text
+    static: "No camera motion beyond the crop."
+    push_in: "A slow zoom from 100 % to about 106 % over the whole clip, so the frame never feels frozen."
+    zoom_cuts: "Every jump cut alternates the frame between 100 % and 108 %, so cuts feel deliberate (a staple of US podcast clips)."
+  impact:        # on impact_lines: the payoff, the number, the punchline
+    zoom: "A cut-zoom to about 115 % for that line."
+    flash: "A 0.12 s white flash as the line starts."
+    shake: "A 0.35 s frame shake as the line starts."
+  grade:         # colour treatment of the whole clip
+    none: "The source colours as they are."
+    clean: "A little more contrast and saturation; looks crisp, not filtered."
+    warm: "Slightly warmer skin and highlights; for personal stories and motivation."
+    cool: "Slightly cooler; for tech, science and space."
+    cinematic: "More contrast, cooler shadows, a soft vignette; for documentary and speeches."
+    punchy: "Strong contrast and saturation with light sharpening; for high-energy podcast clips."
+  extras:
+    progress_bar: "A thin accent bar under the top edge that fills as the clip plays. Use only for clips over 30 s."
+    grain: "Fine film grain; only with the cinematic grade."
+
+energy:          # each edit style's ceiling: what the model may choose
+  calm:
+    text: [fade, rise, type]
+    camera: [static, push_in]
+    impact: [zoom]
+    max_impacts: 1
+    grade: [none, clean, warm, cool, cinematic]
+  medium:
+    text: [fade, rise, type, pop, stamp]
+    camera: [static, push_in, zoom_cuts]
+    impact: [zoom, flash]
+    max_impacts: 2
+    grade: [none, clean, warm, cool, cinematic, punchy]
+  high:
+    text: [fade, rise, type, pop, stamp, slam]
+    camera: [static, push_in, zoom_cuts]
+    impact: [zoom, flash, shake]
+    max_impacts: 3
+    grade: [none, clean, warm, cool, cinematic, punchy]
+
+# The defaults for each edit style. The model starts from these and may move
+# within the style's energy ceiling when the clip calls for it.
+style_presets:
+  podcast_punch:
+    energy: high
+    frames: [stakes_reveal, question_answer, hot_take, lesson]
+    text: slam
+    camera: zoom_cuts
+    impact: [zoom, flash]
+    grade: punchy
+    progress_bar: false
+  interview_clean:
+    energy: medium
+    frames: [stakes_reveal, question_answer, lesson, hot_take]
+    text: rise
+    camera: push_in
+    impact: [zoom]
+    grade: clean
+    progress_bar: false
+  standup_crowdwork:
+    energy: medium
+    frames: [punchline, progression]
+    text: pop
+    camera: static
+    impact: [zoom]
+    grade: clean
+    progress_bar: false
+  talkshow_moments:
+    energy: medium
+    frames: [punchline, progression, stakes_reveal]
+    text: pop
+    camera: static
+    impact: [zoom]
+    grade: clean
+    progress_bar: false
+  explainer_editorial:
+    energy: medium
+    frames: [question_answer, myth_bust, wonder, lesson]
+    text: type
+    camera: push_in
+    impact: [zoom, flash]
+    grade: cool
+    progress_bar: true
+  documentary_story:
+    energy: calm
+    frames: [stakes_reveal, wonder, question_answer]
+    text: type
+    camera: push_in
+    impact: [zoom]
+    grade: cinematic
+    progress_bar: false
+  speech_cinematic:
+    energy: calm
+    frames: [lesson, stakes_reveal]
+    text: rise
+    camera: push_in
+    impact: [zoom]
+    grade: cinematic
+    progress_bar: false
+  raw_moment:
+    energy: high
+    frames: [punchline, stakes_reveal, progression]
+    text: slam
+    camera: static
+    impact: [shake, flash]
+    grade: none
+    progress_bar: false
+
+# The first second decides whether a viewer stays. These apply to every clip.
+stopper:
+  - "Frame one already shows the hook text and a face or the subject. No fade from black, no logo, no title sequence."
+  - "Something moves within the first 0.3 s: the hook text entering, a zoom, or the speaker mid-sentence."
+  - "The first spoken words are the strongest line or a sharp question; use a cold open when the best line comes later."
+  - "The hook text promises something specific that the clip delivers. A promise the clip does not keep costs more than a weak hook."
+  - "Keep the face and the hook text inside the middle 3:4 of the frame: Instagram's grid crops the cover to 3:4."

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- The scraper agent, every morning at 07:00. agents/install_schedule.sh fills in __REPO__. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.clippingengine.scraper</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/zsh</string>
+    <string>__REPO__/agents/run.sh</string>
+    <string>scraper</string>
+  </array>
+  <key>WorkingDirectory</key>
+  <string>__REPO__</string>
+  <key>StartCalendarInterval</key>
+  <dict>
+    <key>Hour</key>
+    <integer>7</integer>
+    <key>Minute</key>
+    <integer>0</integer>
+  </dict>
+  <key>StandardOutPath</key>
+  <string>__REPO__/data/logs/launchd-scraper.out</string>
+  <key>StandardErrorPath</key>
+  <string>__REPO__/data/logs/launchd-scraper.err</string>
+</dict>
+</plist>
