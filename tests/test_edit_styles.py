@@ -152,8 +152,8 @@ def test_captions_move_above_a_kicker_title_while_it_shows(lib):
     captions = [line for line in ass.splitlines() if ",Caption," in line]
     early = [line for line in captions if line.split(",")[1] < "0:00:03.00"]
     late = [line for line in captions if line.split(",")[1] >= "0:00:03.00"]
-    assert early and all("\\an2\\pos(540," in line for line in early)  # lifted above the title
-    assert late and not any("\\pos(540," in line for line in late)  # back in the usual place
+    assert not early  # one text at a time: no captions while the title shows (the owner's saved Reels)
+    assert late and not any("\\pos(540," in line for line in late)  # then in the usual place
 
     punch = pl.resolve_edit_defaults(lib, "multi_speaker_seated", "storytelling")  # captions already above the title
     ass = cap.build_ass(lib, clip_for(LINES, 1, 3, hook_card="WE LOST | FORTY LAKH"), timeline, punch, punch["caption_style"])[0]

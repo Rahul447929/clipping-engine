@@ -426,6 +426,67 @@ def _style_line(name: str, font: Font, size: int, primary: str, outline: str, ba
     )
 
 
+HOOK_STYLES = ("Hook", "Kicker", "Headline", "TopTitle")
+OVERLAY_STYLES = (*HOOK_STYLES, "Note", "Callout", "Beat", "Reveal", "Takeaway")
+MIN_TEXT_S = 0.6  # a caption or note left with less time than this is dropped rather than flashed
+
+
+def _parse_time(text: str) -> float:
+    h, m, s = text.split(":")
+    return int(h) * 3600 + int(m) * 60 + float(s)
+
+
+def one_text_at_a_time(events: list[str]) -> list[str]:
+    """House style (DECISIONS.md, the owner's saved Reels): one text element on screen at a time.
+
+    The hook card owns the screen while it shows: notes and story beats that would start under it wait
+    until it is gone. Captions step aside whenever any other text is up. Shapes (flashes, the progress
+    bar) are not text and stay as they are.
+    """
+    parsed = []
+    for event in events:
+        head, sep, rest = event.partition(",,0,0,0,,")
+        parts = head.split(",")
+        if not sep or len(parts) != 4 or not parts[0].startswith("Dialogue:"):
+            parsed.append((None, event))
+            continue
+        parsed.append(([parts[0], _parse_time(parts[1]), _parse_time(parts[2]), parts[3]], rest))
+    hook = [(f[1], f[2]) for f, _ in parsed if f and f[3] in HOOK_STYLES]
+    hook_end = max((b for _, b in hook), default=0.0)
+    clip_end = max((f[2] for f, _ in parsed if f), default=0.0)
+    label = bool(hook) and hook_end >= 0.9 * clip_end  # a title kept for the whole clip is a label: captions still show
+    if label:
+        hook = []
+    out_fields = []
+    for fields, rest in parsed:
+        if fields and fields[3] in OVERLAY_STYLES and fields[3] not in HOOK_STYLES and fields[1] < hook_end:
+            fields = [fields[0], hook_end, fields[2], fields[3]]
+            if fields[2] - fields[1] < MIN_TEXT_S:
+                continue
+        out_fields.append((fields, rest))
+    overlays = sorted((f[1], f[2]) for f, _ in out_fields if f and f[3] in OVERLAY_STYLES and not (label and f[3] in HOOK_STYLES))
+    kept: list[str] = []
+    for fields, rest in out_fields:
+        if not fields:
+            kept.append(rest)
+            continue
+        layer, start, end, style = fields
+        if style == "Caption":
+            for a, b in overlays:
+                if b <= start or a >= end:
+                    continue
+                if a <= start:  # an overlay covers the caption's start: begin after it
+                    start = b
+                else:  # an overlay starts during the caption: end before it
+                    end = min(end, a)
+                if end - start < MIN_TEXT_S:
+                    break
+            if end - start < MIN_TEXT_S:
+                continue
+        kept.append(f"{layer},{ass_time(start)},{ass_time(end)},{style},,0,0,0,,{rest}")
+    return kept
+
+
 def build_ass(
     lib: pl.Library,
     clip: dict[str, Any],
@@ -608,6 +669,7 @@ def build_ass(
             look, timeline.words, clip.get("emphasis_words") or [], seam_y, colour_policy, clip.get("speaker_lines") or [], fillers, lift
         )
 
+    events = one_text_at_a_time(events)
     header = "\n".join(
         [
             "[Script Info]",

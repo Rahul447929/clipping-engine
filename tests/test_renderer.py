@@ -175,9 +175,19 @@ def test_hook_card_and_annotations(lib):
     dialogue = [line for line in ass.splitlines() if line.startswith("Dialogue")]
     hook = next(line for line in dialogue if ",Hook," in line)
     assert hook.split(",")[2] == "0:00:03.00"
-    who = next(line for line in dialogue if ",Note," in line and "\\an6" in line)  # name tag beside the head
+    assert not any("Founder" in line for line in dialogue)  # a name tag under the hook card is held back, then too short
     lower = next(line for line in dialogue if ",Note," in line and "\\an2" in line)  # lower third above the captions
-    assert "Founder" in who and "Best month" in lower
+    assert "Best month" in lower
+    later = cap.build_ass(lib, clip_for(LINES, 1, 3, annotations=[{**notes[0], "line": 2}]), timeline, defaults, defaults["caption_style"])[
+        0
+    ]
+    who = next(line for line in later.splitlines() if ",Note," in line and "\\an6" in line)  # name tag beside the head
+    assert "Founder" in who and not any(  # and no caption while it shows
+        ",Caption," in line
+        and cap._parse_time(line.split(",")[1]) < cap._parse_time(who.split(",")[2])
+        and cap._parse_time(line.split(",")[2]) > cap._parse_time(who.split(",")[1])
+        for line in later.splitlines()
+    )
     bottom = int(lower.split("\\pos(540,")[1].split(")")[0])
     style = lib.caption_styles[defaults["caption_style"]]
     assert 1000 < bottom < 1920 - style["margin_v_px"] - style["max_lines"] * style["size_px"] * 1.2
@@ -325,3 +335,16 @@ def test_pipeline_refuses_unapproved_links(tmp_path):
         pipeline.clip_from_link("https://example.org/v.mp4", {"rights_status": "approved", "rights_proof": ""}, "x.srt", tmp_path)
     with pytest.raises(PermissionError):
         pipeline.clip_from_link("https://example.org/v.mp4", {"rights_status": "pending", "rights_proof": "x"}, "x.srt", tmp_path)
+
+
+def test_one_text_at_a_time():
+    events = [
+        "Dialogue: 3,0:00:00.00,0:00:02.50,Hook,,0,0,0,,{}IT'S CALLED SHADOW HUNT",
+        "Dialogue: 2,0:00:01.00,0:00:05.00,Beat,,0,0,0,,{}waits for the hook",
+        "Dialogue: 1,0:00:00.20,0:00:02.00,Caption,,0,0,0,,{}hidden under the hook",
+        "Dialogue: 1,0:00:06.00,0:00:08.00,Caption,,0,0,0,,{}shown alone",
+        "Dialogue: 0,0:00:00.00,0:00:09.00,Shape,,0,0,0,,{}bar",
+    ]
+    out = cap.one_text_at_a_time(events)
+    assert not any("hidden under" in e for e in out) and any("shown alone" in e for e in out) and any(",Shape," in e for e in out)
+    assert next(e for e in out if ",Beat," in e).startswith("Dialogue: 2,0:00:02.50,0:00:05.00")
